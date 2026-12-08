@@ -1,3 +1,4 @@
+import { InputModalityDetector } from '@angular/cdk/a11y';
 import {
   CdkConnectedOverlayConfig,
   ConnectedPosition,
@@ -54,4 +55,14 @@ export function injectPopoverConfig(
     flexibleDimensions: true,
     scrollStrategy: inject(ScrollStrategyOptions).reposition({ autoClose: true }),
   };
+}
+
+/**
+ * Returns the function that puts focus back on a popover's trigger. Only a keyboard user is
+ * scrolled to the trigger: a popover that closed because the page scrolled must not pull a
+ * pointer or touch user back.
+ */
+export function injectTriggerFocus(): (trigger: HTMLElement) => void {
+  const modality = inject(InputModalityDetector);
+  return (trigger) => trigger.focus({ preventScroll: modality.mostRecentModality !== 'keyboard' });
 }

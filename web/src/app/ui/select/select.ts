@@ -33,9 +33,15 @@ import { uniqueId } from '../unique-id';
   providers: [OVERLAYS_BY_Z_INDEX],
   styleUrl: './select.css',
   template: `
-    <app-field-label [text]="label()" [required]="required()" [id]="labelId" />
+    <app-field-label
+      [text]="label()"
+      [required]="required()"
+      [id]="labelId"
+      (click)="trigger.focus()"
+    />
     <div class="nt-select">
       <div
+        #trigger
         ngCombobox
         #combobox="ngCombobox"
         cdkOverlayOrigin
@@ -76,6 +82,7 @@ import { uniqueId } from '../unique-id';
             [value]="selectedValues()"
             (valueChange)="choose($event)"
             (pointermove)="usingKeyboard.set(false)"
+            (mousedown)="$event.preventDefault()"
           >
             @for (option of options(); track option.value) {
               <div

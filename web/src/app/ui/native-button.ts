@@ -12,7 +12,7 @@ import {
 @Directive({
   host: {
     '[attr.type]': 'nativeType()',
-    '[attr.disabled]': 'blocked() ? "" : null',
+    '[attr.disabled]': '!isLink && blocked() ? "" : null',
   },
 })
 export abstract class NativeButton {
@@ -21,10 +21,10 @@ export abstract class NativeButton {
   /** Ignored on a link. Defaults to "button" so a click never submits a form by accident. */
   readonly type = input<'button' | 'submit' | 'reset'>('button');
 
-  private readonly isLink =
+  protected readonly isLink =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'A';
 
   protected readonly nativeType = computed(() => (this.isLink ? null : this.type()));
-  /** Whether the native `disabled` attribute is set. */
+  /** Whether the native `disabled` attribute is set; a link never gets it. */
   protected readonly blocked: Signal<boolean> = computed(() => this.disabled());
 }

@@ -95,7 +95,11 @@ const normalize = (text: string): string =>
           [cdkConnectedOverlayOpen]="true"
           (detach)="expanded.set(false)"
         >
-          <div class="nt-pop nt-combo__list" (pointermove)="usingKeyboard.set(false)">
+          <div
+            class="nt-pop nt-combo__list"
+            (pointermove)="usingKeyboard.set(false)"
+            (mousedown)="$event.preventDefault()"
+          >
             <div
               ngComboboxWidget
               ngListbox
