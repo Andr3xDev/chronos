@@ -12,8 +12,8 @@ import { uniqueId } from '../unique-id';
 
 /**
  * A dropdown to choose one option, with the field's label, hint and error. The trigger and list
- * are Angular Aria's readonly combobox and listbox (arrows, Home/End, Enter and Space, Escape,
- * typeahead); the list is a CDK overlay. A Signal Forms control (`[formField]`) or `[(value)]`.
+ * are Angular Aria's combobox and listbox; the list is a CDK overlay. A Signal Forms control
+ * (`[formField]`) or `[(value)]`.
  */
 @Component({
   selector: 'app-select',

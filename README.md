@@ -34,13 +34,6 @@ pnpm --dir web install
 pnpm --dir web start
 ```
 
-## Tests
-
-```sh
-pnpm --dir web test --no-watch
-./api/mvnw -f api/pom.xml verify
-```
-
 ## Checks
 
 GitHub Actions runs these on every pull request and push to `main` (`web`, `api` and `image` workflows). Run the same commands locally:

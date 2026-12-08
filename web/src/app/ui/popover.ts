@@ -28,8 +28,7 @@ const above = (align: 'start' | 'end'): ConnectedPosition => ({
 
 /**
  * By default the CDK puts overlays in the browser's native top layer, which ignores z-index, and
- * nuytek orders its layers by token. Components that open an overlay list this in their `providers`
- * (providing it once at the app root would do the same).
+ * nuytek orders its layers by token. Components that open an overlay list this in their `providers`.
  */
 export const OVERLAYS_BY_Z_INDEX = {
   provide: OVERLAY_DEFAULT_CONFIG,
@@ -37,11 +36,10 @@ export const OVERLAYS_BY_Z_INDEX = {
 };
 
 /**
- * Placement of a popover (menu, list, calendar) as nuytek asks: under its trigger, above when
- * there is more room there, flipped to the other edge of the trigger when its own side lacks the
- * room, never past the viewport edge (it shrinks and scrolls instead), and
- * closed once the trigger has scrolled out of view. Call it in an injection context and bind the
- * result to `[cdkConnectedOverlay]`.
+ * Placement of a popover (menu, list, calendar) as nuytek asks: under its trigger, flipped above or
+ * to the other edge when its side lacks room, shrunk and scrolled instead of passing the viewport
+ * edge. It closes once the popover itself, not its trigger, has scrolled out of view. Call it in an
+ * injection context and bind the result to `[cdkConnectedOverlay]`.
  */
 export function injectPopoverConfig(
   options: { align?: 'start' | 'end'; matchWidth?: boolean } = {},

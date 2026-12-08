@@ -36,8 +36,7 @@ const normalize = (text: string): string =>
  * longer contains it. A Signal Forms control (`[formField]`) or `[(value)]`.
  *
  * Open, the input is empty and the chosen label shows as its placeholder; closing without a choice
- * puts the label back and resets the query with `queryChange('')`. nuytek's "create a new value"
- * is left out on purpose: Chronos never creates Linear items.
+ * puts the label back and resets the query with `queryChange('')`.
  */
 @Component({
   selector: 'app-combobox',
@@ -180,14 +179,14 @@ export class Combobox<T = string> extends FieldControl implements FormValueContr
     );
   });
 
-  /** Open, the chosen label moves to the placeholder so the whole list is one keystroke from filtering. */
+  /** Open, the input is empty so the whole list shows; the chosen label stays visible as the placeholder. */
   protected readonly shownPlaceholder = computed(
     () => (this.expanded() && this.selectedLabel()) || this.placeholder(),
   );
 
   constructor() {
     super('combobox');
-    // Closed, the input shows what is chosen, whether it was picked, set from outside or abandoned mid-typing.
+    // Closed, the input always shows the chosen label, dropping any text typed and abandoned.
     effect(() => {
       if (this.expanded()) {
         // Typing opens the list too, and that text must stay.

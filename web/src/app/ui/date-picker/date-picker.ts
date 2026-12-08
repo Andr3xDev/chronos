@@ -139,9 +139,9 @@ export class DatePicker extends FieldControl implements FormValueControl<IsoDate
   }
 
   /**
-   * The popover sits at the end of the page, so Tab out of its last control or Shift+Tab out of its
-   * first would leave the page's order. It closes and focus goes where an inline popover would have
-   * sent it: Tab on past the field, Shift+Tab onto the field.
+   * The CDK appends the popover at the end of `<body>`, so Tab past its last control or Shift+Tab
+   * before its first would jump out of the page's order. It closes instead: Tab continues after the
+   * field, Shift+Tab lands on the field.
    */
   protected leaveOnTab(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;

@@ -12,7 +12,7 @@
         try {
           var preference = localStorage.getItem('chronos.theme-preference');
           if (preference === 'LIGHT') theme = 'zenit';
-          // matchMedia may be missing or throw: keep dark rather than lose a stored LIGHT above.
+          // matchMedia may be missing or throw: the catch keeps dark.
           if (preference === 'SYSTEM' && matchMedia('(prefers-color-scheme: light)').matches)
             theme = 'zenit';
         } catch (e) {}
