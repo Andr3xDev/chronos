@@ -6,8 +6,8 @@ import { routes } from './app.routes';
 describe('routes', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter(routes)] }));
 
-  it('redirects the root to the calendar page', async () => {
-    const harness = await RouterTestingHarness.create('/');
+  it.each(['/', '/calendars'])('redirects %s to the calendar page', async (url) => {
+    const harness = await RouterTestingHarness.create(url);
 
     expect(TestBed.inject(Router).url).toBe('/calendar');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Calendar');
