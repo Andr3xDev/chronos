@@ -1,4 +1,4 @@
-package dev.andrex.chronos;
+package dev.andrex.chronos.config;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;

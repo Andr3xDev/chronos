@@ -1,4 +1,4 @@
-package dev.andrex.chronos;
+package dev.andrex.chronos.config;
 
 import java.io.IOException;
 import java.util.List;
