@@ -8,6 +8,10 @@ RUN pnpm build
 
 FROM eclipse-temurin:25-jdk AS api
 WORKDIR /api
+# Without curl and unzip, mvnw falls back to a Java downloader that Maven Central rejected with HTTP 429 in CI.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends curl unzip \
+    && rm -rf /var/lib/apt/lists/*
 COPY api/.mvn .mvn
 COPY api/mvnw api/pom.xml ./
 RUN ./mvnw --batch-mode dependency:go-offline
