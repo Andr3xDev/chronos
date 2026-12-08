@@ -1,0 +1,50 @@
+# Chronos
+
+Personal desktop calendar for timeboxing Linear work. It runs locally and has no authentication, so every published port is bound to `127.0.0.1`.
+
+## Prerequisites
+
+- Docker with the compose plugin (run everything in containers).
+- For development: Node 26 with pnpm 12, and JDK 25 or newer. Maven is provided by the wrapper.
+
+## Run everything with Docker
+
+```sh
+cp .env.example .env   # local-only placeholders; change them if you like
+docker compose up --build
+```
+
+Open http://localhost:8080. The app serves the compiled client and the API on the same origin. Health: http://localhost:8080/actuator/health.
+
+`.env` is git-ignored. The Mongo init script (`mongo-init/create-app-user.js`) creates the `MONGO_USER` user with `readWrite` on `MONGO_DATABASE` only, and the app connects with it. MongoDB only runs init scripts on an empty volume, so changing the credentials in `.env` later has no effect on existing data. Reset it deliberately with `docker compose down -v`, which erases the data.
+
+## Development mode
+
+Only MongoDB runs in Docker; the API and the client run on the host.
+
+```sh
+docker compose up -d mongo
+
+# API on :8080 (load .env first)
+set -a; . ./.env; set +a
+./api/mvnw -f api/pom.xml spring-boot:run
+
+# Client on :4200, proxying /api and /actuator to :8080
+pnpm --dir web install
+pnpm --dir web start
+```
+
+## Tests
+
+```sh
+pnpm --dir web test --no-watch
+./api/mvnw -f api/pom.xml verify
+```
+
+## Layout
+
+- `web/`: Angular client, one folder per feature, lazy routes.
+- `api/`: Spring Boot API, packages `event`, `linear` and `settings` split into `domain`, `application` and `adapter`.
+- `mongo-init/`: MongoDB init scripts.
+- `Dockerfile`: builds the client, embeds it in the API, and runs on a Java 25 JRE.
+- `compose.yaml`: `app` and `mongo` services.
