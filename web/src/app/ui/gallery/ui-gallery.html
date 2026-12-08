@@ -1,0 +1,189 @@
+<div class="gallery">
+  @for (theme of themes; track theme) {
+    <div class="gallery__theme" [attr.data-theme]="theme">
+      <ng-container [ngTemplateOutlet]="catalogue" [ngTemplateOutletContext]="{ theme }" />
+    </div>
+  }
+</div>
+
+<ng-template #catalogue let-theme="theme">
+  <h2 class="gallery__theme-name">{{ theme }}</h2>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Button</h3>
+    @for (size of sizes; track size) {
+      <div class="gallery__row">
+        @for (variant of variants; track variant) {
+          <button app-button [variant]="variant" [size]="size">{{ variant }}</button>
+        }
+      </div>
+    }
+    <div class="gallery__row">
+      @for (variant of variants; track variant) {
+        <button app-button [variant]="variant" icon="plus">With icon</button>
+      }
+    </div>
+    <div class="gallery__row">
+      @for (variant of variants; track variant) {
+        <button app-button [variant]="variant" loading>Loading</button>
+      }
+    </div>
+    <div class="gallery__row">
+      @for (variant of variants; track variant) {
+        <button app-button [variant]="variant" disabled>Disabled</button>
+      }
+      <a app-button href="#link" icon="calendar">As a link</a>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">IconButton</h3>
+    <div class="gallery__row">
+      <button app-icon-button label="Add" icon="plus"></button>
+      <button app-icon-button label="Add" icon="plus" size="sm"></button>
+      <button app-icon-button label="Close" icon="close" variant="ghost"></button>
+      <button app-icon-button label="Close" icon="close" variant="ghost" size="sm"></button>
+      <button app-icon-button label="Add" icon="plus" disabled></button>
+      <a app-icon-button label="Calendar" icon="calendar" href="#link"></a>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Link</h3>
+    <div class="gallery__row">
+      <a app-link href="#link">Inline link</a>
+      <a app-link href="https://example.com" newTabLabel="(new tab)">External link</a>
+      <a app-link href="#link" standalone>Standalone link</a>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Chip</h3>
+    <div class="gallery__row">
+      @for (tone of tones; track tone) {
+        <app-chip [tone]="tone">{{ tone }}</app-chip>
+      }
+    </div>
+    <div class="gallery__row">
+      @for (tone of categoryTones; track tone) {
+        <app-chip [tone]="tone">{{ tone }}</app-chip>
+      }
+      <app-chip tone="success" icon="check">With icon</app-chip>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Badge</h3>
+    <div class="gallery__row">
+      <app-badge [count]="3" label="3 unconfirmed" />
+      <app-badge [count]="120" label="More than 99 items" />
+      <app-badge [count]="7" tone="neutral" label="7 items" />
+      <app-badge [count]="7" tone="accent-secondary" label="7 items" />
+      <app-badge [count]="7" tone="info" label="7 items" />
+      <app-badge [count]="7" tone="danger" label="7 items" />
+      <app-badge dot label="Something is pending" />
+      <app-badge dot tone="danger" label="Something is wrong" />
+      <span class="gallery__anchor">
+        <button app-icon-button label="Notifications" icon="info"></button>
+        <app-badge floating [count]="2" label="2 notifications" />
+      </span>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Card</h3>
+    <div class="gallery__grid">
+      <app-card heading="Plain card">Content of the card.</app-card>
+      <app-card heading="With icon and action" icon="calendar">
+        <app-chip cardAction tone="success">Synced</app-chip>
+        Content of the card.
+      </app-card>
+      <app-card heading="Section card" [headingLevel]="3" icon="info" iconTone="info">
+        Heading level 3.
+      </app-card>
+      <app-card heading="Hero" [hero]="true" icon="check" iconTone="success">
+        The main block of a view.
+      </app-card>
+      <app-card heading="Outer card">
+        <app-card [inset]="true" heading="Inset card">A well inside a card.</app-card>
+      </app-card>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">SettingRow</h3>
+    <app-card>
+      <app-setting-row
+        label="Week starts on"
+        description="Changes the first column of the calendar."
+      >
+        <button app-button size="sm">Monday</button>
+      </app-setting-row>
+      <app-setting-row label="Sync with Linear">
+        <button app-button size="sm" variant="primary">Connect</button>
+      </app-setting-row>
+    </app-card>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">TextField</h3>
+    <div class="gallery__grid">
+      <app-text-field label="Label" placeholder="Placeholder" />
+      <app-text-field label="With hint" hint="Shown below the field." />
+      <app-text-field label="Required" required hint="Marked with an asterisk." />
+      <app-text-field label="With error" error="Enter a valid value." value="oops" />
+      <app-text-field label="Disabled" disabled value="Cannot edit" />
+      <app-text-field label="Mono" mono value="LIN-1234" />
+      <app-text-field label="Signal Forms: required, touched" [formField]="profile" />
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">PageHeader</h3>
+    <app-page-header heading="Page title" description="A short description of the page.">
+      <a app-button pageHeaderBack variant="ghost" size="sm" icon="chevron-left" href="#link">
+        Back
+      </a>
+      <ng-container pageHeaderActions>
+        <button app-button>Secondary</button>
+        <button app-button variant="primary">Primary</button>
+      </ng-container>
+    </app-page-header>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Notice</h3>
+    <div class="gallery__stack">
+      @for (tone of stateTones; track tone) {
+        <app-notice [tone]="tone" [heading]="tone + ' notice'">
+          What this means for the content around it.
+        </app-notice>
+      }
+      <app-notice tone="warning" heading="With action and close" closeLabel="Dismiss">
+        Sync failed.
+        <button app-button noticeAction size="sm">Reconnect</button>
+      </app-notice>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Skeleton</h3>
+    <div class="gallery__grid">
+      <app-skeleton />
+      <app-skeleton [lines]="3" />
+      <app-skeleton width="50%" height="var(--space-24)" />
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Icon</h3>
+    <div class="gallery__row">
+      @for (iconName of iconNames; track iconName) {
+        <span class="gallery__icon">
+          <span class="gallery__glyph"><app-icon [name]="iconName" size="lg" /></span>
+          {{ iconName }}
+        </span>
+      }
+    </div>
+  </section>
+</ng-template>

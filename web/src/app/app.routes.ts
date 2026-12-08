@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { devRoutes } from './dev/dev.routes';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'calendar' },
@@ -14,4 +15,5 @@ export const routes: Routes = [
     path: 'customize',
     loadComponent: () => import('./customize/customize-page').then((m) => m.CustomizePage),
   },
+  ...devRoutes,
 ];
