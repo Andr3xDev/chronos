@@ -1,0 +1,4 @@
+.nt-pagehead__back:empty,
+.nt-pagehead__actions:empty {
+  display: none;
+}

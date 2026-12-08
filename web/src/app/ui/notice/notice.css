@@ -1,0 +1,4 @@
+.nt-notice__body:empty,
+.nt-notice__action:empty {
+  display: none;
+}
