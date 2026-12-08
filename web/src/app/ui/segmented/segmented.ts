@@ -4,6 +4,7 @@ import {
   ElementRef,
   booleanAttribute,
   computed,
+  inject,
   input,
   model,
   output,
@@ -33,6 +34,7 @@ const ARROW_STEP: Record<string, number> = {
     '[attr.aria-label]': 'label()',
     '[attr.aria-disabled]': 'disabled() || null',
     '(keydown)': 'moveChoice($event)',
+    '(focusout)': 'touchWhenLeft($event)',
   },
   template: `
     @for (option of options(); track option.value) {
@@ -45,7 +47,6 @@ const ARROW_STEP: Record<string, number> = {
         [tabindex]="option.value === tabStop() ? 0 : -1"
         [disabled]="disabled() || option.disabled"
         (click)="value.set(option.value)"
-        (blur)="touch.emit()"
       >
         <span class="nt-seg__label">{{ option.label }}</span>
       </button>
@@ -60,6 +61,7 @@ export class Segmented<T extends string = string> implements FormValueControl<T 
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly touch = output<void>();
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('optionButton');
 
   /** The chosen option, or the first enabled one while nothing is chosen. */
@@ -70,6 +72,11 @@ export class Segmented<T extends string = string> implements FormValueControl<T 
       options.find((option) => !option.disabled)
     )?.value;
   });
+
+  /** Arrows move focus between the options, which is not leaving the group. */
+  protected touchWhenLeft(event: FocusEvent): void {
+    if (!this.element.contains(event.relatedTarget as Node | null)) this.touch.emit();
+  }
 
   protected moveChoice(event: KeyboardEvent): void {
     const step = ARROW_STEP[event.key];

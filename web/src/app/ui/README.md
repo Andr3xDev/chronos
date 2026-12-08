@@ -2,7 +2,7 @@
 
 Angular implementations of [nuytek](../../styles/nuytek/README.md) components. nuytek ships React; the look comes from its own `bundle.css` (the `nt-*` classes), and these components only reimplement the behavior. Standalone, signals, OnPush.
 
-Native elements stay native: `Button`, `IconButton` and `Link` are attributes on `<button>` or `<a>`, so `routerLink`, `type` and ARIA keep working. `disabled`, `type` and `loading` apply to `<button>` only: HTML cannot disable a link, so an action that can be unavailable must be a button. `Link` takes `newTabLabel` to open a new tab; setting it is what makes the link external and announces it to screen readers.
+Native elements stay native: `Button`, `IconButton` and `Link` are attributes on `<button>` or `<a>`, so `routerLink`, `type` and ARIA keep working. `disabled`, `type` and the click blocking of `loading` apply to `<button>` only: HTML cannot disable a link, so an action that can be unavailable must be a button. `Link` takes `newTabLabel` to open a new tab; setting it is what makes the link external and announces it to screen readers.
 
 ```html
 <button app-button variant="primary" icon="plus" [loading]="saving()">{{ label }}</button>

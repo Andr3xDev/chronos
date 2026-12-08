@@ -12,8 +12,8 @@ import { uniqueId } from '../unique-id';
 
 /**
  * A dropdown to choose one option, with the field's label, hint and error. The trigger and list
- * are Angular Aria's readonly combobox and listbox (arrows, Home/End, Enter and Space, Escape,
- * typeahead); the list is a CDK overlay. A Signal Forms control (`[formField]`) or `[(value)]`.
+ * are Angular Aria's combobox and listbox; the list is a CDK overlay. A Signal Forms control
+ * (`[formField]`) or `[(value)]`.
  */
 @Component({
   selector: 'app-select',
@@ -33,9 +33,15 @@ import { uniqueId } from '../unique-id';
   providers: [OVERLAYS_BY_Z_INDEX],
   styleUrl: './select.css',
   template: `
-    <app-field-label [text]="label()" [required]="required()" [id]="labelId" />
+    <app-field-label
+      [text]="label()"
+      [required]="required()"
+      [id]="labelId"
+      (click)="trigger.focus()"
+    />
     <div class="nt-select">
       <div
+        #trigger
         ngCombobox
         #combobox="ngCombobox"
         cdkOverlayOrigin
@@ -76,6 +82,7 @@ import { uniqueId } from '../unique-id';
             [value]="selectedValues()"
             (valueChange)="choose($event)"
             (pointermove)="usingKeyboard.set(false)"
+            (mousedown)="$event.preventDefault()"
           >
             @for (option of options(); track option.value) {
               <div

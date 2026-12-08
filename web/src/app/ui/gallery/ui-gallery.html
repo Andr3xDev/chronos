@@ -359,6 +359,12 @@
       (openChange)="nestedDialogOpen.set($event ? theme : null)"
     >
       <app-select label="Calendar" [options]="calendarOptions" [(value)]="calendar" />
+      <app-date-picker
+        label="Day"
+        [labels]="datePickerLabels"
+        [today]="galleryToday"
+        [(value)]="dueDate"
+      />
       <app-menu-button
         label="More actions"
         [options]="actionsMenu"

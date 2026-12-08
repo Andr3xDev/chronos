@@ -16,4 +16,5 @@ export const routes: Routes = [
     loadComponent: () => import('./customize/customize-page').then((m) => m.CustomizePage),
   },
   ...devRoutes,
+  { path: '**', redirectTo: 'calendar' },
 ];

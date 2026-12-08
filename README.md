@@ -34,19 +34,13 @@ pnpm --dir web install
 pnpm --dir web start
 ```
 
-## Tests
-
-```sh
-pnpm --dir web test --no-watch
-./api/mvnw -f api/pom.xml verify
-```
-
 ## Checks
 
 GitHub Actions runs these on every pull request and push to `main` (`web`, `api` and `image` workflows). Run the same commands locally:
 
 ```sh
 # Client
+pnpm --dir web tokens   # must leave tokens.css unchanged
 pnpm --dir web format:check   # fix with: pnpm --dir web format
 pnpm --dir web lint
 pnpm --dir web test --no-watch
@@ -55,21 +49,25 @@ pnpm --dir web build
 # API
 ./api/mvnw -f api/pom.xml spotless:check   # fix with: spotless:apply
 ./api/mvnw -f api/pom.xml checkstyle:check
-./api/mvnw -f api/pom.xml test
+./api/mvnw -f api/pom.xml verify   # tests plus the coverage gate
 ./api/mvnw -f api/pom.xml package -DskipTests
 
 # Image
-docker build .
+docker compose up --build --wait   # needs .env; then open http://localhost:8080
 ```
+
+`verify` fails if API line or branch coverage drops below 85%. The classes left out of the measure are listed in the `jacoco-maven-plugin` `excludes` in `api/pom.xml`.
 
 ## Layout
 
 - `web/`: Angular client, one folder per feature, lazy routes. UI components and design tokens: [`web/src/app/ui/README.md`](web/src/app/ui/README.md).
-- `api/`: Spring Boot API, layer first, then domain. Packages are added when they hold code.
-  - `domain/`: models and rules in plain Java, split into `task`, `event` and `settings`, plus `enums` for the fixed values shared by all layers.
-  - `application/`: use cases and ports.
-  - `adapter/`: `in/rest`, `out/mongo` and `out/linear`.
-  - `config/`: Spring configuration.
+- `api/`: Spring Boot API under `dev.andrex.chronos`, one package per feature (`task`, `event`, `settings`) plus two shared ones.
+  - Each feature has hexagonal layers, added when they hold code. Fixed values live in an `enums` package under `domain`.
+    - `domain/`: models and rules in plain Java.
+    - `application/`: use cases and ports.
+    - `adapter/`: `in/rest`, `out/mongo` and `out/linear`.
+  - `shared/`: code used by several features, such as validation helpers.
+  - `config/`: Spring configuration, including serving the client from the API.
 - `mongo-init/`: MongoDB init scripts.
 - `Dockerfile`: builds the client, embeds it in the API, and runs on a Java 25 JRE.
 - `compose.yaml`: `app` and `mongo` services.

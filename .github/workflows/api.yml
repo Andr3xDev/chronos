@@ -40,7 +40,7 @@ jobs:
         run: ./mvnw --batch-mode checkstyle:check
 
       - name: Test
-        run: ./mvnw --batch-mode test
+        run: ./mvnw --batch-mode verify
 
       - name: Build
         run: ./mvnw --batch-mode package -DskipTests

@@ -5,7 +5,6 @@
     <title>Chronos</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <script>
       // Sets the theme before first paint. Mirrors ThemeService: keep both in sync.
       (function () {
@@ -13,7 +12,7 @@
         try {
           var preference = localStorage.getItem('chronos.theme-preference');
           if (preference === 'LIGHT') theme = 'zenit';
-          // matchMedia may be missing or throw: keep dark rather than lose a stored LIGHT above.
+          // matchMedia may be missing or throw: the catch keeps dark.
           if (preference === 'SYSTEM' && matchMedia('(prefers-color-scheme: light)').matches)
             theme = 'zenit';
         } catch (e) {}

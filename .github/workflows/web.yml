@@ -40,6 +40,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check tokens
+        run: |
+          pnpm tokens
+          git diff --exit-code -- src/styles/nuytek/tokens.css
+
       - name: Format
         run: pnpm format:check
 

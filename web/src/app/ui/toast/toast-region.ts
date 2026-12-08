@@ -1,6 +1,6 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  DOCUMENT,
   Component,
   ElementRef,
   computed,

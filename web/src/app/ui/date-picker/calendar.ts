@@ -79,7 +79,11 @@ const YEAR_KEY_STEP: Record<string, number> = {
   imports: [Button, Icon, IconButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './calendar.css',
-  host: { class: 'nt-cal', '(keydown)': 'moveFocus($event)' },
+  host: {
+    class: 'nt-cal',
+    '(keydown)': 'moveFocus($event)',
+    '(keydown.escape)': 'leaveYears($event)',
+  },
   template: `
     <div class="nt-cal__head" aria-live="polite">
       @if (mode() === 'years') {
@@ -330,6 +334,10 @@ export class Calendar {
 
   protected showYearPage(offset: number): void {
     this.focused.set(addMonths(this.focusedDay(), offset * YEARS_PER_PAGE * MONTHS_IN_YEAR));
+    // The button that reached the last page is disabled now and would drop focus.
+    if (!(offset < 0 ? this.hasEarlierYears() : this.hasLaterYears())) {
+      this.focusAfterRender('.nt-cal__year[tabindex="0"]');
+    }
   }
 
   /** Keeps the month and day of the view, or the last day of a shorter month, in the chosen year. */
@@ -362,14 +370,15 @@ export class Calendar {
     this.focusAfterRender(`[data-day="${toIsoDate(next)}"]`);
   }
 
-  /** Escape goes back to the days without closing the popover around the calendar. */
+  /** In the year grid, Escape from anywhere in the calendar goes back to the days without closing the popover around it. */
+  protected leaveYears(event: Event): void {
+    if (this.mode() !== 'years') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.showDays();
+  }
+
   protected moveYear(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      this.showDays();
-      return;
-    }
     const years = Array.from(
       (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('.nt-cal__year'),
     );

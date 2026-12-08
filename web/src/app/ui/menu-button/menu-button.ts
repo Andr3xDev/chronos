@@ -1,9 +1,9 @@
 import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { CdkConnectedOverlay } from '@angular/cdk/overlay';
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   booleanAttribute,
   computed,
   inject,
@@ -16,7 +16,7 @@ import { Button } from '../button/button';
 import { ChoiceOption } from '../choice-option';
 import { Icon, IconName } from '../icon/icon';
 import { IconButton } from '../icon-button/icon-button';
-import { OVERLAYS_BY_Z_INDEX, injectPopoverConfig } from '../popover';
+import { OVERLAYS_BY_Z_INDEX, injectPopoverConfig, injectTriggerFocus } from '../popover';
 
 export interface MenuOption<T = string> extends ChoiceOption<T> {
   readonly icon?: IconName;
@@ -140,6 +140,7 @@ export class MenuButton<T = string> {
 
   protected readonly popover = injectPopoverConfig({ align: 'end' });
   private readonly document = inject(DOCUMENT);
+  private readonly focusTrigger = injectTriggerFocus();
 
   private readonly trigger = viewChild(MenuTrigger);
   protected readonly menu = viewChild(Menu);
@@ -162,6 +163,6 @@ export class MenuButton<T = string> {
     const trigger = this.trigger();
     trigger?.close();
     const active = this.document.activeElement;
-    if (!active || active === this.document.body) trigger?.element.focus();
+    if (trigger && (!active || active === this.document.body)) this.focusTrigger(trigger.element);
   }
 }
