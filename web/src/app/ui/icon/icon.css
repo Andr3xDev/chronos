@@ -1,0 +1,19 @@
+:host {
+  display: contents;
+}
+
+/* :where keeps the default below the size rules nuytek sets per component (".nt-btn svg"). */
+:where(svg) {
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+}
+
+.app-icon--sm {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.app-icon--lg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
