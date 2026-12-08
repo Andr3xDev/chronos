@@ -49,6 +49,70 @@
   </section>
 
   <section class="gallery__section">
+    <h3 class="gallery__title">Tooltip</h3>
+    <div class="gallery__row">
+      <button app-icon-button label="Tooltip above (hover or focus me)" icon="info"></button>
+      <button app-icon-button label="Tooltip below" icon="info" tooltipPlacement="bottom"></button>
+      <button app-icon-button label="No tooltip" icon="info" [tooltip]="false"></button>
+      <button app-button [appTooltip]="'Explains the control without a paragraph'">
+        Explained
+      </button>
+      <button
+        app-icon-button
+        label="Near the left edge"
+        icon="info"
+        tooltipPlacement="left"
+      ></button>
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Segmented</h3>
+    <div class="gallery__row">
+      <app-segmented label="Calendar view" [options]="viewOptions" [(value)]="view" />
+      <app-segmented label="Disabled" [options]="viewOptions" value="week" disabled />
+      <app-segmented
+        label="One option disabled"
+        [options]="[
+          { value: 'a', label: 'Open' },
+          { value: 'b', label: 'Done', disabled: true },
+        ]"
+        value="a"
+      />
+    </div>
+    <p>Chosen: {{ view() }}</p>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">MenuButton</h3>
+    <div class="gallery__row">
+      <app-menu-button
+        label="More actions"
+        [options]="actionsMenu"
+        (picked)="lastAction.set($event)"
+      />
+      <app-menu-button
+        label="Actions"
+        variant="button"
+        icon="more"
+        heading="Event"
+        [options]="actionsMenu"
+        (picked)="lastAction.set($event)"
+      />
+      <app-menu-button
+        label="Week starts on"
+        variant="value"
+        mode="choice"
+        heading="Week starts on"
+        [options]="weekStartOptions"
+        [(value)]="weekStart"
+      />
+      <app-menu-button label="Disabled" [options]="actionsMenu" disabled />
+    </div>
+    <p>Last action: {{ lastAction() }}, week starts on: {{ weekStart() }}</p>
+  </section>
+
+  <section class="gallery__section">
     <h3 class="gallery__title">Link</h3>
     <div class="gallery__row">
       <a app-link href="#link">Inline link</a>
@@ -122,6 +186,12 @@
       <app-setting-row label="Sync with Linear">
         <button app-button size="sm" variant="primary">Connect</button>
       </app-setting-row>
+      <app-setting-row
+        label="First day of the week"
+        description="A menu of options."
+        [options]="weekStartOptions"
+        [(value)]="weekStart"
+      />
     </app-card>
   </section>
 
@@ -135,6 +205,179 @@
       <app-text-field label="Disabled" disabled value="Cannot edit" />
       <app-text-field label="Mono" mono value="LIN-1234" />
       <app-text-field label="Signal Forms: required, touched" [formField]="profile" />
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Select</h3>
+    <div class="gallery__grid">
+      <app-select
+        label="Calendar"
+        placeholder="Choose a calendar"
+        hint="Ten options: the list scrolls."
+        [options]="calendarOptions"
+        [(value)]="calendar"
+      />
+      <app-select
+        label="Empty"
+        placeholder="Choose a calendar"
+        [options]="calendarOptions"
+        required
+      />
+      <app-select label="With error" error="Choose a calendar." [options]="calendarOptions" />
+      <app-select label="Disabled" disabled [options]="calendarOptions" value="work" />
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Combobox</h3>
+    <div class="gallery__grid">
+      <app-combobox
+        label="Calendar (filters as you type)"
+        placeholder="Search calendars"
+        emptyText="No calendars found"
+        [options]="calendarOptions"
+        [(value)]="calendar"
+      />
+      <app-combobox
+        label="Linear issue (async)"
+        placeholder="Search issues"
+        hint="Answers 400 ms after you type."
+        emptyText="No issues found"
+        [filter]="false"
+        [options]="linkedIssues()"
+        [(value)]="issue"
+        (queryChange)="searchIssues($event)"
+      />
+      <app-combobox
+        label="Disabled"
+        disabled
+        emptyText="None"
+        [options]="calendarOptions"
+        value="work"
+      />
+      <app-combobox
+        label="With error"
+        error="Link an issue."
+        emptyText="None"
+        [options]="calendarOptions"
+      />
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">DatePicker</h3>
+    <div class="gallery__grid">
+      <app-date-picker
+        label="Due date"
+        placeholder="Pick a date"
+        [labels]="datePickerLabels"
+        [today]="galleryToday"
+        [(value)]="dueDate"
+      />
+      <app-date-picker
+        label="Empty, in Spanish, Monday first"
+        placeholder="Elegir fecha"
+        locale="es"
+        [labels]="datePickerLabelsEs"
+        [today]="galleryToday"
+      />
+      <app-date-picker
+        label="Sunday first, only December"
+        locale="en-US"
+        [firstDayOfWeek]="0"
+        min="2026-12-05"
+        max="2026-12-24"
+        hint="Days outside are dimmed."
+        [labels]="datePickerLabels"
+        [today]="galleryToday"
+        value="2026-12-12"
+      />
+      <app-date-picker
+        label="With error"
+        error="Choose a day."
+        placeholder="Pick a date"
+        [labels]="datePickerLabels"
+      />
+      <app-date-picker label="Disabled" disabled value="2026-12-01" [labels]="datePickerLabels" />
+    </div>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Fields bound with Signal Forms</h3>
+    <div class="gallery__grid">
+      <app-text-field label="Title" [formField]="draftForm.title" />
+      <app-select
+        label="Calendar"
+        placeholder="Choose a calendar"
+        [options]="calendarOptions"
+        [formField]="draftForm.calendar"
+      />
+      <app-combobox
+        label="Linear issue"
+        placeholder="Search issues"
+        emptyText="No issues found"
+        [filter]="false"
+        [options]="linkedIssues()"
+        [formField]="draftForm.issue"
+        (queryChange)="searchIssues($event)"
+      />
+      <app-date-picker
+        label="Day"
+        placeholder="Pick a date"
+        [labels]="datePickerLabels"
+        [today]="galleryToday"
+        [formField]="draftForm.due"
+      />
+    </div>
+    <p>Draft: {{ draft() | json }}</p>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Dialog</h3>
+    <div class="gallery__row">
+      <button app-button variant="danger" (click)="dialogOpen.set(theme)">Delete event</button>
+      <button app-button (click)="nestedDialogOpen.set(theme)">Dialog with a menu</button>
+    </div>
+    <app-dialog
+      heading="Delete the event Trip?"
+      description="It leaves your calendar and its Linear links stay."
+      alert
+      [open]="dialogOpen() === theme"
+      (openChange)="dialogOpen.set($event ? theme : null)"
+    >
+      <button app-button slot="actions" (click)="dialogOpen.set(null)">Cancel</button>
+      <button app-button slot="actions" variant="danger" (click)="dialogOpen.set(null)">
+        Delete event
+      </button>
+    </app-dialog>
+    <app-dialog
+      heading="Move the event"
+      description="Choose where it goes."
+      size="lg"
+      [open]="nestedDialogOpen() === theme"
+      (openChange)="nestedDialogOpen.set($event ? theme : null)"
+    >
+      <app-select label="Calendar" [options]="calendarOptions" [(value)]="calendar" />
+      <app-menu-button
+        label="More actions"
+        [options]="actionsMenu"
+        (picked)="lastAction.set($event)"
+      />
+      <button app-button slot="actions" (click)="nestedDialogOpen.set(null)">Cancel</button>
+      <button app-button slot="actions" variant="primary" (click)="nestedDialogOpen.set(null)">
+        Move
+      </button>
+    </app-dialog>
+  </section>
+
+  <section class="gallery__section">
+    <h3 class="gallery__title">Toast</h3>
+    <div class="gallery__row">
+      @for (tone of stateTones; track tone) {
+        <button app-button size="sm" (click)="showToast(tone)">{{ tone }}</button>
+      }
+      <button app-button size="sm" (click)="showToast('success', true)">With Undo</button>
     </div>
   </section>
 
