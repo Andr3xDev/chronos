@@ -7,3 +7,8 @@ html {
 body {
   margin: 0;
 }
+
+/* nuytek sizes ".nt-menu__item>svg" for a bare svg; here the svg sits inside app-icon, which has no box of its own. */
+.nt-menu__item > app-icon > svg {
+  flex: none;
+}

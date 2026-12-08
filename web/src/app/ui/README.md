@@ -14,27 +14,33 @@ Components hold no user-facing text: labels come in as inputs, so the app can be
 
 ## Mapping
 
-| nuytek     | Angular                                                                            |
-| ---------- | ---------------------------------------------------------------------------------- |
-| Button     | `button[app-button]`, `a[app-button]`                                              |
-| IconButton | `button[app-icon-button]`, `a[app-icon-button]` (the tooltip arrives with Tooltip) |
-| Link       | `a[app-link]`                                                                      |
-| Chip       | `app-chip`                                                                         |
-| Badge      | `app-badge`                                                                        |
-| Card       | `app-card`                                                                         |
-| SettingRow | `app-setting-row` (without `options`: that needs MenuButton)                       |
-| TextField  | `app-text-field` (Signal Forms control)                                            |
-| PageHeader | `app-page-header`                                                                  |
-| Notice     | `app-notice`                                                                       |
-| Skeleton   | `app-skeleton`                                                                     |
-| Select     | pending                                                                            |
-| Combobox   | pending                                                                            |
-| DatePicker | pending                                                                            |
-| MenuButton | pending                                                                            |
-| Segmented  | pending                                                                            |
-| Dialog     | pending                                                                            |
-| Tooltip    | pending                                                                            |
-| Toast      | pending                                                                            |
+| nuytek     | Angular                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Button     | `button[app-button]`, `a[app-button]`                                                       |
+| IconButton | `button[app-icon-button]`, `a[app-icon-button]` (its `label` is also its tooltip)           |
+| Link       | `a[app-link]`                                                                               |
+| Chip       | `app-chip`                                                                                  |
+| Badge      | `app-badge`                                                                                 |
+| Card       | `app-card`                                                                                  |
+| SettingRow | `app-setting-row` (with `options` it draws its own MenuButton)                              |
+| TextField  | `app-text-field` (Signal Forms control)                                                     |
+| PageHeader | `app-page-header`                                                                           |
+| Notice     | `app-notice`                                                                                |
+| Skeleton   | `app-skeleton`                                                                              |
+| Select     | `app-select` (Signal Forms control; Angular Aria combobox and listbox, CDK overlay)         |
+| Combobox   | `app-combobox` (Signal Forms control; Angular Aria, async-friendly with `[filter]="false"`) |
+| DatePicker | `app-date-picker` and `app-calendar` (Signal Forms control; value is a `YYYY-MM-DD` string) |
+| MenuButton | `app-menu-button` (Angular Aria menu; `actions` or `choice` mode)                           |
+| Segmented  | `app-segmented` (radio group, Signal Forms control)                                         |
+| Dialog     | `app-dialog` (CDK dialog)                                                                   |
+| Tooltip    | `[appTooltip]` directive; `app-icon-button` shows its `label` with it                       |
+| Toast      | `ToastService.show()` and one `app-toast-region` at the app root                            |
+
+Overlays (menu, lists, calendar, tooltip, dialog) render through the CDK into the `<body>`, ordered by nuytek's z-index tokens (`styles/overlay.css`). A component that opens one lists `OVERLAYS_BY_Z_INDEX` in its `providers`. Where Angular Aria or the CDK has no pattern (radio group, calendar grid), the keyboard is written in the component.
+
+Left out on purpose: nuytek's Combobox can create a new value from what is typed. Chronos never creates Linear items, so `app-combobox` only chooses among the options it is given.
+
+`app-toast-region` is mounted in `@defer (on idle)` so the CDK overlay code stays out of the first chunk. A toast shown before it loads waits for it and counts its time from when it is on screen.
 
 ## Tokens and themes
 

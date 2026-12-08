@@ -1,0 +1,9 @@
+/* nuytek dims only out-of-range days; a year outside min and max needs the same treatment. */
+.nt-cal__year[aria-disabled='true'] {
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+.nt-cal__year[aria-disabled='true']:hover {
+  background: transparent;
+}
