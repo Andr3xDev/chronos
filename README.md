@@ -41,6 +41,27 @@ pnpm --dir web test --no-watch
 ./api/mvnw -f api/pom.xml verify
 ```
 
+## Checks
+
+GitHub Actions runs these on every pull request and push to `main` (`web`, `api` and `image` workflows). Run the same commands locally:
+
+```sh
+# Client
+pnpm --dir web format:check   # fix with: pnpm --dir web format
+pnpm --dir web lint
+pnpm --dir web test --no-watch
+pnpm --dir web build
+
+# API
+./api/mvnw -f api/pom.xml spotless:check   # fix with: spotless:apply
+./api/mvnw -f api/pom.xml checkstyle:check
+./api/mvnw -f api/pom.xml test
+./api/mvnw -f api/pom.xml package -DskipTests
+
+# Image
+docker build .
+```
+
 ## Layout
 
 - `web/`: Angular client, one folder per feature, lazy routes.
