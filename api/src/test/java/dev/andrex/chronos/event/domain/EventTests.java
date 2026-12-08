@@ -7,6 +7,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.andrex.chronos.event.domain.enums.EventSource;
 import dev.andrex.chronos.event.domain.enums.EventType;
 import dev.andrex.chronos.shared.domain.DomainValidationException;
+import dev.andrex.chronos.task.domain.Link;
+import dev.andrex.chronos.task.domain.enums.LinkKind;
+import dev.andrex.chronos.task.domain.enums.LinkProvider;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
@@ -60,6 +63,36 @@ class EventTests {
                 LOCAL_MIDNIGHT_START,
                 PAST_LOCAL_MIDNIGHT,
                 List.of(),
+                BOGOTA))
+        .isInstanceOf(DomainValidationException.class);
+  }
+
+  @Test
+  void editKeepsIdAndSourceAndReplacesTheRest() {
+    Event original = create(LOCAL_MIDNIGHT_START, LOCAL_MIDNIGHT);
+
+    Event edited =
+        original.edit(
+            "Retro", EventType.EVENT, LOCAL_MIDNIGHT_START, LOCAL_MIDNIGHT, List.of(), BOGOTA);
+
+    assertThat(edited.id()).isEqualTo(ID);
+    assertThat(edited.source()).isEqualTo(EventSource.CHRONOS);
+    assertThat(edited.title()).isEqualTo("Retro");
+    assertThat(edited.type()).isEqualTo(EventType.EVENT);
+  }
+
+  @Test
+  void repeatedLinksAreRejected() {
+    Link link = new Link(LinkProvider.LINEAR, LinkKind.ISSUE, "CHR-1");
+
+    assertThatThrownBy(() ->
+            Event.create(
+                ID,
+                "Standup",
+                EventType.MEETING,
+                LOCAL_MIDNIGHT_START,
+                LOCAL_MIDNIGHT,
+                List.of(link, link),
                 BOGOTA))
         .isInstanceOf(DomainValidationException.class);
   }

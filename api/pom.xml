@@ -83,6 +83,64 @@
 					</dependency>
 				</dependencies>
 			</plugin>
+			<!-- Excluded: wiring and types without complex logic. Everything else, including new classes, is measured. -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.16</version>
+				<configuration>
+					<excludes>
+						<exclude>**/enums/*</exclude>
+						<exclude>**/ChronosApplication.class</exclude>
+						<exclude>**/SpaWebConfiguration.class</exclude>
+						<exclude>**/DomainValidationException.class</exclude>
+						<exclude>**/TaskItem.class</exclude>
+						<exclude>**/TaskLabel.class</exclude>
+						<exclude>**/Link.class</exclude>
+						<exclude>**/EventTypeStyle.class</exclude>
+						<exclude>**/Settings.class</exclude>
+					</excludes>
+				</configuration>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>check</id>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.85</minimum>
+										</limit>
+										<limit>
+											<counter>BRANCH</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.85</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 

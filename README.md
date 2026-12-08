@@ -55,12 +55,14 @@ pnpm --dir web build
 # API
 ./api/mvnw -f api/pom.xml spotless:check   # fix with: spotless:apply
 ./api/mvnw -f api/pom.xml checkstyle:check
-./api/mvnw -f api/pom.xml test
+./api/mvnw -f api/pom.xml verify   # tests plus the coverage gate
 ./api/mvnw -f api/pom.xml package -DskipTests
 
 # Image
 docker build .
 ```
+
+`verify` fails if API line or branch coverage drops below 85%. The classes left out of the measure are listed in the `jacoco-maven-plugin` `excludes` in `api/pom.xml`.
 
 ## Layout
 
