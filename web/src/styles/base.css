@@ -1,0 +1,9 @@
+html {
+  background: var(--bg);
+  color: var(--text-primary);
+  font: var(--text-body);
+}
+
+body {
+  margin: 0;
+}

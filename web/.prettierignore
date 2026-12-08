@@ -1,3 +1,5 @@
 dist
 .angular
 pnpm-lock.yaml
+src/styles/nuytek/*.css
+src/styles/nuytek/tokens.json
