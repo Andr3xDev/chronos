@@ -22,8 +22,8 @@ public record Event(
 
   /**
    * Load path: checks structure only, not the same-day rule. That rule needs a zone and must not
-   * reject stored events after the user changes time zone, so only {@link #create} and {@link
-   * #edit} apply it.
+   * reject stored events if the zone ever changes, so only {@link #create} and {@link #edit} apply
+   * it.
    */
   public Event {
     Require.notNull(id, "id");
