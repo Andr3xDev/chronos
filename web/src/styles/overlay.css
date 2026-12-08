@@ -1,0 +1,48 @@
+/*
+ * CDK overlays render into one container in the body, and the CDK injects its own structural CSS
+ * after this file, so the selectors here are one element more specific.
+ *
+ * The container is not a stacking layer. Each overlay's fixed wrapper (the "bounding box" of a
+ * popover, the "global wrapper" of a dialog) takes the z-index token of its layer, so a menu opens
+ * above its dialog and every layer stays below the toast region and the tooltips, as nuytek orders
+ * them. The pane inside cannot do it: it sits in the wrapper's own stacking context.
+ */
+html .cdk-overlay-container {
+  display: contents;
+}
+
+html .cdk-overlay-connected-position-bounding-box,
+html .cdk-global-overlay-wrapper {
+  position: fixed;
+  pointer-events: none;
+}
+
+html .cdk-overlay-connected-position-bounding-box {
+  z-index: var(--z-popover);
+}
+
+html .cdk-overlay-connected-position-bounding-box:has(> .app-layer--tooltip) {
+  z-index: var(--z-tooltip);
+}
+
+html .cdk-global-overlay-wrapper {
+  z-index: var(--z-dialog);
+}
+
+html .app-layer--dialog {
+  max-width: calc(100% - 2 * var(--space-16));
+}
+
+html .cdk-overlay-backdrop.nt-scrim {
+  position: fixed;
+  z-index: var(--z-dialog-scrim);
+}
+
+html .app-layer--tooltip {
+  pointer-events: none;
+}
+
+/* nuytek positions its own popovers with "position: fixed"; here the CDK pane does it. */
+.cdk-overlay-pane :is(.nt-pop, .nt-menu, .nt-tip__bubble) {
+  position: static;
+}
