@@ -98,7 +98,6 @@
 						<exclude>**/TaskLabel.class</exclude>
 						<exclude>**/Link.class</exclude>
 						<exclude>**/EventTypeStyle.class</exclude>
-						<exclude>**/Settings.class</exclude>
 					</excludes>
 				</configuration>
 				<executions>
