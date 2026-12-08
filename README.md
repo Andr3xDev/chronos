@@ -11,7 +11,9 @@ Personal desktop calendar for timeboxing Linear work. It runs locally and has no
 
 ```sh
 cp .env.example .env   # local-only placeholders; change them if you like
-docker compose up --build
+docker compose up --build          # foreground; stop with Ctrl+C
+docker compose up --build --wait   # background; returns when the containers are healthy
+docker compose down                # stop; data is kept
 ```
 
 Open http://localhost:8080. The app serves the compiled client and the API on the same origin. Health: http://localhost:8080/actuator/health.
@@ -20,7 +22,7 @@ Open http://localhost:8080. The app serves the compiled client and the API on th
 
 ## Development mode
 
-Only MongoDB runs in Docker; the API and the client run on the host.
+Only MongoDB runs in Docker; the API and the client run on the host. The API listens on `127.0.0.1:8080`, the same port as the Docker app, so run only one mode at a time.
 
 ```sh
 docker compose up -d mongo
@@ -33,6 +35,10 @@ set -a; . ./.env; set +a
 pnpm --dir web install
 pnpm --dir web start
 ```
+
+Stop the client and the API with Ctrl+C in their terminals, then `docker compose down`.
+
+Rules for working on the code, including with AI agents: [`AGENTS.md`](AGENTS.md).
 
 ## Checks
 

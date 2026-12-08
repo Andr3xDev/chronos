@@ -1,5 +1,7 @@
 version: 2
 
+# Major releases only: minor and patch updates never open PRs.
+# One PR per dependency, except packages that must move together.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -7,9 +9,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: "ci(deps)"
-    groups:
-      github-actions:
-        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
 
   - package-ecosystem: maven
     directory: /api
@@ -17,9 +19,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: "build(deps)"
-    groups:
-      maven:
-        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
 
   - package-ecosystem: npm
     directory: /web
@@ -28,8 +30,13 @@ updates:
     commit-message:
       prefix: "build(deps)"
     groups:
-      npm:
-        patterns: ["*"]
+      angular:
+        patterns: ["@angular/*", "@angular-eslint/*", "angular-eslint"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      # Angular fixes the allowed range; it moves with `ng update`.
+      - dependency-name: "typescript"
 
   - package-ecosystem: docker
     directory: /
@@ -37,9 +44,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: "build(deps)"
-    groups:
-      docker:
-        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
 
   - package-ecosystem: docker-compose
     directory: /
@@ -47,6 +54,6 @@ updates:
       interval: monthly
     commit-message:
       prefix: "build(deps)"
-    groups:
-      docker-compose:
-        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
