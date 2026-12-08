@@ -52,6 +52,21 @@ class EventTests {
     assertThatThrownBy(() -> create(start, end)).isInstanceOf(DomainValidationException.class);
   }
 
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "2026-03-10T15:00:00Z | 2026-03-10T15:00:00Z | end must be after start",
+        "2026-03-10T15:00:00Z | 2026-03-10T14:00:00Z | end must be after start",
+        "2026-03-10T15:00:30Z | 2026-03-10T16:00:00Z | start must be a whole minute",
+        "2026-03-10T15:00:00Z | 2026-03-10T16:00:30Z | end must be a whole minute"
+      })
+  void invalidTimesAreRejectedWithTheirOwnMessage(Instant start, Instant end, String message) {
+    assertThatThrownBy(() -> create(start, end))
+        .isInstanceOf(DomainValidationException.class)
+        .hasMessage(message);
+  }
+
   @Test
   void editAppliesTheSameDayRule() {
     Event original = create(LOCAL_MIDNIGHT_START, LOCAL_MIDNIGHT);

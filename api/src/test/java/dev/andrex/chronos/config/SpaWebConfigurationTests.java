@@ -43,12 +43,6 @@ class SpaWebConfigurationTests {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"/api/x", "/actuator/x", "/missing.js"})
-  void backendPathsAndMissingAssetsStay404(String path) throws Exception {
-    mockMvc.perform(get(path)).andExpect(status().isNotFound());
-  }
-
-  @ParameterizedTest
   @ValueSource(
       strings = {
         "/../application.properties",

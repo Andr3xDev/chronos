@@ -28,7 +28,7 @@ function setup(inputs: Record<string, unknown> = {}) {
   };
   const shown = () =>
     [...document.querySelectorAll('[role=option]')].map((option) => option.textContent!.trim());
-  return { fixture, combobox: fixture.componentInstance, input, queries, settle, type, shown };
+  return { fixture, input, queries, settle, type, shown };
 }
 
 describe('Combobox', () => {
