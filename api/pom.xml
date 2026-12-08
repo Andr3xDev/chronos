@@ -12,20 +12,6 @@
 	<artifactId>chronos</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>chronos</name>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
 	<properties>
 		<java.version>25</java.version>
 	</properties>
