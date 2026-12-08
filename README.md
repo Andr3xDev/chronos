@@ -47,6 +47,7 @@ GitHub Actions runs these on every pull request and push to `main` (`web`, `api`
 
 ```sh
 # Client
+pnpm --dir web tokens   # must leave tokens.css unchanged
 pnpm --dir web format:check   # fix with: pnpm --dir web format
 pnpm --dir web lint
 pnpm --dir web test --no-watch
@@ -59,7 +60,7 @@ pnpm --dir web build
 ./api/mvnw -f api/pom.xml package -DskipTests
 
 # Image
-docker build .
+docker compose up --build --wait   # needs .env; then open http://localhost:8080
 ```
 
 `verify` fails if API line or branch coverage drops below 85%. The classes left out of the measure are listed in the `jacoco-maven-plugin` `excludes` in `api/pom.xml`.

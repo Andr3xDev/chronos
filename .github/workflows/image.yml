@@ -22,5 +22,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Create env file
+        run: cp .env.example .env
+
       - name: Build image
-        run: docker build .
+        run: docker compose build
+
+      - name: Start stack
+        run: docker compose up --wait --wait-timeout 180
+
+      - name: Check health
+        run: curl -fsS http://127.0.0.1:8080/actuator/health
+
+      - name: Check client
+        run: curl -fsS http://127.0.0.1:8080/ | grep --count '<app-root'
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down
