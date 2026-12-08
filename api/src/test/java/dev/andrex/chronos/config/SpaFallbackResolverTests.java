@@ -1,4 +1,4 @@
-package dev.andrex.chronos;
+package dev.andrex.chronos.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
