@@ -1,0 +1,4 @@
+/* The trigger is a div, so nuytek's ":disabled" hover edge never skips it. */
+.nt-select__trigger.nt-field__box--disabled {
+  pointer-events: none;
+}
