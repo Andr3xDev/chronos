@@ -1,4 +1,4 @@
-package dev.andrex.chronos.domain;
+package dev.andrex.chronos.shared.domain;
 
 /** Argument checks that throw {@link DomainValidationException}. */
 public final class Require {

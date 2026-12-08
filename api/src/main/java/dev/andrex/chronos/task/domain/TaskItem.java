@@ -1,8 +1,8 @@
-package dev.andrex.chronos.domain.task;
+package dev.andrex.chronos.task.domain;
 
-import dev.andrex.chronos.domain.Require;
-import dev.andrex.chronos.domain.enums.TaskPriority;
-import dev.andrex.chronos.domain.enums.TaskStatusCategory;
+import dev.andrex.chronos.shared.domain.Require;
+import dev.andrex.chronos.task.domain.enums.TaskPriority;
+import dev.andrex.chronos.task.domain.enums.TaskStatusCategory;
 import java.time.LocalDate;
 import java.util.List;
 

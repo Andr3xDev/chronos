@@ -1,10 +1,10 @@
-package dev.andrex.chronos.domain.settings;
+package dev.andrex.chronos.settings.domain;
 
-import dev.andrex.chronos.domain.Require;
-import dev.andrex.chronos.domain.enums.BlockColor;
-import dev.andrex.chronos.domain.enums.EventType;
-import dev.andrex.chronos.domain.enums.Language;
-import dev.andrex.chronos.domain.enums.Theme;
+import dev.andrex.chronos.event.domain.enums.EventType;
+import dev.andrex.chronos.settings.domain.enums.BlockColor;
+import dev.andrex.chronos.settings.domain.enums.Language;
+import dev.andrex.chronos.settings.domain.enums.Theme;
+import dev.andrex.chronos.shared.domain.Require;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.EnumSet;

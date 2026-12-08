@@ -1,6 +1,6 @@
-package dev.andrex.chronos.domain.task;
+package dev.andrex.chronos.task.domain;
 
-import dev.andrex.chronos.domain.Require;
+import dev.andrex.chronos.shared.domain.Require;
 
 public record TaskLabel(String id, String name) {
 

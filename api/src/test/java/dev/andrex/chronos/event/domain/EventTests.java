@@ -1,12 +1,12 @@
-package dev.andrex.chronos.domain.event;
+package dev.andrex.chronos.event.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.andrex.chronos.domain.DomainValidationException;
-import dev.andrex.chronos.domain.enums.EventSource;
-import dev.andrex.chronos.domain.enums.EventType;
+import dev.andrex.chronos.event.domain.enums.EventSource;
+import dev.andrex.chronos.event.domain.enums.EventType;
+import dev.andrex.chronos.shared.domain.DomainValidationException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;

@@ -1,6 +1,6 @@
-package dev.andrex.chronos.domain.enums;
+package dev.andrex.chronos.settings.domain.enums;
 
-import dev.andrex.chronos.domain.DomainValidationException;
+import dev.andrex.chronos.shared.domain.DomainValidationException;
 
 /** Palette for event, linked and label blocks, identified by its client design token. */
 public enum BlockColor {

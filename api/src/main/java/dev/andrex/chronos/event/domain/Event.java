@@ -1,9 +1,9 @@
-package dev.andrex.chronos.domain.event;
+package dev.andrex.chronos.event.domain;
 
-import dev.andrex.chronos.domain.Require;
-import dev.andrex.chronos.domain.enums.EventSource;
-import dev.andrex.chronos.domain.enums.EventType;
-import dev.andrex.chronos.domain.task.Link;
+import dev.andrex.chronos.event.domain.enums.EventSource;
+import dev.andrex.chronos.event.domain.enums.EventType;
+import dev.andrex.chronos.shared.domain.Require;
+import dev.andrex.chronos.task.domain.Link;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;

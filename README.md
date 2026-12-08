@@ -65,10 +65,11 @@ docker build .
 ## Layout
 
 - `web/`: Angular client, one folder per feature, lazy routes. UI components and design tokens: [`web/src/app/ui/README.md`](web/src/app/ui/README.md).
-- `api/`: Spring Boot API, layer first, then domain. Packages are added when they hold code.
-  - `domain/`: models and rules in plain Java, split into `task`, `event` and `settings`, plus `enums` for the fixed values shared by all layers.
+- `api/`: Spring Boot API, one package per feature (`task`, `event`, `settings`). Each feature has hexagonal layers inside, added when they hold code. Fixed values live in an `enums` package under `domain`.
+  - `domain/`: models and rules in plain Java.
   - `application/`: use cases and ports.
   - `adapter/`: `in/rest`, `out/mongo` and `out/linear`.
+  - `shared/`: code used by several features, such as validation helpers.
   - `config/`: Spring configuration.
 - `mongo-init/`: MongoDB init scripts.
 - `Dockerfile`: builds the client, embeds it in the API, and runs on a Java 25 JRE.

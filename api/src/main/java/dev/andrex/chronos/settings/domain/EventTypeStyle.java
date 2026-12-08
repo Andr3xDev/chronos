@@ -1,7 +1,7 @@
-package dev.andrex.chronos.domain.settings;
+package dev.andrex.chronos.settings.domain;
 
-import dev.andrex.chronos.domain.Require;
-import dev.andrex.chronos.domain.enums.BlockColor;
+import dev.andrex.chronos.settings.domain.enums.BlockColor;
+import dev.andrex.chronos.shared.domain.Require;
 
 /** {@code customName} is null unless the user renamed the type. */
 public record EventTypeStyle(BlockColor color, String customName) {

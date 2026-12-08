@@ -1,4 +1,4 @@
-package dev.andrex.chronos.domain.enums;
+package dev.andrex.chronos.task.domain.enums;
 
 public enum TaskStatusCategory {
   BACKLOG,

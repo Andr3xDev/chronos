@@ -1,4 +1,4 @@
-package dev.andrex.chronos.domain.enums;
+package dev.andrex.chronos.task.domain.enums;
 
 /** Declaration order is the sort order, most urgent first. */
 public enum TaskPriority {
