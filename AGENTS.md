@@ -24,7 +24,7 @@ Chronos: personal, single-user local calendar for timeboxing Linear work. Comman
 
 ## Not built yet
 
-Linear integration, the client dictionary, use cases and adapters. Today only domain models exist. Do not look for them.
+Linear integration, use cases and adapters. Today only domain models exist. Do not look for them.
 
 ## Tests and comments
 
