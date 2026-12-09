@@ -10,7 +10,7 @@ Chronos: personal, single-user local calendar for timeboxing Linear work. Comman
 
 ## Time
 
-- Stored in UTC. In V1 the zone is fixed to `America/Bogota` and hours show in 12-hour format. `event` does not read the zone from `settings`.
+- Stored in UTC. In V1 the zone is fixed to `America/Bogota`, it is not a setting, and hours show in 12-hour format.
 - An event ends on the day it starts.
 
 ## Language
