@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.day {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--text-caption);
+  cursor: pointer;
+}
+
+.day:hover,
+.day--widened {
+  background: var(--surface-hover);
+}
+
+.day:focus-visible {
+  outline: var(--border-width-md) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-width-md));
+}
+
+.weekday {
+  text-transform: uppercase;
+}
+
+.number {
+  font: var(--text-heading);
+  color: var(--text-primary);
+}
+
+.day--today .weekday,
+.day--today .number {
+  color: var(--accent);
+}
+
+.day--today .number {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.widen-icon {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  top: 50%;
+  display: inline-flex;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  opacity: 0;
+}
+
+.day:hover .widen-icon,
+.day:focus-visible .widen-icon,
+.day--widened .widen-icon {
+  opacity: 1;
+}

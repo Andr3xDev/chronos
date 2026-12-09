@@ -1,0 +1,37 @@
+<div class="header" [style.grid-template-columns]="columnTemplate()">
+  <div></div>
+  @for (day of state.days(); track day) {
+    <app-day-header
+      [day]="day"
+      [isToday]="day === today()"
+      [widened]="day === state.widenedDay()"
+      (widenToggled)="state.toggleWiden(day)"
+    />
+  }
+</div>
+
+<div #scroller class="scroller">
+  <div
+    class="body"
+    [style.height.px]="bodyHeight()"
+    [style.grid-template-columns]="columnTemplate()"
+  >
+    <div class="labels" aria-hidden="true">
+      @for (label of hourLabels(); track $index) {
+        <div class="label" [style.height.px]="hourHeight()">{{ label }}</div>
+      }
+    </div>
+    <div #dayColumns class="columns">
+      @for (day of state.days(); track day) {
+        <div class="column">
+          @for (hour of hours; track hour) {
+            <div class="hour" [style.height.px]="hourHeight()"></div>
+          }
+          @if (day === today()) {
+            <div class="now-line" aria-hidden="true" [style.top.px]="nowTop()"></div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

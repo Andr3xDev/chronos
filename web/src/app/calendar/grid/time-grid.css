@@ -1,0 +1,74 @@
+:host {
+  --calendar-time-column: var(--size-row);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.header {
+  display: grid;
+  flex: none;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  border-bottom: var(--border-width-sm) solid var(--border);
+  background: var(--surface);
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.body {
+  display: grid;
+}
+
+.labels {
+  grid-column: 1;
+}
+
+.columns {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.label {
+  box-sizing: border-box;
+  padding-inline-end: var(--space-8);
+  text-align: end;
+  font: var(--text-mono-label);
+  color: var(--text-muted);
+}
+
+.column {
+  position: relative;
+  border-inline-start: var(--border-width-sm) solid var(--border-muted);
+}
+
+.hour {
+  box-sizing: border-box;
+  border-top: var(--border-width-sm) solid var(--border-muted);
+}
+
+.now-line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: var(--border-width-md) solid var(--accent-mark);
+  pointer-events: none;
+}
+
+.now-line::before {
+  content: '';
+  position: absolute;
+  top: calc(-2 * var(--border-width-md));
+  inset-inline-start: calc(-1 * var(--space-4));
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--accent-mark);
+  transform: translateY(-25%);
+}
