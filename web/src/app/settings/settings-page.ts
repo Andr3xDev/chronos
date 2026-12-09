@@ -19,6 +19,7 @@ const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
   selector: 'app-settings-page',
   imports: [Button, Card, RouterLink, SettingRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './settings-page.css',
   template: `
     <h1>{{ language.t('nav.settings') }}</h1>
     <app-card [heading]="language.t('settings.general')">

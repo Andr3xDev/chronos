@@ -7,9 +7,3 @@
 app-top-bar {
   flex: none;
 }
-
-/* The routed page renders as a sibling of the outlet; min-height lets it shrink to the space left. */
-router-outlet + * {
-  flex: 1;
-  min-height: 0;
-}
