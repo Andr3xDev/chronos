@@ -1,4 +1,8 @@
+<app-top-bar />
 <router-outlet />
 @defer (on idle) {
-  <app-toast-region label="Notifications" dismissLabel="Dismiss" />
+  <app-toast-region
+    [label]="language.t('toast.regionLabel')"
+    [dismissLabel]="language.t('toast.dismiss')"
+  />
 }

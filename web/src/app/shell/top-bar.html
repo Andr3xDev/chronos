@@ -1,0 +1,14 @@
+<header>
+  <span class="brand">
+    <app-icon name="calendar" />
+    Chronos
+  </span>
+  <nav [attr.aria-label]="language.t('nav.label')">
+    <a routerLink="/calendar" routerLinkActive ariaCurrentWhenActive="page">
+      {{ language.t('nav.calendar') }}
+    </a>
+    <a routerLink="/settings" routerLinkActive ariaCurrentWhenActive="page">
+      {{ language.t('nav.settings') }}
+    </a>
+  </nav>
+</header>
