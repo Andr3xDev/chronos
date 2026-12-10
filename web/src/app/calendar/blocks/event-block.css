@@ -1,0 +1,125 @@
+:host {
+  --block-left: 0%;
+  --block-width: 100%;
+  --title-lines: 1;
+  position: absolute;
+  left: calc(var(--block-left) + var(--space-2));
+  width: calc(var(--block-width) - var(--space-4));
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+:host(.block--neutral) {
+  --block-surface: var(--neutral-surface);
+}
+
+:host(.block--category-purple) {
+  --block-surface: var(--category-purple-surface);
+}
+
+:host(.block--accent) {
+  --block-surface: var(--accent-surface);
+}
+
+:host(.block--continues-before) {
+  border-top-left-radius: var(--radius-none);
+  border-top-right-radius: var(--radius-none);
+}
+
+:host(.block--continues-after) {
+  border-bottom-left-radius: var(--radius-none);
+  border-bottom-right-radius: var(--radius-none);
+}
+
+:host(.block--ringed) {
+  box-shadow: 0 0 0 var(--border-width-sm) var(--surface);
+}
+
+.surface {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  background: var(--block-surface, var(--neutral-surface));
+  color: var(--text-primary);
+  font: var(--text-caption);
+  text-align: start;
+}
+
+.surface:focus-visible {
+  outline: var(--border-width-md) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-width-md));
+}
+
+:host(.block--tiny) .surface {
+  padding: 0;
+}
+
+:host(.block--compact) .surface {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-8);
+  padding-block: 0;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--title-lines);
+  line-clamp: var(--title-lines);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+:host(.block--compact) .title {
+  display: block;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  flex: none;
+  color: var(--text-secondary);
+  font: var(--text-mono-label);
+  white-space: nowrap;
+}
+
+/* The icons sit over the button, so the title and time keep clear of them. */
+:host(.block--with-icons) .surface {
+  padding-inline-end: calc(var(--size-icon-sm) * 2 + var(--space-12));
+}
+
+.icons {
+  position: absolute;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent);
+  font: var(--text-mono-label);
+  pointer-events: auto;
+}
+
+.icon--people-neutral {
+  color: var(--text-secondary);
+}
+
+.icon--people-category-purple {
+  color: var(--category-purple);
+}

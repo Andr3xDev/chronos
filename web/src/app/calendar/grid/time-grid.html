@@ -22,12 +22,20 @@
       }
     </div>
     <div #dayColumns class="columns">
-      @for (day of state.days(); track day) {
+      @for (column of columns(); track column.day) {
         <div class="column">
           @for (hour of hours; track hour) {
             <div class="hour" [style.height.px]="hourHeight()"></div>
           }
-          @if (day === today()) {
+          @for (block of column.blocks; track block.segment.event.id) {
+            <app-event-block
+              [segment]="block.segment"
+              [placement]="block.placement"
+              [hourHeight]="hourHeight()"
+              [layout]="column.layout"
+            />
+          }
+          @if (column.day === today()) {
             <div class="now-line" aria-hidden="true" [style.top.px]="nowTop()"></div>
           }
         </div>

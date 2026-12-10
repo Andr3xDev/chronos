@@ -1,0 +1,31 @@
+export type EventType = 'EVENT' | 'MEETING';
+export type LinkKind = 'ISSUE' | 'PROJECT' | 'INITIATIVE';
+
+export interface EventLink {
+  readonly provider: 'LINEAR';
+  readonly kind: LinkKind;
+  readonly externalId: string;
+}
+
+/** An event as the API returns it; `start` and `end` are ISO instants. */
+export interface CalendarEvent {
+  readonly id: string;
+  readonly title: string;
+  readonly type: EventType;
+  readonly start: string;
+  readonly end: string;
+  readonly source: 'CHRONOS';
+  readonly links: readonly EventLink[];
+}
+
+export interface ReplaceEventBody {
+  readonly title: string;
+  readonly type: EventType;
+  readonly start: string;
+  readonly end: string;
+  readonly links: readonly EventLink[];
+}
+
+export interface CreateEventBody extends ReplaceEventBody {
+  readonly id: string;
+}

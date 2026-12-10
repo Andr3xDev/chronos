@@ -52,6 +52,18 @@ export const EN = {
   'calendar.pm': 'PM',
   'calendar.range.sameMonth': '{month} {start} – {end}, {year}',
   'calendar.range.crossMonth': '{startMonth} {start} – {endMonth} {end}, {year}',
+  'calendar.loadFailed': 'Could not load events',
+  'calendar.type.EVENT': 'Event',
+  'calendar.type.MEETING': 'Meeting',
+  'calendar.link.ISSUE': 'Issue from Linear',
+  'calendar.link.PROJECT': 'Project from Linear',
+  'calendar.link.INITIATIVE': 'Initiative from Linear',
+  'calendar.link.many': 'Linked to {count} Linear items',
+  'calendar.block.name': '{title}, {type}, {date}, {range}',
+  'calendar.date': '{weekday}, {month} {day}',
+  'calendar.block.until': 'until {time}',
+  'calendar.block.from': 'from {time}',
+  'calendar.block.people': 'Meeting with attendees',
 } as const;
 
 export type TranslationKey = keyof typeof EN;
