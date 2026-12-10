@@ -32,9 +32,14 @@ describe('plain-date', () => {
     expect(parseIsoDate('2024-02-29')).toEqual({ year: 2024, month: 2, day: 29 });
   });
 
-  it('takes the day of the person, not the UTC day', () => {
-    const lateEvening = new Date(2026, 11, 31, 23, 30);
-    expect(todayIso(lateEvening)).toBe('2026-12-31');
+  describe('todayIso', () => {
+    it('is still the previous day one second before Bogota midnight', () => {
+      expect(todayIso(new Date('2026-12-31T04:59:59Z'))).toBe('2026-12-30');
+    });
+
+    it('turns to the next day at Bogota midnight, whatever the browser zone is', () => {
+      expect(todayIso(new Date('2026-12-31T05:00:00Z'))).toBe('2026-12-31');
+    });
   });
 
   describe('monthWeeks', () => {

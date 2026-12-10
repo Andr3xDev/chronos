@@ -5,7 +5,7 @@
  * crosses a time zone or a DST change. The string is what the API's `LocalDate` and
  * `<input type="date">` use, it compares and sorts as text (`min <= value <= max`), and it
  * serializes as it is. Date arithmetic goes through UTC, which has no DST, and nothing here reads
- * the local zone except `todayIso`, which asks what day it is for the person.
+ * the local zone: `todayIso` asks what day it is in the app's zone.
  */
 export type IsoDate = string;
 
@@ -27,6 +27,14 @@ const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_DATE_LENGTH = 'YYYY-MM-DD'.length;
 /** Where the week starts on Sunday, for engines whose `Intl.Locale` has no week data. */
 const SUNDAY_FIRST_REGIONS = new Set(['US', 'CA', 'MX', 'BR', 'JP', 'PH', 'IL', 'CO', 'PE', 'ZA']);
+/** V1 fixes the zone for every user; it is not a setting. */
+const APP_TIME_ZONE = 'America/Bogota';
+const APP_ZONE_DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
+  timeZone: APP_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 /** A `Date` at midnight UTC, so formatting it with `timeZone: 'UTC'` never shifts the day. */
 export const toUtcDate = ({ year, month, day }: PlainDate): Date =>
@@ -58,9 +66,11 @@ export function toIsoDate(date: PlainDate): IsoDate {
   return toUtcDate(date).toISOString().slice(0, ISO_DATE_LENGTH);
 }
 
-/** The calendar date it is now for the person, in their own time zone. */
+/** The calendar date it is now in the app's zone, whatever zone the browser is set to. */
 export function todayIso(now = new Date()): IsoDate {
-  return toIsoDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
+  const parts = APP_ZONE_DATE_FORMAT.formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)!.value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
 /**
