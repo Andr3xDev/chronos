@@ -20,7 +20,12 @@ import { FieldLabel, FieldMessage } from '../field/field-parts';
   imports: [FieldLabel, FieldMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-field-label [text]="label()" [required]="required()" [controlId]="controlId" />
+    <app-field-label
+      [text]="label()"
+      [required]="required()"
+      [controlId]="controlId"
+      [hidden]="hideLabel()"
+    />
     <input
       #field
       class="nt-field__input"
@@ -43,6 +48,8 @@ import { FieldLabel, FieldMessage } from '../field/field-parts';
 export class TextField extends FieldControl implements FormValueControl<string> {
   /** Monospace, for codes and data. */
   readonly mono = input(false, { transform: booleanAttribute });
+  /** For a field whose purpose the layout already shows; the label stays its accessible name. */
+  readonly hideLabel = input(false, { transform: booleanAttribute });
   readonly type = input<'text' | 'email' | 'password' | 'url'>('text');
   readonly placeholder = input<string>();
 
