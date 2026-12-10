@@ -90,8 +90,9 @@ class LinearClient {
       throw new LinearNotConnectedException();
     }
     if (!errors.isEmpty()) {
-      logFailure("status " + status, errorType(errors.get(0)));
-      throw new LinearGraphQlException();
+      String errorType = errorType(errors.get(0));
+      logFailure("status " + status, errorType);
+      throw new LinearGraphQlException(errorType);
     }
     if (status == HTTP_BAD_REQUEST || body == null || body.data() == null) {
       throw unavailable("status " + status, null);
@@ -114,7 +115,11 @@ class LinearClient {
     if (error == null || error.extensions() == null) {
       return null;
     }
-    return error.extensions().get("type") instanceof String type ? type : null;
+    // Linear documents the rate-limit marker as extensions.code, so fall back to it.
+    if (error.extensions().get("type") instanceof String type) {
+      return type;
+    }
+    return error.extensions().get("code") instanceof String code ? code : null;
   }
 
   private static LinearUnavailableException unavailable(String reason, String errorType) {
