@@ -1,5 +1,8 @@
 <app-top-bar />
 <router-outlet />
+@defer (when help.isOpen(); prefetch on idle) {
+  <app-shortcut-help-dialog />
+}
 @defer (on idle) {
   <app-toast-region
     [label]="language.t('toast.regionLabel')"

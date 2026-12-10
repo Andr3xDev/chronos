@@ -1,0 +1,40 @@
+<app-dialog
+  size="lg"
+  [heading]="language.t('shortcuts.title')"
+  [open]="help.isOpen()"
+  (openChange)="onOpenChange($event)"
+>
+  @for (group of groups; track group.titleKey) {
+    <section class="group">
+      <h3 class="caption">{{ language.t(group.titleKey) }}</h3>
+      <dl class="rows">
+        @for (row of group.rows; track row.descriptionKey) {
+          <dt class="keys">
+            @for (part of row.parts; track $index) {
+              @switch (part.kind) {
+                @case ('SYMBOL') {
+                  <kbd
+                    app-keycap
+                    [attr.role]="part.nameKey ? 'img' : null"
+                    [attr.aria-label]="part.nameKey ? language.t(part.nameKey) : null"
+                    >{{ part.text }}</kbd
+                  >
+                }
+                @case ('NAMED_KEY') {
+                  <kbd app-keycap>{{ language.t(part.key) }}</kbd>
+                }
+                @case ('TEXT') {
+                  <span class="word">{{ language.t(part.key) }}</span>
+                }
+              }
+            }
+          </dt>
+          <dd class="description">{{ language.t(row.descriptionKey) }}</dd>
+        }
+      </dl>
+    </section>
+  }
+  <button app-button slot="actions" (click)="help.close()">
+    {{ language.t('shortcuts.close') }}
+  </button>
+</app-dialog>

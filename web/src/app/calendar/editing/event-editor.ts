@@ -181,6 +181,12 @@ export class EventEditor {
     if (links) this.change(id, { links: [...removeLink(links, link)] });
   }
 
+  /** Shows the day of `startMs` and asks the grid to scroll its start into view. */
+  revealEvent(startMs: number): void {
+    this.state.reveal(localDayIso(startMs));
+    this.scrollRequestState.set(startMs);
+  }
+
   createDraft(startMs: number, endMs: number, origin: DraftOrigin): void {
     if (this.creating()) return;
     this.showDraft(
@@ -270,9 +276,7 @@ export class EventEditor {
     this.requestClose('REPLACED');
     this.draftOrigin = origin;
     this.draftState.set(draft);
-    const startMs = Date.parse(draft.start);
-    this.state.reveal(localDayIso(startMs));
-    this.scrollRequestState.set(startMs);
+    this.revealEvent(Date.parse(draft.start));
     this.popoverIdState.set(draft.id);
   }
 

@@ -27,11 +27,17 @@ function parts(hour: number, meridiem: Meridiem): { hour12: number; suffix: stri
   };
 }
 
+/** `1:05`, the digits of a 12-hour clock time without the meridiem. */
+export function clockDigits(minuteOfDay: number): string {
+  const { hour12 } = parts(Math.floor(minuteOfDay / MINUTES_PER_HOUR), { am: '', pm: '' });
+  const minutes = String(minuteOfDay % MINUTES_PER_HOUR).padStart(MINUTE_DIGITS, '0');
+  return `${hour12}:${minutes}`;
+}
+
 /** `1:05 PM`; minute 1440 (the end of the day) reads as 12 AM. */
 export function formatClock(minuteOfDay: number, meridiem: Meridiem): string {
-  const { hour12, suffix } = parts(Math.floor(minuteOfDay / MINUTES_PER_HOUR), meridiem);
-  const minutes = String(minuteOfDay % MINUTES_PER_HOUR).padStart(MINUTE_DIGITS, '0');
-  return `${hour12}:${minutes}${NO_BREAK_SPACE}${suffix}`;
+  const { suffix } = parts(Math.floor(minuteOfDay / MINUTES_PER_HOUR), meridiem);
+  return `${clockDigits(minuteOfDay)}${NO_BREAK_SPACE}${suffix}`;
 }
 
 /** `12 AM`, `1 PM`: the label of an hour row. */

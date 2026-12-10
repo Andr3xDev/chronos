@@ -11,6 +11,7 @@ import { DatePicker, DatePickerLabels } from '../date-picker/date-picker';
 import { Dialog } from '../dialog/dialog';
 import { ICON_NAMES, Icon } from '../icon/icon';
 import { IconButton } from '../icon-button/icon-button';
+import { Keycap } from '../keycap/keycap';
 import { Link } from '../link/link';
 import { MenuButton, MenuOption } from '../menu-button/menu-button';
 import { Notice } from '../notice/notice';
@@ -48,6 +49,7 @@ const LINEAR_ISSUES: readonly ChoiceOption[] = [
     Dialog,
     Icon,
     IconButton,
+    Keycap,
     Link,
     MenuButton,
     Notice,

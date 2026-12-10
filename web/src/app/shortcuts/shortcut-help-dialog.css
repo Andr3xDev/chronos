@@ -1,0 +1,35 @@
+.group + .group {
+  margin-block-start: var(--space-16);
+}
+
+.caption {
+  margin: 0 0 var(--space-8);
+  color: var(--text-secondary);
+  font: var(--text-mono-label);
+  text-transform: uppercase;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.word {
+  color: var(--text-muted);
+  font: var(--text-caption);
+}
+
+.description {
+  margin: 0;
+  font: var(--text-body);
+}

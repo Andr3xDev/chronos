@@ -28,7 +28,7 @@
         <div class="label" [style.height.px]="hourHeight()">{{ label }}</div>
       }
     </div>
-    <div #dayColumns class="columns" [appGridPointer]="fractions()">
+    <div #dayColumns class="columns" [appGridPointer]="fractions()" [appItemDrop]="fractions()">
       @let range = workRange();
       @for (column of columns(); track column.day) {
         <div class="column">

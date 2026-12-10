@@ -36,6 +36,13 @@ const ICON_SHAPES = {
       'M8 9h8M8 13h5',
     ],
   },
+  keyboard: {
+    paths: [
+      'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z',
+      'M7 10h.01M11 10h.01M15 10h.01M18 10h.01',
+      'M8 14h8',
+    ],
+  },
   link: {
     paths: [
       'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1',
@@ -65,6 +72,9 @@ const ICON_SHAPES = {
   project: { paths: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M12 12l8-4.5M12 12v9M12 12L4 7.5'] },
   refresh: { paths: ['M20 12a8 8 0 1 1-2.34-5.66', 'M20 4v4h-4'] },
   restore: { paths: ['M4 12h6M4 12l3-3M4 12l3 3M20 12h-6M20 12l-3-3M20 12l-3 3'] },
+  schedule: {
+    paths: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v4M16 3v4', 'M12 12.5v5M9.5 15h5'],
+  },
   'status-backlog': {
     paths: [
       'M20 12A8 8 0 0 1 19.39 15.06',

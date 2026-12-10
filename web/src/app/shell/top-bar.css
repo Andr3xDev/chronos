@@ -26,6 +26,10 @@ nav {
   gap: var(--space-4);
 }
 
+.help {
+  margin-inline-start: auto;
+}
+
 a {
   display: inline-flex;
   align-items: center;

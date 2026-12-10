@@ -23,6 +23,7 @@ import { toSegments } from '../blocks/segments';
 import { EventEditor } from '../editing/event-editor';
 import { GridPointer } from '../editing/grid-pointer';
 import { CalendarEvents } from '../events/calendar-events';
+import { ItemDrop } from '../schedule/item-drop';
 import { formatHour } from '../time/format-time';
 import { minuteOfDay } from '../time/zone-time';
 import { WorkingHoursService } from '../../working-hours/working-hours.service';
@@ -42,7 +43,7 @@ const HOURS = Array.from({ length: HOURS_PER_DAY }, (_, hour) => hour);
 
 @Component({
   selector: 'app-time-grid',
-  imports: [CdkScrollable, DayHeader, EventBlock, GridPointer],
+  imports: [CdkScrollable, DayHeader, EventBlock, GridPointer, ItemDrop],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './time-grid.css',
   templateUrl: './time-grid.html',

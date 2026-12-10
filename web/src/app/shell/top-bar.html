@@ -11,4 +11,15 @@
       {{ language.t('nav.settings') }}
     </a>
   </nav>
+  <button
+    app-icon-button
+    class="help"
+    variant="ghost"
+    size="sm"
+    icon="keyboard"
+    tooltipPlacement="bottom"
+    aria-keyshortcuts="?"
+    [label]="language.t('shortcuts.open')"
+    (click)="help.open()"
+  ></button>
 </header>

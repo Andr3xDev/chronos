@@ -28,7 +28,7 @@ import { Segmented } from '../../ui/segmented/segmented';
 import { Select } from '../../ui/select/select';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { LinearItems } from '../linear-items';
-import { LinearItemLink, LinkKind } from '../linear-item.model';
+import { LinearItem, LinearItemLink, LinkKind } from '../linear-item.model';
 import { DIMENSIONS_BY_KIND, FilterDimension, applyFilter, filterValues } from './item-filter';
 import { SORT_KEYS, SortKey, sortItems } from './item-sort';
 import { LinearItemRow } from './linear-item-row';
@@ -70,6 +70,10 @@ export class LinearPanel {
   readonly highlightedKeys = input<ReadonlySet<string>>(NO_KEYS);
   /** The item under the pointer, or null once it leaves. */
   readonly itemHover = output<LinearItemLink | null>();
+  /** True while a schedule request is in flight; every row's button is disabled. */
+  readonly scheduleBusy = input(false);
+  /** A row's schedule button was activated. */
+  readonly scheduleItem = output<LinearItem>();
 
   protected readonly linkKey = linkKey;
 
