@@ -58,7 +58,14 @@
     (valueChange)="chooseView($event)"
   />
 
-  <button app-icon-button size="sm" icon="panel" [label]="language.t('calendar.panel')"></button>
+  <button
+    app-icon-button
+    size="sm"
+    icon="panel"
+    [label]="language.t(state.panelOpen() ? 'calendar.panelHide' : 'calendar.panelShow')"
+    [attr.aria-pressed]="state.panelOpen()"
+    (click)="state.togglePanel()"
+  ></button>
   <button #newEvent app-button variant="primary" size="sm" (click)="editor.createFromSlot()">
     {{ language.t('calendar.newEvent') }}
   </button>

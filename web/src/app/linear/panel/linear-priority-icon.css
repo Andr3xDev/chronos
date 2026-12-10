@@ -1,0 +1,21 @@
+:host {
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+
+svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.urgent {
+  color: var(--danger);
+}
+
+.bar {
+  fill: var(--border-strong);
+}
+
+.bar.lit {
+  fill: currentcolor;
+}

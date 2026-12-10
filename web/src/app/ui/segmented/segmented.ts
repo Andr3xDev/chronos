@@ -73,6 +73,12 @@ export class Segmented<T extends string = string> implements FormValueControl<T 
     )?.value;
   });
 
+  /** Moves focus to the option that holds the Tab stop. */
+  focus(): void {
+    const index = this.options().findIndex((option) => option.value === this.tabStop());
+    this.buttons()[index]?.nativeElement.focus();
+  }
+
   /** Arrows move focus between the options, which is not leaving the group. */
   protected touchWhenLeft(event: FocusEvent): void {
     if (!this.element.contains(event.relatedTarget as Node | null)) this.touch.emit();

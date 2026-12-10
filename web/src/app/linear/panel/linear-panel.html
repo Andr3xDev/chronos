@@ -1,0 +1,114 @@
+<aside [attr.aria-label]="language.t('linear.panel.title')">
+  <header>
+    <div class="title-line">
+      <h2>{{ language.t('linear.panel.title') }}</h2>
+      <button
+        app-icon-button
+        variant="ghost"
+        size="sm"
+        icon="filter"
+        [class.filter-active]="filterActive()"
+        [label]="language.t(filtersOpen() ? 'linear.filters.hide' : 'linear.filters.show')"
+        [attr.aria-pressed]="filtersOpen()"
+        [attr.aria-expanded]="filtersOpen()"
+        [disabled]="locked()"
+        (click)="filtersOpen.set(!filtersOpen())"
+      ></button>
+      <button
+        app-icon-button
+        variant="ghost"
+        size="sm"
+        icon="refresh"
+        [label]="language.t('linear.refresh')"
+        [disabled]="locked() || linear.status() === 'LOADING'"
+        (click)="linear.refresh()"
+      ></button>
+    </div>
+    <app-segmented
+      [label]="language.t('linear.segment.label')"
+      [options]="kindOptions()"
+      [value]="kind()"
+      (valueChange)="setKind($event)"
+    />
+    @if (filtersOpen() && !locked()) {
+      <div class="drawer">
+        <app-select
+          [label]="language.t('linear.sort.label')"
+          [options]="sortOptions()"
+          [value]="sort()"
+          (valueChange)="setSort($event)"
+        />
+        @if (hasDimensions()) {
+          <div class="filter-fields">
+            <app-select
+              [label]="language.t('linear.filter.by')"
+              [options]="dimensionOptions()"
+              [value]="dimensionChoice()"
+              (valueChange)="setDimension($event)"
+            />
+            @if (dimension() !== null) {
+              <app-select
+                [label]="language.t('linear.filter.value')"
+                [options]="valueOptions()"
+                [value]="activeValue()"
+                (valueChange)="setValue($event)"
+              />
+            }
+          </div>
+        }
+      </div>
+    }
+  </header>
+
+  @switch (linear.status()) {
+    @case ('READY') {
+      @if (linear.refetchFailed()) {
+        <app-notice tone="warning" class="inline-notice">
+          {{ language.t('linear.refetchFailed') }}
+          <button noticeAction app-button size="sm" (click)="linear.fetch()">
+            {{ language.t('linear.retry') }}
+          </button>
+        </app-notice>
+      }
+      @if (linear.truncated()) {
+        <p class="truncated">{{ truncatedText() }}</p>
+      }
+      @if (visibleItems().length > 0) {
+        <ul>
+          @for (item of visibleItems(); track item.link.externalId) {
+            <li><app-linear-item-row [item]="item" [todayIso]="todayIso()" /></li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">
+          {{ language.t(filterActive() ? 'linear.empty.filtered' : 'linear.empty.title') }}
+        </p>
+      }
+    }
+    @case ('ERROR') {
+      <div class="state">
+        <app-notice tone="danger" role="alert" [heading]="language.t('linear.error.title')">
+          {{ language.t('linear.error.body') }}
+          <button noticeAction app-button size="sm" (click)="linear.fetch()">
+            {{ language.t('linear.retry') }}
+          </button>
+        </app-notice>
+      </div>
+    }
+    @case ('DISCONNECTED') {
+      <div class="state centered">
+        <app-icon name="plug" size="lg" />
+        <h3>{{ language.t('linear.disconnected.title') }}</h3>
+        <p>{{ language.t('linear.disconnected.body') }}</p>
+        <a app-button routerLink="/settings">{{ language.t('linear.disconnected.action') }}</a>
+      </div>
+    }
+    @default {
+      <ul aria-busy="true" [attr.aria-label]="language.t('linear.loading')">
+        @for (row of skeletonRows; track row) {
+          <li><app-skeleton lines="2" /></li>
+        }
+      </ul>
+    }
+  }
+</aside>

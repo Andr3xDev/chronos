@@ -24,7 +24,7 @@ Chronos: personal, single-user local calendar for timeboxing Linear work. Comman
 
 ## Not built yet
 
-Linear integration, and the `task` and `settings` use cases and adapters. The `event` use cases and adapters exist. Do not look for the rest.
+The `settings` use cases and adapters. The `event` and `task` use cases and adapters exist. Do not look for the rest.
 
 ## Tests and comments
 
