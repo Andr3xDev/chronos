@@ -84,7 +84,9 @@
                 [labelColors]="blockStyle.settings().labelColors"
                 [scheduled]="scheduled().get(linkKey(item.link)) ?? null"
                 [highlighted]="highlightedKeys().has(linkKey(item.link))"
+                [scheduleBusy]="scheduleBusy()"
                 (hoverChange)="setHovered($event)"
+                (schedule)="scheduleItem.emit(item)"
               />
             </li>
           }

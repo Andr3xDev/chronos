@@ -5,8 +5,10 @@ import { interpolate } from '../../i18n/interpolate';
 import { LanguageService } from '../../i18n/language.service';
 import { Chip } from '../../ui/chip/chip';
 import { Icon, IconName } from '../../ui/icon/icon';
+import { IconButton } from '../../ui/icon-button/icon-button';
 import { IsoDate } from '../../ui/date-picker/plain-date';
 import { Tooltip } from '../../ui/tooltip/tooltip';
+import { writeItemDrag } from '../item-drag';
 import { LinearItem, LinearItemLink } from '../linear-item.model';
 import { dueState, formatPoints, formatShortDate, labelSummary, showEffort } from './item-display';
 import { LinearPriorityIcon } from './linear-priority-icon';
@@ -16,8 +18,10 @@ import { ScheduledHours, formatHours } from './scheduled-hours-format';
 /** One open Linear item. Presentational on purpose: the row has no click action. */
 @Component({
   selector: 'app-linear-item-row',
-  imports: [Chip, Icon, LinearPriorityIcon, LinearStatusIcon, Tooltip],
+  imports: [Chip, Icon, IconButton, LinearPriorityIcon, LinearStatusIcon, Tooltip],
   host: {
+    draggable: 'true',
+    '(dragstart)': 'startDrag($event)',
     '[class.highlighted]': 'highlighted()',
     '(pointerenter)': 'hoverChange.emit(item().link)',
     '(pointerleave)': 'hoverChange.emit(null)',
@@ -31,6 +35,15 @@ import { ScheduledHours, formatHours } from './scheduled-hours-format';
       </span>
       <span class="nt-sr">{{ kindLabel() }}: </span>
       <span class="title">{{ item().title }}</span>
+      <button
+        app-icon-button
+        variant="ghost"
+        size="sm"
+        icon="schedule"
+        [label]="language.t('schedule.button')"
+        [disabled]="scheduleBusy()"
+        (click)="schedule.emit()"
+      ></button>
     </div>
     <div class="meta">
       <span class="signal" [appTooltip]="priorityLabel()">
@@ -85,8 +98,15 @@ export class LinearItemRow {
   readonly highlighted = input(false);
   /** The item under the pointer, or null once it leaves. */
   readonly hoverChange = output<LinearItemLink | null>();
+  /** True while any schedule request is in flight. */
+  readonly scheduleBusy = input(false);
+  readonly schedule = output<void>();
 
   protected readonly language = inject(LanguageService);
+
+  protected startDrag(event: DragEvent): void {
+    if (event.dataTransfer) writeItemDrag(event.dataTransfer, this.item().link);
+  }
 
   protected readonly kindIcon = computed<IconName>(() => {
     const kind = this.item().link.kind;

@@ -3,8 +3,10 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
+  untracked,
 } from '@angular/core';
 import { BlockStyleStore } from '../../block-style/block-style-store';
 import { TranslationKey } from '../../i18n/en';
@@ -69,6 +71,11 @@ export class EventBlock {
     inject(DestroyRef).onDestroy(() => {
       if (this.hovering) this.highlight.unhover();
     });
+    // The flash lasts from the first render, which may come after a range reload.
+    effect(() => {
+      const { id } = this.event();
+      if (this.highlight.pendingFlashId() === id) untracked(() => this.highlight.flashStarted(id));
+    });
   }
 
   readonly segment = input.required<LaneSegment>();
@@ -114,7 +121,9 @@ export class EventBlock {
       this.placement().ringed && 'block--ringed',
       this.isDraft() && 'block--draft',
       this.editor.popoverId() === this.event().id && 'block--open',
-      isBlockHighlighted(this.event().links, this.highlight.hoveredKeys()) && 'block--highlighted',
+      (isBlockHighlighted(this.event().links, this.highlight.hoveredKeys()) ||
+        this.highlight.flashedEventId() === this.event().id) &&
+        'block--highlighted',
       (this.icons().link || this.icons().people) && 'block--with-icons',
     ]
       .filter(Boolean)
