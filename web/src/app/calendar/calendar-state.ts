@@ -27,7 +27,9 @@ export class CalendarState {
   private readonly widenedDayState = signal<IsoDate | null>(null);
   private readonly zoomState = signal(DEFAULT_ZOOM);
   private readonly viewportHeightState = signal(0);
+  private readonly panelOpenState = signal(true);
 
+  readonly panelOpen = this.panelOpenState.asReadonly();
   readonly view = this.viewState.asReadonly();
   readonly startDate = this.startDateState.asReadonly();
   readonly widenedDay = this.widenedDayState.asReadonly();
@@ -96,6 +98,10 @@ export class CalendarState {
   zoomByWheel(deltaX: number, deltaY: number): void {
     const factor = zoomByWheel(deltaX, deltaY);
     if (factor !== 1) this.zoomState.update((zoom) => applyZoomFactor(zoom, factor));
+  }
+
+  togglePanel(): void {
+    this.panelOpenState.update((open) => !open);
   }
 
   setViewportHeight(height: number): void {

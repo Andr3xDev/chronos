@@ -2,10 +2,13 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { interpolate } from '../i18n/interpolate';
 import { LanguageService } from '../i18n/language.service';
+import { LinearPanel } from '../linear/panel/linear-panel';
 import { Button } from '../ui/button/button';
+import { todayIso } from '../ui/date-picker/plain-date';
 import { Dialog } from '../ui/dialog/dialog';
 import { hasOpenOverlay } from '../ui/overlay-stack';
 import { CalendarState } from './calendar-state';
+import { Clock } from './clock';
 import { EventEditor } from './editing/event-editor';
 import { EventPopover } from './editing/event-popover';
 import { mapRootKey, type RootCommand } from './editing/root-keys';
@@ -14,7 +17,7 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
 
 @Component({
   selector: 'app-calendar-page',
-  imports: [Button, CalendarToolbar, Dialog, EventPopover, TimeGrid],
+  imports: [Button, CalendarToolbar, Dialog, EventPopover, LinearPanel, TimeGrid],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-calendar-toolbar />
@@ -22,6 +25,9 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
       <div class="card">
         <app-time-grid />
       </div>
+      @if (state.panelOpen()) {
+        <app-linear-panel [todayIso]="todayIso()" />
+      }
     </div>
     <app-event-popover />
     <app-dialog
@@ -45,8 +51,11 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
 export class CalendarPage {
   protected readonly editor = inject(EventEditor);
   protected readonly language = inject(LanguageService);
-  private readonly state = inject(CalendarState);
+  protected readonly state = inject(CalendarState);
   private readonly overlayContainer = inject(OverlayContainer);
+  private readonly clock = inject(Clock);
+
+  protected readonly todayIso = computed(() => todayIso(this.clock.now()));
 
   private readonly runCommand: Record<RootCommand, () => void> = {
     PREVIOUS: () => this.state.previous(),
