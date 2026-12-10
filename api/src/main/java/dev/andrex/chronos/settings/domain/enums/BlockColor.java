@@ -5,7 +5,11 @@ import dev.andrex.chronos.shared.domain.DomainValidationException;
 /** Palette for event, linked and label blocks, identified by its client design token. */
 public enum BlockColor {
   ACCENT("accent", false),
+  ACCENT_SECONDARY("accent-secondary", true),
   INFO("info", false),
+  SUCCESS("success", false),
+  WARNING("warning", false),
+  DANGER("danger", false),
   CATEGORY_YELLOW("category-yellow", true),
   CATEGORY_PURPLE("category-purple", true),
   CATEGORY_PINK("category-pink", true),

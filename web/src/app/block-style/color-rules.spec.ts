@@ -18,7 +18,11 @@ describe('color rules', () => {
       const settings = withTypeColor(DEFAULT_BLOCK_SETTINGS, 'EVENT', 'category-yellow');
 
       expect(typeColorOptions(settings, 'EVENT')).toEqual([
+        'accent-secondary',
         'info',
+        'success',
+        'warning',
+        'danger',
         'category-yellow',
         'category-pink',
         'neutral',
@@ -33,14 +37,19 @@ describe('color rules', () => {
     it('offers linked blocks everything but the two type colors', () => {
       expect(linkedColorOptions(DEFAULT_BLOCK_SETTINGS)).toEqual([
         'accent',
+        'accent-secondary',
         'info',
+        'success',
+        'warning',
+        'danger',
         'category-yellow',
         'category-pink',
       ]);
     });
 
-    it('offers labels only the four non state colors', () => {
+    it('offers labels only the colors without a state meaning', () => {
       expect(labelColorOptions()).toEqual([
+        'accent-secondary',
         'category-yellow',
         'category-purple',
         'category-pink',

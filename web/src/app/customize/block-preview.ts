@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { formatClock } from '../calendar/time/format-time';
+import { colorSurface } from '../block-style/block-style-defaults';
 import { BlockColor } from '../block-style/block-style.model';
 import { LanguageService } from '../i18n/language.service';
 import { Icon, IconName } from '../ui/icon/icon';
@@ -30,7 +31,7 @@ export class BlockPreview {
 
   private readonly language = inject(LanguageService);
 
-  protected readonly surface = computed(() => `var(--${this.color()}-surface)`);
+  protected readonly surface = computed(() => colorSurface(this.color()));
   protected readonly time = computed(() =>
     formatClock(PREVIEW_MINUTE, {
       am: this.language.t('calendar.am'),

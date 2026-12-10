@@ -115,7 +115,7 @@ class SettingsTests {
   @ParameterizedTest
   @EnumSource(
       value = BlockColor.class,
-      names = {"ACCENT", "INFO"})
+      names = {"ACCENT", "INFO", "SUCCESS", "WARNING", "DANGER"})
   void labelColorNotAllowedOnLabelsIsRejected(BlockColor color) {
     Settings defaults = Settings.defaults();
 

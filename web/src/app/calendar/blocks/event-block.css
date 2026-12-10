@@ -1,4 +1,5 @@
 :host {
+  --block-surface: var(--neutral-surface);
   --block-left: 0%;
   --block-width: 100%;
   --title-lines: 1;
@@ -9,30 +10,6 @@
   border-radius: var(--radius-sm);
   overflow: hidden;
   cursor: grab;
-}
-
-:host(.block--neutral) {
-  --block-surface: var(--neutral-surface);
-}
-
-:host(.block--category-purple) {
-  --block-surface: var(--category-purple-surface);
-}
-
-:host(.block--category-yellow) {
-  --block-surface: var(--category-yellow-surface);
-}
-
-:host(.block--category-pink) {
-  --block-surface: var(--category-pink-surface);
-}
-
-:host(.block--accent) {
-  --block-surface: var(--accent-surface);
-}
-
-:host(.block--info) {
-  --block-surface: var(--info-surface);
 }
 
 :host(.block--continues-before) {
@@ -73,7 +50,7 @@
   min-width: 0;
   padding: var(--space-4) var(--space-8);
   border: 0;
-  background: var(--block-surface, var(--neutral-surface));
+  background: var(--block-surface);
   color: var(--text-primary);
   font: var(--text-caption);
   text-align: start;
@@ -202,24 +179,4 @@
   color: var(--accent);
   font: var(--text-mono-label);
   pointer-events: auto;
-}
-
-.icon--people-neutral {
-  color: var(--text-secondary);
-}
-
-.icon--people-category-purple {
-  color: var(--category-purple);
-}
-
-.icon--people-category-yellow {
-  color: var(--category-yellow);
-}
-
-.icon--people-category-pink {
-  color: var(--category-pink);
-}
-
-.icon--people-info {
-  color: var(--info);
 }

@@ -15,11 +15,27 @@ export const DEFAULT_LABEL_COLOR: LabelColor = 'neutral';
 /** In the order the menus list them. */
 export const PALETTE: readonly BlockColor[] = [
   'accent',
+  'accent-secondary',
   'info',
+  'success',
+  'warning',
+  'danger',
   'category-yellow',
   'category-purple',
   'category-pink',
   'neutral',
 ];
 
-export const LABEL_EXCLUDED_COLORS: readonly BlockColor[] = ['accent', 'info'];
+export const LABEL_EXCLUDED_COLORS: readonly BlockColor[] = [
+  'accent',
+  'info',
+  'success',
+  'warning',
+  'danger',
+];
+
+export const colorSurface = (color: BlockColor): string => `var(--${color}-surface)`;
+
+/** The solid color that marks this color on a surface (icons); `neutral` has no hue of its own. */
+export const colorMark = (color: BlockColor): string =>
+  color === 'neutral' ? 'var(--text-secondary)' : `var(--${color})`;

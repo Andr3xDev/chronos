@@ -25,7 +25,7 @@
       </span>
     }
     @if (icons().people) {
-      <span class="icon" [class]="'icon--people-' + typeColor()" [appTooltip]="peopleText()">
+      <span class="icon" [style.color]="peopleColor()" [appTooltip]="peopleText()">
         <app-icon name="people" size="sm" />
       </span>
     }

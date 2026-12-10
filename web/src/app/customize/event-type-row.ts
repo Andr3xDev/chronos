@@ -5,16 +5,15 @@ import { typeColorOptions } from '../block-style/color-rules';
 import { EventType } from '../calendar/events/event.model';
 import { interpolate } from '../i18n/interpolate';
 import { LanguageService } from '../i18n/language.service';
-import { MenuButton } from '../ui/menu-button/menu-button';
 import { TextField } from '../ui/text-field/text-field';
-import { uniqueId } from '../ui/unique-id';
 import { BlockPreview } from './block-preview';
-import { colorMenuOptions } from './color-menu-options';
+import { colorChoiceOptions } from './color-menu-options';
+import { ColorSwatches } from './color-swatches';
 
 /** One fixed event type: a preview, its name and its color. */
 @Component({
   selector: 'app-event-type-row',
-  imports: [BlockPreview, MenuButton, TextField],
+  imports: [BlockPreview, ColorSwatches, TextField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'nt-setting' },
   styleUrl: './customize-row.css',
@@ -31,13 +30,8 @@ import { colorMenuOptions } from './color-menu-options';
       />
     </div>
     <div class="nt-setting__control">
-      <span class="nt-sr" [id]="colorLabelId">{{ colorLabel() }}</span>
-      <app-menu-button
-        variant="value"
-        mode="choice"
+      <app-color-swatches
         [label]="colorLabel()"
-        [heading]="colorLabel()"
-        [describedBy]="colorLabelId"
         [disabled]="!store.editable()"
         [options]="colorOptions()"
         [value]="store.typeColor(type())"
@@ -54,8 +48,6 @@ export class EventTypeRow {
 
   /** What the person has typed and not committed yet; `null` shows the stored name. */
   protected readonly editing = signal<string | null>(null);
-  protected readonly colorLabelId = uniqueId('type-color');
-
   protected readonly nameLabel = computed(() =>
     interpolate(this.language.t('customize.typeName'), { type: this.store.typeName(this.type()) }),
   );
@@ -63,7 +55,7 @@ export class EventTypeRow {
     interpolate(this.language.t('customize.typeColor'), { type: this.store.typeName(this.type()) }),
   );
   protected readonly colorOptions = computed(() =>
-    colorMenuOptions(typeColorOptions(this.store.settings(), this.type()), (key) =>
+    colorChoiceOptions(typeColorOptions(this.store.settings(), this.type()), (key) =>
       this.language.t(key),
     ),
   );

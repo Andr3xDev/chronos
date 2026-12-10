@@ -8,6 +8,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
+import { colorMark, colorSurface } from '../../block-style/block-style-defaults';
 import { BlockStyleStore } from '../../block-style/block-style-store';
 import { TranslationKey } from '../../i18n/en';
 import { interpolate } from '../../i18n/interpolate';
@@ -54,6 +55,7 @@ import {
     '[style.--block-left]': 'placement().leftPct + "%"',
     '[style.--block-width]': 'placement().widthPct + "%"',
     '[style.--title-lines]': 'lines()',
+    '[style.--block-surface]': 'surface()',
     '[style.z-index]': 'placement().zIndex',
   },
 })
@@ -99,7 +101,12 @@ export class EventBlock {
     blockIcons(this.size(), this.placement().inCascade, this.event()),
   );
   /** The people icon keeps the type color even on a linked (accent) surface, so the type still reads. */
-  protected readonly typeColor = computed(() => this.blockStyle.typeColor(this.event().type));
+  protected readonly peopleColor = computed(() =>
+    colorMark(this.blockStyle.typeColor(this.event().type)),
+  );
+  protected readonly surface = computed(() =>
+    colorSurface(blockColor(this.event(), this.blockStyle.settings())),
+  );
 
   protected readonly top = computed(() =>
     minutesToPx(this.segment().startMinute, this.hourHeight()),
@@ -112,7 +119,6 @@ export class EventBlock {
   protected readonly hostClasses = computed(() =>
     [
       'block',
-      `block--${blockColor(this.event(), this.blockStyle.settings())}`,
       `block--${this.size().toLowerCase()}`,
       this.segment().continuesBefore && 'block--continues-before',
       this.segment().continuesAfter && 'block--continues-after',
