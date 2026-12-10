@@ -68,6 +68,30 @@ final class LinearItemAssembler {
     return items;
   }
 
+  /**
+   * Maps looked-up nodes one by one, closed ones included. Effort is not summed because the issues
+   * of a project are not loaded, so project and initiative estimates are null.
+   */
+  static List<TaskItem> assembleFound(
+      List<Issue> issues, List<Project> projects, List<Initiative> initiatives) {
+    List<TaskItem> items = new ArrayList<>();
+    for (Issue issue : issues) {
+      items.add(
+          issueItem(
+              issue, LinearStatusMapper.issueCategory(issue.state().type(), issue.state().name())));
+    }
+    for (Project project : projects) {
+      items.add(
+          projectItem(project, LinearStatusMapper.projectCategory(project.status().type()), null));
+    }
+    for (Initiative initiative : initiatives) {
+      items.add(
+          initiativeItem(
+              initiative, LinearStatusMapper.initiativeCategory(initiative.status()), null));
+    }
+    return items;
+  }
+
   private static TaskItem issueItem(Issue issue, TaskStatusCategory category) {
     return new TaskItem(
         new Link(LinkProvider.LINEAR, LinkKind.ISSUE, issue.id()),
@@ -84,7 +108,7 @@ final class LinearItemAssembler {
         issue.project() == null ? List.of() : names(issue.project().initiatives()));
   }
 
-  private static TaskItem projectItem(Project project, TaskStatusCategory category, double effort) {
+  private static TaskItem projectItem(Project project, TaskStatusCategory category, Double effort) {
     return new TaskItem(
         new Link(LinkProvider.LINEAR, LinkKind.PROJECT, project.id()),
         project.name(),
@@ -101,7 +125,7 @@ final class LinearItemAssembler {
   }
 
   private static TaskItem initiativeItem(
-      Initiative initiative, TaskStatusCategory category, double effort) {
+      Initiative initiative, TaskStatusCategory category, Double effort) {
     return new TaskItem(
         new Link(LinkProvider.LINEAR, LinkKind.INITIATIVE, initiative.id()),
         initiative.name(),
