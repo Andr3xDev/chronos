@@ -55,6 +55,43 @@ export function injectPopoverConfig(
   };
 }
 
+/** The layer class `overlay.css` stacks under the dialogs. */
+export const SIDE_POPOVER_LAYER = 'app-layer--side-popover';
+const SIDE_POPOVER_GAP = 8;
+
+const beside = (side: 'start' | 'end', edge: 'top' | 'bottom'): ConnectedPosition => ({
+  originX: side === 'end' ? 'end' : 'start',
+  originY: edge,
+  overlayX: side === 'end' ? 'start' : 'end',
+  overlayY: edge,
+  offsetX: side === 'end' ? SIDE_POPOVER_GAP : -SIDE_POPOVER_GAP,
+});
+
+/**
+ * Placement of a non-modal panel that belongs to an element (the event popover): beside it,
+ * flipped to the other side or aligned to the bottom edge when it lacks room, then below or above
+ * as the fallback. It follows its origin while a registered scrollable scrolls, never closes by
+ * itself (`disableClose`: the owner decides) and is never pushed over its origin. Call it in an
+ * injection context and bind the result to `[cdkConnectedOverlay]`.
+ */
+export function injectSidePopoverConfig(): CdkConnectedOverlayConfig {
+  return {
+    positions: [
+      beside('end', 'top'),
+      beside('start', 'top'),
+      beside('end', 'bottom'),
+      beside('start', 'bottom'),
+      below('start'),
+      above('start'),
+    ],
+    panelClass: SIDE_POPOVER_LAYER,
+    disableClose: true,
+    viewportMargin: VIEWPORT_MARGIN,
+    flexibleDimensions: true,
+    scrollStrategy: inject(ScrollStrategyOptions).reposition(),
+  };
+}
+
 /**
  * Returns the function that puts focus back on a popover's trigger. Only a keyboard user is
  * scrolled to the trigger: a popover that closed because the page scrolled must not pull a
