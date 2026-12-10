@@ -1,14 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatClock } from '../calendar/time/format-time';
+import { HOURS_PER_DAY } from '../calendar/grid/grid-geometry';
 import { Language } from '../i18n/language';
 import { LanguageService } from '../i18n/language.service';
 import { ThemePreference, ThemeService } from '../theme/theme.service';
 import { Button } from '../ui/button/button';
 import { Card } from '../ui/card/card';
 import { ChoiceOption } from '../ui/choice-option';
+import { MenuButton } from '../ui/menu-button/menu-button';
 import { SettingRow } from '../ui/setting-row/setting-row';
 import { ToastService } from '../ui/toast/toast.service';
+import { WorkingHoursService } from '../working-hours/working-hours.service';
 import { LinearCard } from './linear-card';
+
+const MINUTES_PER_HOUR = 60;
 
 /** Language names are never translated: each one is written in its own language. */
 const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
@@ -18,7 +24,7 @@ const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
 
 @Component({
   selector: 'app-settings-page',
-  imports: [Button, Card, LinearCard, RouterLink, SettingRow],
+  imports: [Button, Card, LinearCard, MenuButton, RouterLink, SettingRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './settings-page.css',
   template: `
@@ -36,6 +42,44 @@ const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
         [value]="theme.preference()"
         (valueChange)="changeTheme($event)"
       />
+      <app-setting-row #workingHoursRow [label]="language.t('settings.workingHours')">
+        <button
+          type="button"
+          role="switch"
+          class="nt-switch"
+          [attr.aria-checked]="workingHours.enabled()"
+          [attr.aria-labelledby]="workingHoursRow.labelId"
+          (click)="workingHours.setEnabled(!workingHours.enabled())"
+        >
+          <span class="nt-switch__track"><span class="nt-switch__knob"></span></span>
+        </button>
+      </app-setting-row>
+      <app-setting-row #startRow [label]="language.t('settings.workingHours.start')">
+        <app-menu-button
+          variant="value"
+          mode="choice"
+          [options]="startHourOptions()"
+          [label]="language.t('settings.workingHours.start')"
+          [heading]="language.t('settings.workingHours.start')"
+          [describedBy]="startRow.labelId"
+          [disabled]="!workingHours.enabled()"
+          [value]="workingHours.startHour()"
+          (picked)="workingHours.setStartHour($event)"
+        />
+      </app-setting-row>
+      <app-setting-row #endRow [label]="language.t('settings.workingHours.end')">
+        <app-menu-button
+          variant="value"
+          mode="choice"
+          [options]="endHourOptions()"
+          [label]="language.t('settings.workingHours.end')"
+          [heading]="language.t('settings.workingHours.end')"
+          [describedBy]="endRow.labelId"
+          [disabled]="!workingHours.enabled()"
+          [value]="workingHours.endHour()"
+          (picked)="workingHours.setEndHour($event)"
+        />
+      </app-setting-row>
       <app-setting-row [label]="language.t('settings.eventTypes')">
         <a app-button size="sm" routerLink="/customize">{{ language.t('common.customize') }}</a>
       </app-setting-row>
@@ -46,6 +90,7 @@ const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
 export class SettingsPage {
   protected readonly language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
+  protected readonly workingHours = inject(WorkingHoursService);
   private readonly toasts = inject(ToastService);
 
   protected readonly languageOptions = LANGUAGE_OPTIONS;
@@ -54,6 +99,22 @@ export class SettingsPage {
     { value: 'DARK', label: this.language.t('theme.dark') },
     { value: 'LIGHT', label: this.language.t('theme.light') },
   ]);
+
+  /** Only hours that keep the range valid are offered, so a clash cannot be picked. */
+  protected readonly startHourOptions = computed(() =>
+    this.hourOptions(0, this.workingHours.endHour() - 1),
+  );
+  protected readonly endHourOptions = computed(() =>
+    this.hourOptions(this.workingHours.startHour() + 1, HOURS_PER_DAY),
+  );
+
+  private hourOptions(first: number, last: number): ChoiceOption<number>[] {
+    const meridiem = { am: this.language.t('calendar.am'), pm: this.language.t('calendar.pm') };
+    return Array.from({ length: last - first + 1 }, (_, index) => ({
+      value: first + index,
+      label: formatClock((first + index) * MINUTES_PER_HOUR, meridiem),
+    }));
+  }
 
   protected changeLanguage(language: Language | null): void {
     if (!language || language === this.language.language()) return;
