@@ -66,4 +66,5 @@ export const ES: Partial<Record<TranslationKey, string>> = {
   'calendar.date': '{weekday} {day} {month}',
   'calendar.block.until': 'hasta {time}',
   'calendar.block.from': 'desde {time}',
+  'calendar.block.people': 'Reunión con asistentes',
 };

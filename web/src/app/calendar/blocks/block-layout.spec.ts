@@ -4,6 +4,7 @@ import {
   blockHeightPx,
   blockIcons,
   columnLayout,
+  MIN_BLOCK_HEIGHT_PX,
   placeSegment,
   sizeMode,
   timeTextMode,
@@ -37,6 +38,10 @@ describe('block size', () => {
   it('subtracts the gap from the slot', () => {
     expect(blockHeightPx(segment(0, 60), 60)).toBe(58);
     expect(blockHeightPx(segment(0, 15), 60)).toBe(13);
+  });
+
+  it('keeps a very short event visible at the lowest zoom', () => {
+    expect(blockHeightPx(segment(0, 3), 24)).toBe(MIN_BLOCK_HEIGHT_PX);
   });
 
   it('switches mode at 16 and 42 px of drawn height', () => {

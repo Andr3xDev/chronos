@@ -50,7 +50,6 @@
   color: var(--text-primary);
   font: var(--text-caption);
   text-align: start;
-  cursor: pointer;
 }
 
 .surface:focus-visible {

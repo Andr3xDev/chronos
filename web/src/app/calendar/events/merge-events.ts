@@ -34,6 +34,8 @@ export function mergeEvents(
       (event): event is CalendarEvent =>
         event !== null && Date.parse(event.start) < to && Date.parse(event.end) > from,
     );
+  // Loaded events are not range-filtered on purpose: the previous blocks stay while a new range
+  // loads, and `toSegments` clips to the visible days.
   return [...loaded.filter((event) => !overlay.has(event.id)), ...saved].sort(byStartThenEnd);
 }
 

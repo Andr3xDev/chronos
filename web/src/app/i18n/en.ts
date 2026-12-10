@@ -63,6 +63,7 @@ export const EN = {
   'calendar.date': '{weekday}, {month} {day}',
   'calendar.block.until': 'until {time}',
   'calendar.block.from': 'from {time}',
+  'calendar.block.people': 'Meeting with attendees',
 } as const;
 
 export type TranslationKey = keyof typeof EN;

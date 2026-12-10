@@ -3,6 +3,7 @@ import { Segment } from './segments';
 
 // Pixel thresholds assume the 16 px root font they were tuned for; overflow is clipped, not wrapped.
 export const BLOCK_GAP_PX = 2;
+export const MIN_BLOCK_HEIGHT_PX = 4;
 export const TINY_BELOW_PX = 16;
 export const COMPACT_BELOW_PX = 42;
 export const STACKED_PADDING_Y_PX = 8;
@@ -46,9 +47,12 @@ export interface BlockIcons {
 export const columnLayout = (view: string, widenedDay: string | null, day: string): LayoutMode =>
   view === 'WEEK' && widenedDay !== day ? 'CASCADE' : 'LANES';
 
-/** The drawn height: the slot minus the gap between blocks. */
+/** The drawn height: the slot minus the gap between blocks, never below a visible sliver. */
 export const blockHeightPx = (segment: Segment, hourHeight: number): number =>
-  minutesToPx(segment.endMinute - segment.startMinute, hourHeight) - BLOCK_GAP_PX;
+  Math.max(
+    MIN_BLOCK_HEIGHT_PX,
+    minutesToPx(segment.endMinute - segment.startMinute, hourHeight) - BLOCK_GAP_PX,
+  );
 
 export function sizeMode(heightPx: number): SizeMode {
   if (heightPx < TINY_BELOW_PX) return 'TINY';

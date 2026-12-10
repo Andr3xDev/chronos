@@ -63,23 +63,27 @@ export class TimeGrid {
   private readonly segments = computed(() =>
     toSegments(this.calendarEvents.events(), this.state.days()),
   );
-  protected readonly columns = computed(() => {
+  /** Lanes do not depend on zoom, so a zoom step only re-runs `columns`. */
+  private readonly laneColumns = computed(() => {
     const view = this.state.view();
     const widenedDay = this.state.widenedDay();
-    const hourHeight = this.state.hourHeight();
     const segments = this.segments();
-    return this.state.days().map((day) => {
-      const layout = columnLayout(view, widenedDay, day);
-      const lanes = assignLanes(segments.filter((segment) => segment.day === day));
-      return {
-        day,
-        layout,
-        blocks: lanes.map((segment) => ({
-          segment,
-          placement: placeSegment(segment, lanes, { layout, hourHeight }),
-        })),
-      };
-    });
+    return this.state.days().map((day) => ({
+      day,
+      layout: columnLayout(view, widenedDay, day),
+      lanes: assignLanes(segments.filter((segment) => segment.day === day)),
+    }));
+  });
+  protected readonly columns = computed(() => {
+    const hourHeight = this.state.hourHeight();
+    return this.laneColumns().map(({ day, layout, lanes }) => ({
+      day,
+      layout,
+      blocks: lanes.map((segment) => ({
+        segment,
+        placement: placeSegment(segment, lanes, { layout, hourHeight }),
+      })),
+    }));
   });
   protected readonly hourHeight = this.state.hourHeight;
   protected readonly today = computed(() => todayIso(this.clock.now()));

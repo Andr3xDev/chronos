@@ -53,6 +53,7 @@ export class EventBlock {
   protected readonly icons = computed(() =>
     blockIcons(this.size(), this.placement().inCascade, this.event()),
   );
+  /** The people icon keeps the type color even on a linked (accent) surface, so the type still reads. */
   protected readonly typeColor = computed(() => DEFAULT_BLOCK_COLORS[this.event().type]);
 
   protected readonly top = computed(() =>
@@ -108,7 +109,7 @@ export class EventBlock {
       ? interpolate(this.language.t('calendar.link.many'), { count: links.length })
       : this.language.t(`calendar.link.${links[0].kind}` as TranslationKey);
   });
-  protected readonly peopleText = computed(() => this.language.t('calendar.type.MEETING'));
+  protected readonly peopleText = computed(() => this.language.t('calendar.block.people'));
 
   protected readonly name = computed(() => {
     const { continuesBefore, continuesAfter } = this.segment();
