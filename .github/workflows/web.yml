@@ -1,44 +1,27 @@
 name: Web
 
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+on: workflow_call
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    working-directory: web
 
 jobs:
-  web:
-    name: web
+  checks:
+    name: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: web
+    timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          package_json_file: web/package.json
+          persist-credentials: false
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up web
+        uses: ./.github/actions/setup-web
 
       - name: Check tokens
         run: |
@@ -51,8 +34,49 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up web
+        uses: ./.github/actions/setup-web
+
+      # Vitest detects GITHUB_ACTIONS and writes its own report to the job summary.
       - name: Test
         run: pnpm test --no-watch
 
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up web
+        uses: ./.github/actions/setup-web
+
+      # shell: bash runs with pipefail, so a failed build fails this step; the log feeds the summary step.
       - name: Build
-        run: pnpm build
+        run: pnpm build 2>&1 | tee "$RUNNER_TEMP/build.log"
+        shell: bash
+
+      - name: Bundle size summary
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/build.log" ] || exit 0  # build never started; nothing to summarize
+          {
+            echo "### Initial bundle"
+            echo
+            echo '```'
+            awk '/^Initial chunk files/ { found = 1 } /^Lazy chunk files/ { found = 0 } found && NF' "$RUNNER_TEMP/build.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

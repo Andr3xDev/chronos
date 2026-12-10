@@ -1,0 +1,13 @@
+name: Set up API
+description: Install Java with the Maven repository cached.
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Java
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 25
+        cache: maven
+        cache-dependency-path: api/pom.xml

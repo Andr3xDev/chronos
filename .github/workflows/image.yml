@@ -1,41 +1,55 @@
 name: Image
 
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+on: workflow_call
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  image:
-    name: image
+  smoke:
+    name: smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Create env file
         run: cp .env.example .env
 
+      # The default docker driver cannot use the GitHub Actions cache backend.
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Only main writes the cache; pull requests restore it. The tag is the image name compose expects.
       - name: Build image
-        run: docker compose build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: chronos-app:latest
+          cache-from: type=gha
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max' || '' }}
 
       - name: Start stack
-        run: docker compose up --wait --wait-timeout 180
+        run: docker compose up --no-build --wait --wait-timeout 180
 
       - name: Check health
         run: curl -fsS http://127.0.0.1:8080/actuator/health
 
       - name: Check client
         run: curl -fsS http://127.0.0.1:8080/ | grep --count '<app-root'
+
+      - name: Summary
+        run: |
+          {
+            echo "### Image smoke test"
+            echo
+            echo "- Health: OK"
+            echo "- Client: OK"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show logs
         if: failure()
