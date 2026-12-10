@@ -183,6 +183,33 @@ describe('resize', () => {
     expect(resize(5000)).toEqual(times(at(0, 600), at(1, 600)));
   });
 
+  describe('past the range end', () => {
+    // Ends 60 minutes after the range, so a rangeTo clamp would pull it back.
+    const past = times(ctx.rangeToMs - 120 * MIN_MS, ctx.rangeToMs + 60 * MIN_MS);
+    const resizePast = (dx: number, dy: number) =>
+      preview(
+        move(press('RESIZE', { x: 50, y: 660 }, past, ctx), { x: 50 + dx, y: 660 + dy }, ctx),
+      );
+
+    it('does not change on a zero delta', () => {
+      expect(resizePast(10, 0)).toEqual(past);
+    });
+
+    it('does not grow further on a positive delta', () => {
+      expect(resizePast(0, 30)).toEqual(past);
+    });
+
+    it('still shrinks on a negative delta', () => {
+      expect(resizePast(0, -30)).toEqual(times(past.startMs, past.endMs - 30 * MIN_MS));
+    });
+  });
+
+  it('keeps 15 minutes when the range edge falls inside them', () => {
+    const nearEdge = times(ctx.rangeToMs - 5 * MIN_MS, ctx.rangeToMs - 4 * MIN_MS);
+
+    expect(resize(30, nearEdge).endMs).toBe(nearEdge.startMs + 15 * MIN_MS);
+  });
+
   it('works when the pointer leaves the columns', () => {
     const state = move(press('RESIZE', { x: 50, y: 660 }, original, ctx), { x: 500, y: 690 }, ctx);
 

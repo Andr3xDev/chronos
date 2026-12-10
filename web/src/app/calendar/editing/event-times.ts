@@ -1,10 +1,12 @@
 import { IsoDate } from '../../ui/date-picker/plain-date';
-import { MINUTES_PER_DAY, dayStartMs, localDayIso, minuteOfDay } from '../time/zone-time';
+import { MS_PER_DAY, MS_PER_MINUTE, dayStartMs, localDayIso, minuteOfDay } from '../time/zone-time';
 
 /** Length of a new event; the toolbar and `link-and-schedule` both use it. */
 export const DEFAULT_EVENT_MINUTES = 60;
-const MS_PER_MINUTE = 60_000;
-export const MAX_EVENT_MS = MINUTES_PER_DAY * MS_PER_MINUTE;
+/** Drag and keyboard step; the shortest event is one step. */
+export const SNAP_MINUTES = 15;
+export const MIN_EVENT_MS = SNAP_MINUTES * MS_PER_MINUTE;
+export const MAX_EVENT_MS = MS_PER_DAY;
 
 export interface EventTimes {
   readonly startMs: number;

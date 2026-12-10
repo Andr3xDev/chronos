@@ -1,12 +1,8 @@
 import { dayIndexAt, minuteAt } from '../grid/grid-geometry';
-import { MINUTES_PER_DAY } from '../time/zone-time';
+import { MINUTES_PER_DAY, MS_PER_DAY, MS_PER_MINUTE } from '../time/zone-time';
+import { MAX_EVENT_MS, MIN_EVENT_MS, SNAP_MINUTES } from './event-times';
 
 export const DRAG_THRESHOLD_PX = 6;
-export const SNAP_MINUTES = 15;
-export const MIN_EVENT_MINUTES = 15;
-export const MAX_EVENT_MINUTES = MINUTES_PER_DAY;
-const MS_PER_MINUTE = 60_000;
-const MS_PER_DAY = MINUTES_PER_DAY * MS_PER_MINUTE;
 const MINUTES_PER_HOUR = 60;
 
 export type DragKind = 'CREATE' | 'MOVE' | 'RESIZE';
@@ -77,7 +73,7 @@ export function press(
   if (kind !== 'RESIZE' && dayIndex === null) return IDLE;
   if (kind !== 'CREATE' && original === null) return IDLE;
   const pressDayIndex = dayIndex ?? 0;
-  const lastStartMinute = MINUTES_PER_DAY - MIN_EVENT_MINUTES;
+  const lastStartMinute = MINUTES_PER_DAY - MIN_EVENT_MS / MS_PER_MINUTE;
   const anchorStartMs =
     kind === 'CREATE'
       ? ctx.dayStartsMs[pressDayIndex] +
@@ -96,18 +92,23 @@ function previewOf(
   const dy = point.y - origin.point.y;
   if (kind === 'CREATE') {
     const startMs = origin.anchorStartMs;
-    const minEnd = startMs + MIN_EVENT_MINUTES * MS_PER_MINUTE;
+    const minEnd = startMs + MIN_EVENT_MS;
     const endMs = Math.min(
       Math.max(minEnd, startMs + snapMs(dy, ctx.hourHeight)),
-      startMs + MAX_EVENT_MINUTES * MS_PER_MINUTE,
+      startMs + MAX_EVENT_MS,
       ctx.rangeToMs,
     );
     return { startMs, endMs };
   }
   const original = origin.original!;
   if (kind === 'RESIZE') {
-    const minEnd = original.startMs + MIN_EVENT_MINUTES * MS_PER_MINUTE;
-    const maxEnd = Math.min(original.startMs + MAX_EVENT_MINUTES * MS_PER_MINUTE, ctx.rangeToMs);
+    const minEnd = original.startMs + MIN_EVENT_MS;
+    // Never below the original end, so an event already past the range does not jump; the minimum wins over the range edge.
+    const maxEnd = Math.max(
+      original.endMs,
+      Math.min(original.startMs + MAX_EVENT_MS, ctx.rangeToMs),
+      minEnd,
+    );
     return {
       startMs: original.startMs,
       endMs: clamp(original.endMs + snapMs(dy, ctx.hourHeight), minEnd, maxEnd),
@@ -146,6 +147,7 @@ export function release(state: DragState): DragRelease {
   if (state.phase === 'IDLE') return { type: 'NONE' };
   if (state.phase === 'PRESSED') return { type: 'CLICK' };
   const { original } = state.origin;
+  // The threshold already filtered clicks, and a create has no original to equal.
   const unchanged =
     original !== null &&
     original.startMs === state.preview.startMs &&

@@ -1,9 +1,5 @@
-import { MAX_EVENT_MS, TimedEvent } from './event-times';
-
-const STEP_MINUTES = 15;
-const MS_PER_MINUTE = 60_000;
-const MIN_EVENT_MS = STEP_MINUTES * MS_PER_MINUTE;
-const MS_PER_DAY = MAX_EVENT_MS;
+import { MS_PER_DAY, MS_PER_MINUTE } from '../time/zone-time';
+import { MAX_EVENT_MS, MIN_EVENT_MS, SNAP_MINUTES, TimedEvent } from './event-times';
 
 export type BlockCommand =
   | { readonly type: 'OPEN' }
@@ -31,7 +27,7 @@ export function mapBlockKey(input: BlockKeyInput): BlockCommand | null {
       return { type: 'DELETE' };
     case 'ArrowUp':
     case 'ArrowDown': {
-      const minutes = input.key === 'ArrowUp' ? -STEP_MINUTES : STEP_MINUTES;
+      const minutes = input.key === 'ArrowUp' ? -SNAP_MINUTES : SNAP_MINUTES;
       return { type: input.shiftKey ? 'RESIZE_MINUTES' : 'MOVE_MINUTES', minutes };
     }
     case 'ArrowLeft':

@@ -2,8 +2,8 @@ import { APP_UTC_OFFSET_MINUTES } from '../../shared/app-time-zone';
 import { IsoDate, parseIsoDate, toIsoDate } from '../../ui/date-picker/plain-date';
 
 export const MINUTES_PER_DAY = 1440;
-const MS_PER_MINUTE = 60_000;
-const MS_PER_DAY = MINUTES_PER_DAY * MS_PER_MINUTE;
+export const MS_PER_MINUTE = 60_000;
+export const MS_PER_DAY = MINUTES_PER_DAY * MS_PER_MINUTE;
 const OFFSET_MS = APP_UTC_OFFSET_MINUTES * MS_PER_MINUTE;
 
 /** The instant, in epoch ms, when `iso` starts in the app's zone. */
