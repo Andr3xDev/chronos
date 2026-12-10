@@ -4,6 +4,7 @@ import { CalendarEvents } from '../events/calendar-events';
 import { dayStartMs } from '../time/zone-time';
 import { DragContext, DragKind, DragState, Point, move, press, release } from './drag-session';
 import { EventEditor } from './event-editor';
+import { isoTimes } from './event-times';
 
 const EVENT_SELECTOR = '[data-event-id]';
 const RESIZE_HANDLE_SELECTOR = '[data-resize-handle]';
@@ -80,8 +81,16 @@ export class GridPointer {
     if (!session) return;
     session.state = move(session.state, this.pointOf(event), this.context());
     if (session.state.phase !== 'DRAGGING') return;
-    session.dragged = true;
-    this.editor.dragPreview.set({ id: session.id, ...session.state.preview });
+    if (!session.dragged) {
+      session.dragged = true;
+      if (session.kind !== 'CREATE' && this.editor.popoverId() !== session.id) {
+        this.editor.requestClose('REPLACED');
+      }
+    }
+    const { startMs, endMs } = session.state.preview;
+    const shown = this.editor.dragPreview();
+    if (shown?.startMs === startMs && shown.endMs === endMs) return;
+    this.editor.dragPreview.set({ id: session.id, startMs, endMs });
   };
 
   private readonly onPointerUp = (): void => {
@@ -89,24 +98,17 @@ export class GridPointer {
     if (!session) return;
     const result = release(session.state);
     this.endSession();
-    if (session.dragged) this.swallowNextClick();
-    if (result.type !== 'COMMIT') {
-      this.editor.dragPreview.set(null);
-      return;
+    // A plain click that creates a draft is swallowed too, or it would count as an outside click on the new popover.
+    if (session.dragged || (session.kind === 'CREATE' && result.type === 'COMMIT')) {
+      this.swallowNextClick();
     }
-    if (session.kind === 'CREATE') {
-      // The click that follows this release would count as an outside click and close the new popover.
-      setTimeout(() => {
-        this.editor.dragPreview.set(null);
-        this.editor.createDraft(result.startMs, result.endMs, 'DRAG');
-      });
-      return;
-    }
-    this.editor.change(session.id, {
-      start: new Date(result.startMs).toISOString(),
-      end: new Date(result.endMs).toISOString(),
-    });
     this.editor.dragPreview.set(null);
+    if (result.type !== 'COMMIT') return;
+    if (session.kind === 'CREATE') {
+      this.editor.createDraft(result.startMs, result.endMs, 'DRAG');
+      return;
+    }
+    this.editor.change(session.id, isoTimes(result));
   };
 
   private readonly onPointerCancel = (): void => {
