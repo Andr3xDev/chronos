@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BlockStyleStore } from '../../block-style/block-style-store';
 import { interpolate } from '../../i18n/interpolate';
 import { LOCALE_BY_LANGUAGE } from '../../i18n/language';
 import { LanguageService } from '../../i18n/language.service';
@@ -60,6 +61,7 @@ export class LinearPanel {
 
   protected readonly language = inject(LanguageService);
   protected readonly linear = inject(LinearItems);
+  protected readonly blockStyle = inject(BlockStyleStore);
   private readonly segmented = viewChild.required(Segmented);
 
   protected readonly skeletonRows = SKELETON_ROWS;

@@ -19,8 +19,20 @@
   --block-surface: var(--category-purple-surface);
 }
 
+:host(.block--category-yellow) {
+  --block-surface: var(--category-yellow-surface);
+}
+
+:host(.block--category-pink) {
+  --block-surface: var(--category-pink-surface);
+}
+
 :host(.block--accent) {
   --block-surface: var(--accent-surface);
+}
+
+:host(.block--info) {
+  --block-surface: var(--info-surface);
 }
 
 :host(.block--continues-before) {
@@ -182,4 +194,20 @@
 
 .icon--people-category-purple {
   color: var(--category-purple);
+}
+
+.icon--people-category-yellow {
+  color: var(--category-yellow);
+}
+
+.icon--people-category-pink {
+  color: var(--category-pink);
+}
+
+.icon--people-accent {
+  color: var(--accent);
+}
+
+.icon--people-info {
+  color: var(--info);
 }
