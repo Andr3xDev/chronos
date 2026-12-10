@@ -2,8 +2,6 @@ package dev.andrex.chronos.settings.domain;
 
 import dev.andrex.chronos.event.domain.enums.EventType;
 import dev.andrex.chronos.settings.domain.enums.BlockColor;
-import dev.andrex.chronos.settings.domain.enums.Language;
-import dev.andrex.chronos.settings.domain.enums.Theme;
 import dev.andrex.chronos.shared.domain.Require;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -14,15 +12,13 @@ import java.util.stream.Collectors;
 
 /** {@code labelColors} is keyed by Linear label id; map order is not preserved. */
 public record Settings(
-    Language language,
-    Theme theme,
     Map<EventType, EventTypeStyle> eventTypes,
     BlockColor linkedColor,
     Map<String, BlockColor> labelColors) {
 
+  static final int MAX_LABEL_ID_LENGTH = 100;
+
   public Settings {
-    Require.notNull(language, "language");
-    Require.notNull(theme, "theme");
     Require.notNull(eventTypes, "eventTypes");
     Require.that(
         eventTypes.keySet().equals(EnumSet.allOf(EventType.class)),
@@ -39,6 +35,12 @@ public record Settings(
 
     labelColors.forEach((labelId, color) -> {
       Require.notBlank(labelId, "label id");
+      // Mongo map keys cannot contain '.' or start with '$'.
+      Require.that(
+          !labelId.contains(".")
+              && !labelId.startsWith("$")
+              && labelId.length() <= MAX_LABEL_ID_LENGTH,
+          "label id is not a safe key");
       Require.that(
           color != null && color.allowedOnLabels(), "color not allowed on label " + labelId);
     });
@@ -52,7 +54,7 @@ public record Settings(
             .collect(
                 Collectors.toMap(
                     type -> type, type -> new EventTypeStyle(defaultColor(type), null)));
-    return new Settings(Language.EN, Theme.DARK, styles, BlockColor.ACCENT, Map.of());
+    return new Settings(styles, BlockColor.ACCENT, Map.of());
   }
 
   // No default branch: a new EventType must get a color here to compile.
