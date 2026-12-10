@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+}
+
+:host(.status-BACKLOG),
+:host(.status-CANCELED) {
+  color: var(--text-muted);
+}
+
+:host(.status-TODO) {
+  color: var(--text-secondary);
+}
+
+:host(.status-IN_PROGRESS) {
+  color: var(--accent);
+}
+
+:host(.status-IN_REVIEW) {
+  color: var(--category-purple);
+}
+
+:host(.status-DONE) {
+  color: var(--success);
+}

@@ -24,6 +24,9 @@ const ICON_SHAPES = {
   clock: { paths: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 7v5l3 2'] },
   close: { paths: ['M6 6l12 12M18 6L6 18'], strokeWidth: 2 },
   error: { paths: ['M12 8v5', 'M12 16h.01', 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z'] },
+  'external-link': {
+    paths: ['M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
+  },
   filter: { paths: ['M4 6h16M7 12h10M10 18h4'] },
   info: { paths: ['M12 11v5', 'M12 8h.01', 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z'] },
   initiative: { paths: ['M5 21V4', 'M5 4h11l-2 4 2 4H5'] },
@@ -75,10 +78,18 @@ const ICON_SHAPES = {
     ],
     strokeWidth: 2,
   },
+  'status-canceled': { paths: [STATUS_RING, 'M9.5 9.5l5 5M14.5 9.5l-5 5'], strokeWidth: 2 },
   'status-done': { paths: [STATUS_RING, 'M8.5 12l2.5 2.5 4.5-5'], strokeWidth: 2 },
   'status-progress': { paths: [STATUS_RING, 'M12 8a4 4 0 0 1 0 8z'], strokeWidth: 2 },
   'status-review': { paths: [STATUS_RING, 'M12 12V8a4 4 0 1 1-4 4z'], strokeWidth: 2 },
   'status-todo': { paths: [STATUS_RING], strokeWidth: 2 },
+  unlink: {
+    paths: [
+      'M9.5 14.5l-1 1a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0',
+      'M14.5 9.5l1-1a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0',
+      'M8 3v2M3 8h2M16 21v-2M21 16h-2',
+    ],
+  },
   warning: { paths: ['M12 4l9 16H3z', 'M12 10v4', 'M12 17h.01'] },
   widen: { paths: ['M10 12H3M3 12l3-3M3 12l3 3M14 12h7M21 12l-3-3M21 12l-3 3'] },
 } as const satisfies Record<string, IconShape>;
