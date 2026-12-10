@@ -20,6 +20,8 @@ Open http://localhost:8080. The app serves the compiled client and the API on th
 
 `.env` is git-ignored. The Mongo init script (`mongo-init/create-app-user.js`) creates the `MONGO_USER` user with `readWrite` on `MONGO_DATABASE` only, and the app connects with it. MongoDB only runs init scripts on an empty volume, so changing the credentials in `.env` later has no effect on existing data. Reset it deliberately with `docker compose down -v`, which erases the data.
 
+`LINEAR_API_KEY` is optional: without it the app starts and the Linear connection reads as not set. To connect, create a personal API key in Linear (Settings, Security & access), add `LINEAR_API_KEY=<key>` to `.env` and restart the app. The key only lives in the environment; it is never sent to the client or stored. In development mode the `. ./.env` line below picks it up.
+
 ## Development mode
 
 Only MongoDB runs in Docker; the API and the client run on the host. The API listens on `127.0.0.1:8080`, the same port as the Docker app, so run only one mode at a time.
