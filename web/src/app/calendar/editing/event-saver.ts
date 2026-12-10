@@ -11,7 +11,7 @@ import {
   queueChange,
 } from '../../shared/save-queue';
 import { ToastService } from '../../ui/toast/toast.service';
-import { CalendarEvent, EventLink } from '../events/event.model';
+import { CalendarEvent, EventLink, ReplaceEventBody } from '../events/event.model';
 import { CalendarEvents } from '../events/calendar-events';
 import { EventsApi } from '../events/events-api';
 import { EventDraft } from './draft-content';
@@ -26,6 +26,14 @@ const sameEvent = (a: CalendarEvent, b: CalendarEvent): boolean =>
   a.start === b.start &&
   a.end === b.end &&
   sameLinks(a.links, b.links);
+
+const bodyOf = (event: ReplaceEventBody): ReplaceEventBody => ({
+  title: event.title,
+  type: event.type,
+  start: event.start,
+  end: event.end,
+  links: event.links,
+});
 
 /**
  * Saves edits of existing events: one request in flight per event, optimistic in the list, a burst
@@ -50,25 +58,20 @@ export class EventSaver {
   /** The single create path: one `POST`, and the saved event joins the list. */
   create(event: EventDraft): Observable<CalendarEvent> {
     return this.api
-      .create({
-        id: event.id,
-        title: event.title,
-        type: event.type,
-        start: event.start,
-        end: event.end,
-        links: event.links,
-      })
+      .create({ id: event.id, ...bodyOf(event) })
       .pipe(tap((saved) => this.events.upsert(saved)));
   }
 
   /** Emits `true` once the event is gone, `false` when the delete failed and the event stays. */
   delete(id: string): Observable<boolean> {
-    this.slots.delete(id);
     return this.api.delete(id).pipe(
       map(() => true),
       catchError((error: unknown) => (isNotFound(error) ? of(true) : this.deleteFailed())),
       tap((removed) => {
-        if (removed) this.events.remove(id);
+        // On failure the slot stays, so a PUT still in flight reconciles and no second one starts.
+        if (!removed) return;
+        this.slots.delete(id);
+        this.events.remove(id);
       }),
     );
   }
@@ -82,18 +85,10 @@ export class EventSaver {
       return;
     }
     this.slots.set(id, markSent(slot, next));
-    this.api
-      .replace(id, {
-        title: next.title,
-        type: next.type,
-        start: next.start,
-        end: next.end,
-        links: next.links,
-      })
-      .subscribe({
-        next: (saved) => this.saved(next, saved),
-        error: (error: unknown) => this.failed(next, error),
-      });
+    this.api.replace(id, bodyOf(next)).subscribe({
+      next: (saved) => this.saved(next, saved),
+      error: (error: unknown) => this.failed(next, error),
+    });
   }
 
   /** A result for a request that is no longer the one in flight (event deleted or gone) is ignored. */
