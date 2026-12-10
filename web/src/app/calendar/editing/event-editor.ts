@@ -1,11 +1,13 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { finalize } from 'rxjs';
 import { LanguageService } from '../../i18n/language.service';
+import { LinearItem } from '../../linear/linear-item.model';
 import { ToastService } from '../../ui/toast/toast.service';
 import { CalendarState } from '../calendar-state';
 import { localDayIso } from '../time/zone-time';
 import { CalendarEvents } from '../events/calendar-events';
-import { CalendarEvent, EventType } from '../events/event.model';
+import { CalendarEvent, EventLink, EventType } from '../events/event.model';
+import { addLink, removeLink, titleForNewLink } from '../links/link-edit';
 import { EventsApi } from '../events/events-api';
 import { byStartThenEnd } from '../events/merge-events';
 import { DisplayedEvent, EventDraft, hasDraftContent } from './draft-content';
@@ -161,6 +163,24 @@ export class EventEditor {
     }
   }
 
+  /** Links the item; a draft with a blank title takes the item's title. */
+  addLink(id: string, item: LinearItem): void {
+    const links = this.linksOf(id);
+    if (!links) return;
+    const next = addLink(links, item.link);
+    if (next === links) return;
+    const draft = this.draftState();
+    this.change(id, {
+      links: [...next],
+      ...(draft?.id === id && { title: titleForNewLink(draft.title, item.title) }),
+    });
+  }
+
+  removeLink(id: string, link: EventLink): void {
+    const links = this.linksOf(id);
+    if (links) this.change(id, { links: [...removeLink(links, link)] });
+  }
+
   createDraft(startMs: number, endMs: number, origin: DraftOrigin): void {
     if (this.creating()) return;
     this.showDraft(
@@ -239,6 +259,11 @@ export class EventEditor {
       if (this.popoverIdState() === id) this.popoverIdState.set(null);
       this.focusRequest.set({ target: 'GRID' });
     });
+  }
+
+  private linksOf(id: string): readonly EventLink[] | undefined {
+    const draft = this.draftState();
+    return draft?.id === id ? draft.links : this.events.events().find((e) => e.id === id)?.links;
   }
 
   private showDraft(draft: EventDraft, origin: DraftOrigin): void {
