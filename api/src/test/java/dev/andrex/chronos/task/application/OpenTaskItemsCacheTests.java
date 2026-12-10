@@ -3,11 +3,14 @@ package dev.andrex.chronos.task.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.andrex.chronos.task.domain.Link;
+import dev.andrex.chronos.task.domain.TaskItem;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
@@ -20,13 +23,21 @@ class OpenTaskItemsCacheTests {
   private Duration fetchDuration = Duration.ZERO;
   private final OpenTaskItemsCache cache =
       new OpenTaskItemsCache(
-          () -> {
-            calls.incrementAndGet();
-            clock.advance(fetchDuration);
-            if (failing) {
-              throw new LinearUnavailableException();
+          new TaskSource() {
+            @Override
+            public OpenTaskItems listOpen() {
+              calls.incrementAndGet();
+              clock.advance(fetchDuration);
+              if (failing) {
+                throw new LinearUnavailableException();
+              }
+              return new OpenTaskItems(List.of(), false);
             }
-            return new OpenTaskItems(List.of(), false);
+
+            @Override
+            public List<TaskItem> findByLinks(Collection<Link> links) {
+              throw new UnsupportedOperationException();
+            }
           },
           clock);
 

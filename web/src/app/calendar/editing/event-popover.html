@@ -63,6 +63,8 @@
           />
         </div>
 
+        <app-event-links [eventId]="current.id" [links]="current.links" />
+
         <div class="foot">
           @if (current.draft) {
             <button

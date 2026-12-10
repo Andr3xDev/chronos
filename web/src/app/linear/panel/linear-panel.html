@@ -82,6 +82,9 @@
                 [item]="item"
                 [todayIso]="todayIso()"
                 [labelColors]="blockStyle.settings().labelColors"
+                [scheduled]="scheduled().get(linkKey(item.link)) ?? null"
+                [highlighted]="highlightedKeys().has(linkKey(item.link))"
+                (hoverChange)="setHovered($event)"
               />
             </li>
           }

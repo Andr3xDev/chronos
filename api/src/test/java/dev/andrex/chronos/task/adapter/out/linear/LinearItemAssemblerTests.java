@@ -1,6 +1,7 @@
 package dev.andrex.chronos.task.adapter.out.linear;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.andrex.chronos.task.adapter.out.linear.LinearPayload.Initiative;
 import dev.andrex.chronos.task.adapter.out.linear.LinearPayload.Issue;
@@ -182,6 +183,28 @@ class LinearItemAssemblerTests {
     assertThat(items.get(1).initiatives()).isEmpty();
     assertThat(items.get(1).dueDate()).isNull();
     assertThat(items.get(2).dueDate()).isNull();
+  }
+
+  @Test
+  void assembleFoundKeepsClosedItemsAndDoesNotSumEffort() {
+    List<TaskItem> items =
+        LinearItemAssembler.assembleFound(
+            List.of(
+                issue("done", 3.0, COMPLETED, project("p1", "i1")),
+                issue("gone", 2.0, new Status("Canceled", "canceled"), null)),
+            List.of(projectNode("p1", new Status("Completed", "completed"))),
+            List.of(initiativeNode("i1", "Canceled")));
+
+    assertThat(items)
+        .extracting(item -> item.link().externalId(), TaskItem::statusCategory, TaskItem::estimate)
+        .containsExactly(
+            tuple("done", TaskStatusCategory.DONE, 3.0),
+            tuple("gone", TaskStatusCategory.CANCELED, 2.0),
+            tuple("p1", TaskStatusCategory.DONE, null),
+            tuple("i1", TaskStatusCategory.CANCELED, null));
+    assertThat(find(items, LinkKind.ISSUE, "done").labels())
+        .containsExactly(new TaskLabel("label-done", "name-label-done"));
+    assertThat(find(items, LinkKind.ISSUE, "done").initiatives()).containsExactly("name-i1");
   }
 
   @Test

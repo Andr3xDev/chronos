@@ -4,12 +4,16 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { linkKey } from '../link-key';
+import { ScheduledHours } from './scheduled-hours-format';
 import { BlockStyleStore } from '../../block-style/block-style-store';
 import { interpolate } from '../../i18n/interpolate';
 import { LOCALE_BY_LANGUAGE } from '../../i18n/language';
@@ -24,7 +28,7 @@ import { Segmented } from '../../ui/segmented/segmented';
 import { Select } from '../../ui/select/select';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { LinearItems } from '../linear-items';
-import { LinkKind } from '../linear-item.model';
+import { LinearItemLink, LinkKind } from '../linear-item.model';
 import { DIMENSIONS_BY_KIND, FilterDimension, applyFilter, filterValues } from './item-filter';
 import { SORT_KEYS, SortKey, sortItems } from './item-sort';
 import { LinearItemRow } from './linear-item-row';
@@ -34,6 +38,8 @@ const POLL_INTERVAL_MS = 5 * 60 * 1000;
 const KINDS: readonly LinkKind[] = ['ISSUE', 'PROJECT', 'INITIATIVE'];
 const NO_DIMENSION = 'NONE';
 const SKELETON_ROWS = [0, 1, 2, 3];
+const NO_SCHEDULED: ReadonlyMap<string, ScheduledHours> = new Map();
+const NO_KEYS: ReadonlySet<string> = new Set();
 
 type DimensionChoice = FilterDimension | typeof NO_DIMENSION;
 
@@ -58,6 +64,14 @@ type DimensionChoice = FilterDimension | typeof NO_DIMENSION;
 export class LinearPanel {
   /** The app-zone day from the calendar clock; rows use it to mark overdue dates. */
   readonly todayIso = input.required<IsoDate>();
+  /** Hours of linked events in view, by `linkKey`. */
+  readonly scheduled = input<ReadonlyMap<string, ScheduledHours>>(NO_SCHEDULED);
+  /** Keys of the items a hovered block links; those rows are highlighted. */
+  readonly highlightedKeys = input<ReadonlySet<string>>(NO_KEYS);
+  /** The item under the pointer, or null once it leaves. */
+  readonly itemHover = output<LinearItemLink | null>();
+
+  protected readonly linkKey = linkKey;
 
   protected readonly language = inject(LanguageService);
   protected readonly linear = inject(LinearItems);
@@ -125,9 +139,19 @@ export class LinearPanel {
   );
   protected readonly hasDimensions = computed(() => DIMENSIONS_BY_KIND[this.kind()].length > 0);
 
+  /** The key of the hovered row; a row removed under the pointer never fires `pointerleave`. */
+  private hoveredKey: string | null = null;
+
   constructor() {
     const document = inject(DOCUMENT);
     this.linear.fetch();
+
+    effect(() => {
+      const visible = this.visibleItems();
+      if (this.hoveredKey && !visible.some((item) => linkKey(item.link) === this.hoveredKey)) {
+        this.setHovered(null);
+      }
+    });
 
     const poll = setInterval(() => {
       if (!document.hidden) this.linear.fetch();
@@ -147,6 +171,11 @@ export class LinearPanel {
       view?.removeEventListener('focus', refetchOnReturn);
       document.removeEventListener('visibilitychange', refetchOnReturn);
     });
+  }
+
+  protected setHovered(link: LinearItemLink | null): void {
+    this.hoveredKey = link && linkKey(link);
+    this.itemHover.emit(link);
   }
 
   /** Moves focus to the segmented control; always present, whatever the state. */

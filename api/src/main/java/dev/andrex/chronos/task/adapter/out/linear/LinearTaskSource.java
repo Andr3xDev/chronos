@@ -11,13 +11,20 @@ import dev.andrex.chronos.task.adapter.out.linear.LinearPayload.ProjectsData;
 import dev.andrex.chronos.task.application.LinearUnavailableException;
 import dev.andrex.chronos.task.application.OpenTaskItems;
 import dev.andrex.chronos.task.application.TaskSource;
+import dev.andrex.chronos.task.domain.Link;
+import dev.andrex.chronos.task.domain.TaskItem;
+import dev.andrex.chronos.task.domain.enums.LinkKind;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -39,8 +46,17 @@ class LinearTaskSource implements TaskSource {
 
   @Override
   public OpenTaskItems listOpen() {
+    return mappingGuarded(this::read);
+  }
+
+  @Override
+  public List<TaskItem> findByLinks(Collection<Link> links) {
+    return mappingGuarded(() -> find(links));
+  }
+
+  private static <T> T mappingGuarded(Supplier<T> reading) {
     try {
-      return read();
+      return reading.get();
     } catch (DomainValidationException
         | DateTimeParseException
         | NullPointerException
@@ -49,6 +65,68 @@ class LinearTaskSource implements TaskSource {
       LOG.warn("Linear data could not be mapped: {}", malformed.getClass().getName());
       throw new LinearUnavailableException();
     }
+  }
+
+  private List<TaskItem> find(Collection<Link> links) {
+    Map<LinkKind, List<String>> idsByKind = new EnumMap<>(LinkKind.class);
+    links.forEach(link ->
+        idsByKind.computeIfAbsent(link.kind(), kind -> new ArrayList<>()).add(link.externalId()));
+    List<Issue> issues =
+        readByIdsDegrading(
+            idsByKind,
+            LinkKind.ISSUE,
+            LinearQueries::issuesByIds,
+            IssuesData.class,
+            IssuesData::issues);
+    List<Project> projects =
+        readByIdsDegrading(
+            idsByKind,
+            LinkKind.PROJECT,
+            LinearQueries::projectsByIds,
+            ProjectsData.class,
+            ProjectsData::projects);
+    List<Initiative> initiatives =
+        readByIds(
+            idsByKind,
+            LinkKind.INITIATIVE,
+            LinearQueries.INITIATIVES_BY_IDS,
+            InitiativesData.class,
+            InitiativesData::initiatives);
+    return LinearItemAssembler.assembleFound(issues, projects, initiatives);
+  }
+
+  /**
+   * Retries once without the nested initiatives block when Linear refuses it, like the list does.
+   * Transient errors propagate so the caller sees unavailable.
+   */
+  private <D, N> List<N> readByIdsDegrading(
+      Map<LinkKind, List<String>> idsByKind,
+      LinkKind kind,
+      Function<Boolean, String> queryFor,
+      Class<D> dataType,
+      Function<D, Page<N>> pageOf) {
+    try {
+      return readByIds(idsByKind, kind, queryFor.apply(true), dataType, pageOf);
+    } catch (LinearGraphQlException refused) {
+      if (isTransient(refused.errorType())) {
+        throw refused;
+      }
+      LOG.warn("Linear initiatives not available");
+      return readByIds(idsByKind, kind, queryFor.apply(false), dataType, pageOf);
+    }
+  }
+
+  private <D, N> List<N> readByIds(
+      Map<LinkKind, List<String>> idsByKind,
+      LinkKind kind,
+      String query,
+      Class<D> dataType,
+      Function<D, Page<N>> pageOf) {
+    List<String> ids = idsByKind.get(kind);
+    if (ids == null) {
+      return List.of();
+    }
+    return pageOf.apply(client.execute(query, Map.of("ids", ids), dataType)).nodes();
   }
 
   private OpenTaskItems read() {

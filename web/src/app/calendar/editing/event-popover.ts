@@ -26,6 +26,7 @@ import { TextField } from '../../ui/text-field/text-field';
 import { TimeField } from '../../ui/time-field/time-field';
 import { CalendarState } from '../calendar-state';
 import { EventType } from '../events/event.model';
+import { EventLinks } from '../links/event-links';
 import { formatClock } from '../time/format-time';
 import { datePickerLabels } from './date-picker-labels';
 import { EventEditor } from './event-editor';
@@ -59,7 +60,16 @@ interface PendingTitle {
  */
 @Component({
   selector: 'app-event-popover',
-  imports: [Button, CdkConnectedOverlay, DatePicker, IconButton, Select, TextField, TimeField],
+  imports: [
+    Button,
+    CdkConnectedOverlay,
+    DatePicker,
+    EventLinks,
+    IconButton,
+    Select,
+    TextField,
+    TimeField,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [OVERLAYS_BY_Z_INDEX],
   styleUrl: './event-popover.css',

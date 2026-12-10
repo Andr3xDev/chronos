@@ -42,28 +42,20 @@
   white-space: nowrap;
 }
 
+/* A hovered block linked to this item marks the row the same way the block is marked. */
+:host(.highlighted) {
+  border-color: var(--accent-mark);
+  background: var(--accent-surface);
+}
+
 .signal {
   display: flex;
 }
 
-.status-BACKLOG {
-  color: var(--text-muted);
-}
-
-.status-TODO {
-  color: var(--text-secondary);
-}
-
-.status-IN_PROGRESS {
-  color: var(--accent);
-}
-
-.status-IN_REVIEW {
-  color: var(--category-purple);
-}
-
-.status-DONE {
-  color: var(--success);
+.hours-text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 .due {

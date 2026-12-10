@@ -12,8 +12,13 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import dev.andrex.chronos.task.application.LinearUnavailableException;
 import dev.andrex.chronos.task.application.OpenTaskItems;
+import dev.andrex.chronos.task.domain.Link;
+import dev.andrex.chronos.task.domain.TaskItem;
 import dev.andrex.chronos.task.domain.enums.LinkKind;
+import dev.andrex.chronos.task.domain.enums.LinkProvider;
+import dev.andrex.chronos.task.domain.enums.TaskStatusCategory;
 import java.time.Duration;
+import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -275,6 +280,113 @@ class LinearTaskSourceTests {
     respondWith(page("issues", "null", NO_MORE_PAGES));
 
     assertThatThrownBy(source::listOpen)
+        .isExactlyInstanceOf(LinearUnavailableException.class)
+        .hasNoCause();
+  }
+
+  private void respondWithBodyContaining(String fragment, String body) {
+    server
+        .expect(requestTo(URL))
+        .andExpect(request -> assertThat(bodyOf(request)).contains(fragment))
+        .andRespond(withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(body));
+  }
+
+  private static Link link(LinkKind kind, String id) {
+    return new Link(LinkProvider.LINEAR, kind, id);
+  }
+
+  private static String project(String id) {
+    return "{\"id\":\"%s\",\"name\":\"Proj\",\"url\":\"https://l/%s\",\"priority\":0,\"status\":{\"name\":\"Completed\",\"type\":\"completed\"}}"
+        .formatted(id, id);
+  }
+
+  @Test
+  void lookupSendsOnlyTheIdsOfEachKindAndSkipsKindsWithNone() {
+    respondWithBodyContaining(
+        "\"ids\":[\"a\",\"b\"]", page("issues", issue("a") + "," + issue("b"), NO_MORE_PAGES));
+
+    List<TaskItem> found =
+        source.findByLinks(List.of(link(LinkKind.ISSUE, "a"), link(LinkKind.ISSUE, "b")));
+
+    assertThat(found).extracting(item -> item.link().externalId()).containsExactly("a", "b");
+    server.verify();
+  }
+
+  @Test
+  void sameIdUnderTwoKindsIsLookedUpPerKindAndKeepsItsKind() {
+    respondWithBodyContaining("\"ids\":[\"x\"]", page("issues", issue("x"), NO_MORE_PAGES));
+    respondWithBodyContaining("\"ids\":[\"x\"]", page("projects", project("x"), NO_MORE_PAGES));
+
+    List<TaskItem> found =
+        source.findByLinks(List.of(link(LinkKind.PROJECT, "x"), link(LinkKind.ISSUE, "x")));
+
+    assertThat(found)
+        .extracting(item -> item.link().kind(), TaskItem::statusCategory)
+        .containsExactly(
+            tuple(LinkKind.ISSUE, TaskStatusCategory.TODO),
+            tuple(LinkKind.PROJECT, TaskStatusCategory.DONE));
+    server.verify();
+  }
+
+  @Test
+  void lookupOmitsIdsLinearDoesNotReturn() {
+    respondWith(page("issues", issue("a"), NO_MORE_PAGES));
+
+    List<TaskItem> found =
+        source.findByLinks(List.of(link(LinkKind.ISSUE, "a"), link(LinkKind.ISSUE, "missing")));
+
+    assertThat(found).extracting(item -> item.link().externalId()).containsExactly("a");
+  }
+
+  @Test
+  void lookupFailureOfAnyKindIsUnavailableWithoutPartialList() {
+    respondWith(page("issues", issue("a"), NO_MORE_PAGES));
+    respondWith(
+        withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(GRAPHQL_ERROR));
+    respondWith(
+        withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(GRAPHQL_ERROR));
+
+    assertThatThrownBy(() ->
+            source.findByLinks(List.of(link(LinkKind.ISSUE, "a"), link(LinkKind.PROJECT, "p"))))
+        .isInstanceOf(LinearUnavailableException.class);
+  }
+
+  @Test
+  void lookupRetriesWithoutNestedInitiativesWhenLinearRefusesThem() {
+    respondWithBodyContaining("initiatives(first: 10)", GRAPHQL_ERROR);
+    server
+        .expect(requestTo(URL))
+        .andExpect(request -> assertThat(bodyOf(request)).doesNotContain("initiatives(first"))
+        .andRespond(
+            withStatus(HttpStatus.OK)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(page("issues", issue("a"), NO_MORE_PAGES)));
+
+    List<TaskItem> found = source.findByLinks(List.of(link(LinkKind.ISSUE, "a")));
+
+    assertThat(found).extracting(item -> item.link().externalId()).containsExactly("a");
+    server.verify();
+  }
+
+  @Test
+  void lookupDoesNotRetryTransientErrors() {
+    respondWith(
+        withStatus(HttpStatus.OK)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(
+                "{\"errors\":[{\"message\":\"x\","
+                    + "\"extensions\":{\"type\":\"Ratelimited\",\"code\":\"RATELIMITED\"}}]}"));
+
+    assertThatThrownBy(() -> source.findByLinks(List.of(link(LinkKind.ISSUE, "a"))))
+        .isInstanceOf(LinearUnavailableException.class);
+    server.verify();
+  }
+
+  @Test
+  void lookupMappingFailureGivesCauseLessUnavailable() {
+    respondWith(page("issues", "null", NO_MORE_PAGES));
+
+    assertThatThrownBy(() -> source.findByLinks(List.of(link(LinkKind.ISSUE, "a"))))
         .isExactlyInstanceOf(LinearUnavailableException.class)
         .hasNoCause();
   }
