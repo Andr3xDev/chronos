@@ -22,18 +22,17 @@ import { isoTimes } from '../editing/event-times';
 import { minutesToPx } from '../grid/grid-geometry';
 import { CalendarHighlight, isBlockHighlighted } from '../highlight/calendar-highlight';
 import { linkKey } from '../../linear/link-key';
+import { formatBookedRange } from '../schedule/booked-text';
 import { formatClock } from '../time/format-time';
 import { localDayIso, minuteOfDay } from '../time/zone-time';
 import { blockColor } from './block-colors';
 import {
   BLOCK_GAP_PX,
   LaneSegment,
-  LayoutMode,
   Placement,
   blockHeightPx,
   blockIcons,
   sizeMode,
-  timeTextMode,
   titleLines,
 } from './block-layout';
 
@@ -81,7 +80,6 @@ export class EventBlock {
   readonly segment = input.required<LaneSegment>();
   readonly placement = input.required<Placement>();
   readonly hourHeight = input.required<number>();
-  readonly layout = input.required<LayoutMode>();
 
   protected readonly event = computed(() => this.segment().event);
   /** A draft has no saved event behind it: it is edited only in the popover. */
@@ -139,20 +137,21 @@ export class EventBlock {
   );
   private readonly rangeText = computed(() => `${this.startText()} – ${this.endText()}`);
 
+  /** The short range (`2:00–3:30 PM`); the accessible name keeps the full one. */
+  private readonly shortRangeText = computed(() =>
+    formatBookedRange(
+      { startMs: Date.parse(this.event().start), endMs: Date.parse(this.event().end) },
+      this.meridiem(),
+    ),
+  );
+
   protected readonly timeText = computed(() => {
-    const { continuesBefore, continuesAfter, lane } = this.segment();
-    if (this.size() === 'COMPACT' && this.placement().inCascade && lane > 0) return '';
-    switch (timeTextMode(this.size(), this.layout())) {
-      case 'RANGE':
-        return this.rangeText();
-      case 'START':
-        if (continuesBefore) {
-          return continuesAfter ? '' : this.withTime('calendar.block.until', this.endText());
-        }
-        return this.startText();
-      default:
-        return '';
+    const { continuesBefore, continuesAfter } = this.segment();
+    if (this.size() === 'TINY') return '';
+    if (continuesBefore) {
+      return continuesAfter ? '' : this.withTime('calendar.block.until', this.endText());
     }
+    return this.shortRangeText();
   });
 
   protected readonly linkText = computed(() => {

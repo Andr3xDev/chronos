@@ -14,23 +14,25 @@ export const MAX_TITLE_LINES = 3;
 export const CASCADE_FAR_START_PX = 40;
 export const CASCADE_FAR_OFFSET_PCT = 12;
 export const CASCADE_NEAR_OFFSET_PCT = 45;
-export const CASCADE_MAX_LANE = 2;
+/** A cascade whose deepest block would be narrower than this falls back to side-by-side lanes. */
+export const CASCADE_MIN_WIDTH_PCT = 50;
 
 export type SizeMode = 'TINY' | 'COMPACT' | 'STACKED';
 export type LayoutMode = 'CASCADE' | 'LANES';
-export type TimeTextMode = 'NONE' | 'START' | 'RANGE';
 
 export interface LaneSegment extends Segment {
   readonly lane: number;
   /** How many lanes the overlap cluster of this segment needs. */
   readonly lanes: number;
+  /** Index of the overlap cluster within the day. */
+  readonly cluster: number;
 }
 
 export interface Placement {
   readonly leftPct: number;
   readonly widthPct: number;
   readonly zIndex: number;
-  /** A cascaded block above lane 0 gets a ring so it reads against the one below. */
+  /** Any block that overlaps another gets a separating border, in a cascade and in lanes. */
   readonly ringed: boolean;
   /** Part of a Week cascade, lane 0 included: such blocks drop their icons. */
   readonly inCascade: boolean;
@@ -97,51 +99,76 @@ export function assignLanes(segments: readonly Segment[]): LaneSegment[] {
     ...segment,
     lane,
     lanes: clusterLanes[cluster],
+    cluster,
   }));
 }
 
-/** `day` holds every lane-assigned segment of the same column, so the cascade can look below. */
-export function placeSegment(
-  segment: LaneSegment,
-  day: readonly LaneSegment[],
-  options: { layout: LayoutMode; hourHeight: number },
-): Placement {
-  const inCascade = options.layout === 'CASCADE' && segment.lanes > 1;
-  if (!inCascade) {
-    const widthPct = 100 / segment.lanes;
-    const leftPct = options.layout === 'LANES' ? segment.lane * widthPct : 0;
-    return {
-      leftPct,
-      widthPct: options.layout === 'LANES' ? widthPct : 100,
-      zIndex: 1,
-      ringed: false,
-      inCascade,
-    };
-  }
-  if (segment.lane === 0) {
-    return { leftPct: 0, widthPct: 100, zIndex: 1, ringed: false, inCascade };
-  }
-  const previousStart = Math.max(
-    ...day
-      .filter((other) => other.lane < segment.lane && overlaps(other, segment))
-      .map((other) => other.startMinute),
-  );
-  const gapPx = minutesToPx(segment.startMinute - previousStart, options.hourHeight);
-  const stepPct = gapPx >= CASCADE_FAR_START_PX ? CASCADE_FAR_OFFSET_PCT : CASCADE_NEAR_OFFSET_PCT;
-  const leftPct = Math.min(segment.lane, CASCADE_MAX_LANE) * stepPct;
-  return {
-    leftPct,
-    widthPct: 100 - leftPct,
-    zIndex: segment.lane + 1,
-    ringed: segment.lane > 0,
-    inCascade,
+/** Each nesting level shifts right from the block it sits on, so offsets accumulate. */
+function cascadeOffsets(day: readonly LaneSegment[], hourHeight: number): Map<LaneSegment, number> {
+  const offsets = new Map<LaneSegment, number>();
+  const offsetOf = (segment: LaneSegment): number => {
+    const known = offsets.get(segment);
+    if (known !== undefined) return known;
+    let leftPct = 0;
+    if (segment.lane > 0) {
+      // A lane above 0 exists only because every lane below was busy at its start, so a parent exists.
+      const parent = day
+        .filter((other) => other.lane < segment.lane && overlaps(other, segment))
+        .reduce((latest, other) =>
+          other.startMinute > latest.startMinute ||
+          (other.startMinute === latest.startMinute && other.lane > latest.lane)
+            ? other
+            : latest,
+        );
+      const gapPx = minutesToPx(segment.startMinute - parent.startMinute, hourHeight);
+      const stepPct =
+        gapPx >= CASCADE_FAR_START_PX ? CASCADE_FAR_OFFSET_PCT : CASCADE_NEAR_OFFSET_PCT;
+      leftPct = offsetOf(parent) + stepPct;
+    }
+    offsets.set(segment, leftPct);
+    return leftPct;
   };
+  day.forEach(offsetOf);
+  return offsets;
 }
 
-/** The time a block shows: nothing when tiny, the start in compact blocks and Week stacks, else the range. */
-export function timeTextMode(size: SizeMode, layout: LayoutMode): TimeTextMode {
-  if (size === 'TINY') return 'NONE';
-  return size === 'COMPACT' || layout === 'CASCADE' ? 'START' : 'RANGE';
+/** Placements for every lane-assigned segment of one day column, in the same order. */
+export function placeColumn(
+  day: readonly LaneSegment[],
+  options: { layout: LayoutMode; hourHeight: number },
+): Placement[] {
+  const cascading = options.layout === 'CASCADE';
+  const offsets = cascading
+    ? cascadeOffsets(day, options.hourHeight)
+    : new Map<LaneSegment, number>();
+  // The decision is per cluster, so its blocks never mix a cascade with lanes.
+  const crowdedClusters = new Set(
+    day
+      .filter((segment) => (offsets.get(segment) ?? 0) > 100 - CASCADE_MIN_WIDTH_PCT)
+      .map((segment) => segment.cluster),
+  );
+  return day.map((segment) => {
+    const overlapping = segment.lanes > 1;
+    if (cascading && overlapping && !crowdedClusters.has(segment.cluster)) {
+      const leftPct = offsets.get(segment)!;
+      return {
+        leftPct,
+        widthPct: 100 - leftPct,
+        zIndex: segment.lane + 1,
+        ringed: true,
+        inCascade: true,
+      };
+    }
+    const sideBySide = !cascading || overlapping;
+    const widthPct = sideBySide ? 100 / segment.lanes : 100;
+    return {
+      leftPct: sideBySide ? segment.lane * widthPct : 0,
+      widthPct,
+      zIndex: 1,
+      ringed: overlapping,
+      inCascade: false,
+    };
+  });
 }
 
 export function blockIcons(

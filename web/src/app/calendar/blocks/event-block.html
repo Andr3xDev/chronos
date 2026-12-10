@@ -6,11 +6,9 @@
   (click)="open()"
   (keydown)="onKeydown($event)"
 >
-  @if (size() !== 'TINY') {
-    <span class="title" [class.title--empty]="!event().title">{{ title() }}</span>
-    @if (timeText()) {
-      <span class="time">{{ timeText() }}</span>
-    }
+  <span class="title" [class.title--empty]="!event().title">{{ title() }}</span>
+  @if (timeText()) {
+    <span class="time">{{ timeText() }}</span>
   }
 </button>
 @if (resizable()) {

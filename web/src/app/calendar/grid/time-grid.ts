@@ -18,7 +18,7 @@ import { injectTriggerFocus } from '../../ui/popover';
 import { CalendarState } from '../calendar-state';
 import { Clock } from '../clock';
 import { EventBlock } from '../blocks/event-block';
-import { assignLanes, columnLayout, placeSegment } from '../blocks/block-layout';
+import { assignLanes, columnLayout, placeColumn } from '../blocks/block-layout';
 import { toSegments } from '../blocks/segments';
 import { EventEditor } from '../editing/event-editor';
 import { GridPointer } from '../editing/grid-pointer';
@@ -97,9 +97,9 @@ export class TimeGrid {
     return this.laneColumns().map(({ day, layout, lanes }) => ({
       day,
       layout,
-      blocks: lanes.map((segment) => ({
-        segment,
-        placement: placeSegment(segment, lanes, { layout, hourHeight }),
+      blocks: placeColumn(lanes, { layout, hourHeight }).map((placement, index) => ({
+        segment: lanes[index],
+        placement,
       })),
     }));
   });
