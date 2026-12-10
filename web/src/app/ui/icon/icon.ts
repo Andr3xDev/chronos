@@ -6,7 +6,7 @@ interface IconShape {
   readonly filled?: boolean;
 }
 
-const DEFAULT_STROKE_WIDTH = 1.8;
+const DEFAULT_STROKE_WIDTH = 1.75;
 const DOT_RADIUS = 1.6;
 const dot = (centerX: number) =>
   `M${centerX - DOT_RADIUS} 12a${DOT_RADIUS} ${DOT_RADIUS} 0 1 0 ${2 * DOT_RADIUS} 0a${DOT_RADIUS} ${DOT_RADIUS} 0 1 0 ${-2 * DOT_RADIUS} 0z`;
@@ -18,6 +18,7 @@ const ICON_SHAPES = {
   'chevron-down': { paths: ['M6 9l6 6 6-6'] },
   'chevron-left': { paths: ['M15 6l-6 6 6 6'] },
   'chevron-right': { paths: ['M9 6l6 6-6 6'] },
+  clock: { paths: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 7v5l3 2'] },
   close: { paths: ['M6 6l12 12M18 6L6 18'], strokeWidth: 2 },
   error: { paths: ['M12 8v5', 'M12 16h.01', 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z'] },
   info: { paths: ['M12 11v5', 'M12 8h.01', 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z'] },

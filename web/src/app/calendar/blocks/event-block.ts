@@ -5,9 +5,13 @@ import { LanguageService } from '../../i18n/language.service';
 import { parseIsoDate, weekdayOf } from '../../ui/date-picker/plain-date';
 import { Icon } from '../../ui/icon/icon';
 import { Tooltip } from '../../ui/tooltip/tooltip';
+import { CalendarState } from '../calendar-state';
+import { applyBlockCommand, mapBlockKey } from '../editing/block-keys';
+import { EventEditor } from '../editing/event-editor';
+import { isoTimes } from '../editing/event-times';
 import { minutesToPx } from '../grid/grid-geometry';
 import { formatClock } from '../time/format-time';
-import { minuteOfDay } from '../time/zone-time';
+import { localDayIso, minuteOfDay } from '../time/zone-time';
 import { DEFAULT_BLOCK_COLORS, blockColor } from './block-colors';
 import {
   BLOCK_GAP_PX,
@@ -30,6 +34,8 @@ import {
   templateUrl: './event-block.html',
   host: {
     '[class]': 'hostClasses()',
+    '[attr.data-event-id]': 'event().id',
+    '[attr.data-draft]': 'isDraft() ? "" : null',
     '[style.top.px]': 'top()',
     '[style.height.px]': 'height()',
     '[style.--block-left]': 'placement().leftPct + "%"',
@@ -40,6 +46,8 @@ import {
 })
 export class EventBlock {
   private readonly language = inject(LanguageService);
+  private readonly editor = inject(EventEditor);
+  private readonly state = inject(CalendarState);
 
   readonly segment = input.required<LaneSegment>();
   readonly placement = input.required<Placement>();
@@ -47,9 +55,19 @@ export class EventBlock {
   readonly layout = input.required<LayoutMode>();
 
   protected readonly event = computed(() => this.segment().event);
+  /** A draft has no saved event behind it: it is edited only in the popover. */
+  protected readonly isDraft = computed(() => this.event().draft === true);
+  /** The bottom edge is the resize handle, so a segment cut at midnight has none. */
+  protected readonly resizable = computed(() => !this.isDraft() && !this.segment().continuesAfter);
   private readonly drawnHeight = computed(() => blockHeightPx(this.segment(), this.hourHeight()));
   protected readonly size = computed(() => sizeMode(this.drawnHeight()));
-  protected readonly lines = computed(() => titleLines(this.drawnHeight()));
+  /** A cascaded block overlaps others, so its title stays on one line. */
+  protected readonly lines = computed(() =>
+    this.placement().inCascade ? 1 : titleLines(this.drawnHeight()),
+  );
+  protected readonly title = computed(
+    () => this.event().title || this.language.t('calendar.block.untitled'),
+  );
   protected readonly icons = computed(() =>
     blockIcons(this.size(), this.placement().inCascade, this.event()),
   );
@@ -72,6 +90,8 @@ export class EventBlock {
       this.segment().continuesBefore && 'block--continues-before',
       this.segment().continuesAfter && 'block--continues-after',
       this.placement().ringed && 'block--ringed',
+      this.isDraft() && 'block--draft',
+      this.editor.popoverId() === this.event().id && 'block--open',
       (this.icons().link || this.icons().people) && 'block--with-icons',
     ]
       .filter(Boolean)
@@ -88,7 +108,8 @@ export class EventBlock {
   private readonly rangeText = computed(() => `${this.startText()} – ${this.endText()}`);
 
   protected readonly timeText = computed(() => {
-    const { continuesBefore, continuesAfter } = this.segment();
+    const { continuesBefore, continuesAfter, lane } = this.segment();
+    if (this.size() === 'COMPACT' && this.placement().inCascade && lane > 0) return '';
     switch (timeTextMode(this.size(), this.layout())) {
       case 'RANGE':
         return this.rangeText();
@@ -113,7 +134,8 @@ export class EventBlock {
 
   protected readonly name = computed(() => {
     const { continuesBefore, continuesAfter } = this.segment();
-    const { title, type } = this.event();
+    const { type } = this.event();
+    const title = this.title();
     const day = parseIsoDate(this.segment().day)!;
     const date = interpolate(this.language.t('calendar.date'), {
       weekday: this.language.t(`calendar.weekday.${weekdayOf(day)}` as TranslationKey),
@@ -140,6 +162,36 @@ export class EventBlock {
     am: this.language.t('calendar.am'),
     pm: this.language.t('calendar.pm'),
   }));
+
+  protected open(): void {
+    if (!this.isDraft()) this.editor.open(this.event().id);
+  }
+
+  /** Only keys pressed on the block itself: a key in the popover must never move or delete it. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.isDraft() || event.target !== event.currentTarget) return;
+    const command = mapBlockKey(event);
+    if (!command) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const { id } = this.event();
+    switch (command.type) {
+      case 'OPEN':
+        this.editor.open(id);
+        return;
+      case 'DELETE':
+        this.editor.requestDelete(id);
+        return;
+      default: {
+        const times = applyBlockCommand(this.event(), command);
+        if (!times) return;
+        this.editor.change(id, isoTimes(times));
+        this.state.reveal(localDayIso(times.startMs));
+        this.editor.focusRequest.set({ target: 'BLOCK', id });
+      }
+    }
+  }
 
   private withTime(key: TranslationKey, time: string): string {
     return interpolate(this.language.t(key), { time });

@@ -68,6 +68,25 @@ describe('CalendarState', () => {
     expect(state.widenedDay()).toBeNull();
   });
 
+  it('reveal keeps the range when the day is visible', () => {
+    state.toggleWiden('2026-12-09');
+
+    state.reveal('2026-12-14');
+
+    expect(state.startDate()).toBe('2026-12-08');
+    expect(state.widenedDay()).toBe('2026-12-09');
+  });
+
+  it('reveal moves the range to a day outside it and clears the widened day', () => {
+    state.toggleWiden('2026-12-09');
+
+    state.reveal('2026-12-20');
+
+    expect(state.startDate()).toBe('2026-12-19');
+    expect(state.days()).toContain('2026-12-20');
+    expect(state.widenedDay()).toBeNull();
+  });
+
   it('clamps the zoom, flags the limits and resets', () => {
     state.setZoom(2.9);
     state.zoomIn();

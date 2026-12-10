@@ -10,7 +10,14 @@
   }
 </div>
 
-<div #scroller class="scroller">
+<div
+  #scroller
+  cdkScrollable
+  class="scroller"
+  role="region"
+  tabindex="-1"
+  [attr.aria-label]="language.t('calendar.grid')"
+>
   <div
     class="body"
     [style.height.px]="bodyHeight()"
@@ -21,11 +28,16 @@
         <div class="label" [style.height.px]="hourHeight()">{{ label }}</div>
       }
     </div>
-    <div #dayColumns class="columns">
+    <div #dayColumns class="columns" [appGridPointer]="fractions()">
       @for (column of columns(); track column.day) {
         <div class="column">
           @for (hour of hours; track hour) {
-            <div class="hour" [style.height.px]="hourHeight()"></div>
+            <div
+              class="hour"
+              [class.hour--off]="hour < workStart || hour >= workEnd"
+              [class.hour--boundary]="hour === workStart || hour === workEnd"
+              [style.height.px]="hourHeight()"
+            ></div>
           }
           @for (block of column.blocks; track block.segment.event.id) {
             <app-event-block

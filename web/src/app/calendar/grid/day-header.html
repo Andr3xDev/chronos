@@ -10,5 +10,7 @@
 >
   <span class="weekday">{{ weekday() }}</span>
   <span class="number">{{ dayNumber() }}</span>
-  <app-icon class="widen-icon" [name]="widened() ? 'restore' : 'widen'" />
+  <span class="widen-icon">
+    <app-icon size="sm" [name]="widened() ? 'restore' : 'widen'" />
+  </span>
 </button>

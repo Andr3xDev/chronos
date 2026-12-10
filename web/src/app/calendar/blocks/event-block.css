@@ -8,6 +8,7 @@
   box-sizing: border-box;
   border-radius: var(--radius-sm);
   overflow: hidden;
+  cursor: grab;
 }
 
 :host(.block--neutral) {
@@ -36,10 +37,21 @@
   box-shadow: 0 0 0 var(--border-width-sm) var(--surface);
 }
 
+:host(.block--open) {
+  box-shadow: 0 0 0 var(--border-width-md) var(--accent-mark);
+}
+
+:host(.block--open.block--ringed) {
+  box-shadow:
+    0 0 0 var(--border-width-sm) var(--surface),
+    0 0 0 calc(var(--border-width-sm) + var(--border-width-md)) var(--accent-mark);
+}
+
 .surface {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: var(--space-2);
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -50,6 +62,44 @@
   color: var(--text-primary);
   font: var(--text-caption);
   text-align: start;
+  cursor: inherit;
+}
+
+:host(.block--draft.block--open),
+:host(.block--draft.block--open.block--ringed) {
+  box-shadow: none;
+}
+
+:host(.block--draft) {
+  outline: var(--border-width-md) dashed var(--accent);
+  outline-offset: calc(-1 * var(--border-width-md));
+  cursor: default;
+}
+
+.handle {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: var(--space-8);
+  cursor: ns-resize;
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: var(--space-2);
+  width: var(--space-24);
+  height: calc(var(--border-width-md) + var(--border-width-sm));
+  border-radius: var(--radius-full);
+  background: var(--text-muted);
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+:host(:hover) .handle::after,
+.surface:focus-visible ~ .handle::after {
+  opacity: 1;
 }
 
 .surface:focus-visible {
@@ -63,12 +113,13 @@
 
 :host(.block--compact) .surface {
   flex-direction: row;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-8);
   padding-block: 0;
 }
 
 .title {
+  font-weight: var(--type-body-strong-weight);
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -85,10 +136,19 @@
   white-space: nowrap;
 }
 
+.title--empty {
+  color: var(--text-secondary);
+}
+
 .time {
   flex: none;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-secondary);
   font: var(--text-mono-label);
+  font-weight: var(--type-body-weight);
   white-space: nowrap;
 }
 
@@ -100,10 +160,10 @@
 .icons {
   position: absolute;
   inset-block-end: var(--space-4);
-  inset-inline-end: var(--space-8);
+  inset-inline-end: var(--space-4);
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2);
   pointer-events: none;
 }
 

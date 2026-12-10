@@ -25,6 +25,11 @@ html .cdk-overlay-connected-position-bounding-box:has(> .app-layer--tooltip) {
   z-index: var(--z-tooltip);
 }
 
+/* Under the dialog scrim, so a confirmation opens above it; its own menus stay at --z-popover. */
+html .cdk-overlay-connected-position-bounding-box:has(> .app-layer--side-popover) {
+  z-index: var(--z-drawer);
+}
+
 html .cdk-global-overlay-wrapper {
   z-index: var(--z-dialog);
 }

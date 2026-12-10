@@ -11,8 +11,10 @@ import dev.andrex.chronos.event.application.CreateEventUseCase;
 import dev.andrex.chronos.event.application.DeleteEventUseCase;
 import dev.andrex.chronos.event.application.EventDetails;
 import dev.andrex.chronos.event.application.FindEventsInRangeUseCase;
+import dev.andrex.chronos.event.application.FindFreeSlotUseCase;
 import dev.andrex.chronos.event.application.ReplaceEventUseCase;
 import dev.andrex.chronos.event.domain.Event;
+import dev.andrex.chronos.event.domain.FreeSlot;
 import dev.andrex.chronos.event.domain.enums.EventType;
 import dev.andrex.chronos.shared.application.ConflictException;
 import dev.andrex.chronos.shared.application.NotFoundException;
@@ -20,8 +22,10 @@ import dev.andrex.chronos.shared.domain.DomainValidationException;
 import dev.andrex.chronos.task.domain.Link;
 import dev.andrex.chronos.task.domain.enums.LinkKind;
 import dev.andrex.chronos.task.domain.enums.LinkProvider;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -61,6 +65,7 @@ class EventControllerTests {
   @Autowired private MockMvcTester mvc;
 
   @MockitoBean private FindEventsInRangeUseCase findEventsInRange;
+  @MockitoBean private FindFreeSlotUseCase findFreeSlot;
   @MockitoBean private CreateEventUseCase createEvent;
   @MockitoBean private ReplaceEventUseCase replaceEvent;
   @MockitoBean private DeleteEventUseCase deleteEvent;
@@ -119,6 +124,49 @@ class EventControllerTests {
         .thenThrow(new DomainValidationException("from must be before to"));
 
     assertProblem(get("2026-12-15T05:00:00Z", "2026-12-08T05:00:00Z"));
+  }
+
+  @Test
+  void freeSlotReturns200WithStartAndEnd() {
+    when(findFreeSlot.execute(Duration.ofMinutes(90)))
+        .thenReturn(Optional.of(new FreeSlot(START, END)));
+
+    assertThat(mvc.get().uri("/api/events/free-slot").param("durationMinutes", "90").exchange())
+        .hasStatusOk()
+        .bodyJson()
+        .isLenientlyEqualTo(
+            "{\"start\":\"2026-12-09T15:00:00Z\",\"end\":\"2026-12-09T16:00:00Z\"}");
+  }
+
+  @Test
+  void freeSlotReturns204WithNoBodyWhenNoneFits() {
+    when(findFreeSlot.execute(any())).thenReturn(Optional.empty());
+
+    MvcTestResult result = mvc.get().uri("/api/events/free-slot").exchange();
+
+    assertThat(result).hasStatus(HttpStatus.NO_CONTENT).body().isEmpty();
+  }
+
+  @Test
+  void freeSlotDefaultsToSixtyMinutes() {
+    when(findFreeSlot.execute(any())).thenReturn(Optional.empty());
+
+    mvc.get().uri("/api/events/free-slot").exchange();
+
+    verify(findFreeSlot).execute(Duration.ofMinutes(60));
+  }
+
+  @Test
+  void freeSlotMapsDomainValidationToBadRequest() {
+    when(findFreeSlot.execute(any())).thenThrow(new DomainValidationException("bad length"));
+
+    assertProblem(mvc.get().uri("/api/events/free-slot").param("durationMinutes", "0").exchange());
+  }
+
+  @Test
+  void freeSlotRejectsANonNumericDuration() {
+    assertProblem(
+        mvc.get().uri("/api/events/free-slot").param("durationMinutes", "abc").exchange());
   }
 
   @Test

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { TranslationKey } from '../../i18n/en';
 import { LanguageService } from '../../i18n/language.service';
 import { Button } from '../../ui/button/button';
@@ -7,6 +15,7 @@ import { IconButton } from '../../ui/icon-button/icon-button';
 import { Segmented } from '../../ui/segmented/segmented';
 import { CalendarState } from '../calendar-state';
 import { CalendarView } from '../calendar-view';
+import { EventEditor } from '../editing/event-editor';
 import { formatRangeLabel } from '../time/format-time';
 
 const PERCENT = 100;
@@ -21,6 +30,10 @@ const PERCENT = 100;
 export class CalendarToolbar {
   protected readonly state = inject(CalendarState);
   protected readonly language = inject(LanguageService);
+  protected readonly editor = inject(EventEditor);
+  private readonly newEventButton = viewChild.required('newEvent', {
+    read: ElementRef<HTMLElement>,
+  });
 
   protected readonly rangeLabel = computed(() =>
     formatRangeLabel(this.state.days(), {
@@ -34,6 +47,16 @@ export class CalendarToolbar {
     { value: 'THREE_DAYS', label: this.language.t('calendar.view.threeDays') },
     { value: 'WEEK', label: this.language.t('calendar.view.week') },
   ]);
+
+  constructor() {
+    afterRenderEffect({
+      write: () => {
+        if (this.editor.focusRequest()?.target !== 'NEW_EVENT') return;
+        this.newEventButton().nativeElement.focus({ preventScroll: true });
+        this.editor.focusRequest.set(null);
+      },
+    });
+  }
 
   protected chooseView(view: CalendarView | null): void {
     if (view) this.state.setView(view);

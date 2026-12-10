@@ -65,6 +65,13 @@ export class CalendarState {
     this.widenedDayState.set(null);
   }
 
+  /** Scrolls the range so `day` is visible, keeping the default one-day lead before it. */
+  reveal(day: IsoDate): void {
+    if (this.days().includes(day)) return;
+    this.startDateState.set(shiftIso(day, -DAYS_BEFORE_TODAY));
+    this.widenedDayState.set(null);
+  }
+
   /** One day at a time; the same day again restores it. */
   toggleWiden(day: IsoDate): void {
     this.widenedDayState.update((current) => (current === day ? null : day));

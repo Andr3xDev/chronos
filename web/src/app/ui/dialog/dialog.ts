@@ -13,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { isTopmostOverlay } from '../overlay-stack';
 import { OVERLAYS_BY_Z_INDEX } from '../popover';
 import { uniqueId } from '../unique-id';
 
@@ -92,7 +93,15 @@ export class Dialog {
     ref.overlayRef.overlayElement.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape' && this.isTopmost(ref)) ref.close();
+        if (
+          event.key === 'Escape' &&
+          isTopmostOverlay(
+            this.overlayContainer.getContainerElement(),
+            ref.overlayRef.overlayElement,
+          )
+        ) {
+          ref.close();
+        }
       },
       true,
     );
@@ -101,12 +110,5 @@ export class Dialog {
       this.open.set(false);
     });
     this.ref = ref;
-  }
-
-  /** Overlays are appended in the order they open, so the topmost one is the container's last child. */
-  private isTopmost(ref: DialogRef): boolean {
-    return !!this.overlayContainer
-      .getContainerElement()
-      .lastElementChild?.contains(ref.overlayRef.overlayElement);
   }
 }

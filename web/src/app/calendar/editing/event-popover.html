@@ -1,0 +1,85 @@
+@if (origin(); as originElement) {
+  <ng-template
+    #overlay="cdkConnectedOverlay"
+    [cdkConnectedOverlay]="overlayConfig"
+    [cdkConnectedOverlayOrigin]="originElement"
+    [cdkConnectedOverlayOpen]="editor.popoverOpen()"
+    (attach)="listenForEscape(overlay)"
+    (detach)="stopListeningForEscape()"
+    (overlayOutsideClick)="closeOnOutsideClick($event)"
+  >
+    @if (event(); as current) {
+      <div class="nt-pop popover" role="dialog" [attr.aria-label]="heading()">
+        <div class="head">
+          <h2 class="heading">{{ heading() }}</h2>
+          <button
+            app-icon-button
+            variant="ghost"
+            size="sm"
+            icon="close"
+            [label]="language.t('editor.close')"
+            (click)="editor.requestClose('BUTTON')"
+          ></button>
+        </div>
+
+        <app-text-field
+          #titleField
+          [label]="language.t('editor.title')"
+          [value]="titleText()"
+          (valueChange)="typeTitle($event)"
+          (focusin)="enterTitle()"
+          (focusout)="leaveTitle()"
+        />
+
+        <app-select
+          [label]="language.t('editor.type')"
+          [options]="typeOptions()"
+          [value]="current.type"
+          (valueChange)="changeType($event)"
+        />
+
+        <div class="when">
+          <app-date-picker
+            [label]="language.t('editor.date')"
+            [value]="date()"
+            [locale]="locale()"
+            [labels]="datePickerLabels()"
+            (valueChange)="changeDate($event)"
+          />
+          <app-time-field
+            #startField
+            [label]="language.t('editor.start')"
+            [format]="formatTime()"
+            [value]="startMinute()"
+            (valueChange)="changeStart($event)"
+          />
+          <app-time-field
+            #endField
+            [label]="language.t('editor.end')"
+            [format]="formatTime()"
+            [value]="endMinute()"
+            [hint]="nextDay() ? language.t('editor.nextDay') : undefined"
+            (valueChange)="changeEnd($event)"
+          />
+        </div>
+
+        <div class="foot">
+          @if (current.draft) {
+            <button
+              app-button
+              variant="primary"
+              [disabled]="current.title.trim() === ''"
+              (click)="editor.create()"
+            >
+              {{ language.t('editor.create') }}
+            </button>
+          } @else {
+            <button app-button variant="danger" (click)="editor.requestDelete(current.id)">
+              {{ language.t('editor.delete') }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </ng-template>
+}

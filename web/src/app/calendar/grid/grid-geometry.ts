@@ -2,6 +2,9 @@ import { CalendarView } from '../calendar-view';
 import { MINUTES_PER_DAY } from '../time/zone-time';
 
 export const HOURS_PER_DAY = 24;
+/** Working hours: the grid shades the hours outside them and draws a stronger line at each edge. */
+export const WORK_START_HOUR = 9;
+export const WORK_END_HOUR = 18;
 const MINUTES_PER_HOUR = 60;
 /** How many hour rows fit the viewport at 100% zoom. */
 const VISIBLE_HOURS_AT_FULL_ZOOM = 12;
