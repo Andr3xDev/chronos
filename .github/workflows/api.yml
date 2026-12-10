@@ -1,37 +1,27 @@
 name: API
 
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+on: workflow_call
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    working-directory: api
 
 jobs:
-  api:
-    name: api
+  checks:
+    name: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: api
+    timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up Java
-        uses: actions/setup-java@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          distribution: temurin
-          java-version: 25
-          cache: maven
-          cache-dependency-path: api/pom.xml
+          persist-credentials: false
+
+      - name: Set up API
+        uses: ./.github/actions/setup-api
 
       - name: Format
         run: ./mvnw --batch-mode spotless:check
@@ -39,8 +29,38 @@ jobs:
       - name: Lint
         run: ./mvnw --batch-mode checkstyle:check
 
-      - name: Test
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up API
+        uses: ./.github/actions/setup-api
+
+      - name: Test and package
         run: ./mvnw --batch-mode verify
 
-      - name: Build
-        run: ./mvnw --batch-mode package -DskipTests
+      # annotate_only avoids needing checks: write; the job summary is still written.
+      - name: Test report
+        if: always()
+        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
+        with:
+          report_paths: api/target/surefire-reports/TEST-*.xml
+          annotate_only: true
+          job_summary: true
+
+      # Also runs when the coverage gate fails, so the numbers explain why.
+      - name: Coverage summary
+        if: always() && hashFiles('api/target/site/jacoco/jacoco.csv') != ''
+        run: |
+          awk -F, 'NR > 1 { bm += $6; bc += $7; lm += $8; lc += $9 }
+            END {
+              printf "### Coverage (JaCoCo)\n\n| Counter | Covered | Total | Ratio |\n| --- | ---: | ---: | ---: |\n"
+              printf "| Line | %d | %d | %.1f%% |\n", lc, lc + lm, 100 * lc / (lc + lm)
+              printf "| Branch | %d | %d | %.1f%% |\n", bc, bc + bm, 100 * bc / (bc + bm)
+            }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
