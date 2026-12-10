@@ -14,6 +14,7 @@
 	<name>chronos</name>
 	<properties>
 		<java.version>25</java.version>
+		<archunit.version>1.5.1</archunit.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -28,7 +29,17 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
 
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit</artifactId>
+			<version>${archunit.version}</version>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-mongodb-test</artifactId>
@@ -78,16 +89,20 @@
 					</dependency>
 				</dependencies>
 			</plugin>
-			<!-- Excluded: wiring and types without complex logic. Everything else, including new classes, is measured. -->
+			<!-- Excluded: types without complex logic, Mongo adapters, Spring configuration classes and REST DTO records. Everything else, including new classes, is measured. -->
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>0.8.16</version>
 				<configuration>
 					<excludes>
+						<exclude>**/adapter/out/mongo/**</exclude>
+						<exclude>**/*Configuration*</exclude>
+						<exclude>**/adapter/in/rest/*Request*</exclude>
+						<exclude>**/adapter/in/rest/*Response*</exclude>
+						<exclude>**/adapter/in/rest/*Dto*</exclude>
 						<exclude>**/enums/*</exclude>
 						<exclude>**/ChronosApplication.class</exclude>
-						<exclude>**/SpaWebConfiguration.class</exclude>
 						<exclude>**/DomainValidationException.class</exclude>
 						<exclude>**/TaskItem.class</exclude>
 						<exclude>**/TaskLabel.class</exclude>

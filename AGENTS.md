@@ -11,7 +11,7 @@ Chronos: personal, single-user local calendar for timeboxing Linear work. Comman
 ## Time
 
 - Stored in UTC. In V1 the zone is fixed to `America/Bogota`, it is not a setting, and hours show in 12-hour format.
-- An event ends on the day it starts.
+- An event may cross midnight and lasts at most 24 hours.
 
 ## Language
 
@@ -24,11 +24,13 @@ Chronos: personal, single-user local calendar for timeboxing Linear work. Comman
 
 ## Not built yet
 
-Linear integration, use cases and adapters. Today only domain models exist. Do not look for them.
+Linear integration, and the `task` and `settings` use cases and adapters. The `event` use cases and adapters exist. Do not look for the rest.
 
 ## Tests and comments
 
 - Test only complex logic. No tests for plain models, enums, DTOs, configuration or trivial validation.
+- Endpoint tests use `@WebMvcTest` with mocked use cases. No Testcontainers.
+- Mongo adapters, Spring configuration classes and REST DTO records are excluded from coverage and untested. Coverage is measured over the domain, use cases and controllers.
 - Do not add tests or coverage exclusions just to move the coverage number.
 - Comment only what the code cannot say.
 

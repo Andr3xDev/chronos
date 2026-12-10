@@ -62,7 +62,7 @@ pnpm --dir web build
 docker compose up --build --wait   # needs .env; then open http://localhost:8080
 ```
 
-`verify` fails if API line or branch coverage drops below 85%. The classes left out of the measure are listed in the `jacoco-maven-plugin` `excludes` in `api/pom.xml`.
+`verify` fails if API line or branch coverage drops below 85%. The classes left out of the measure (Mongo adapters, Spring configuration classes, REST DTO records and types without complex logic) are listed in the `jacoco-maven-plugin` `excludes` in `api/pom.xml`.
 
 ## Layout
 
