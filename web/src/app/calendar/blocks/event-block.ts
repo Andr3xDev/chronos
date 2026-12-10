@@ -8,6 +8,7 @@ import { Tooltip } from '../../ui/tooltip/tooltip';
 import { CalendarState } from '../calendar-state';
 import { applyBlockCommand, mapBlockKey } from '../editing/block-keys';
 import { EventEditor } from '../editing/event-editor';
+import { isoTimes } from '../editing/event-times';
 import { minutesToPx } from '../grid/grid-geometry';
 import { formatClock } from '../time/format-time';
 import { localDayIso, minuteOfDay } from '../time/zone-time';
@@ -176,10 +177,7 @@ export class EventBlock {
       default: {
         const times = applyBlockCommand(this.event(), command);
         if (!times) return;
-        this.editor.change(id, {
-          start: new Date(times.startMs).toISOString(),
-          end: new Date(times.endMs).toISOString(),
-        });
+        this.editor.change(id, isoTimes(times));
         this.state.reveal(localDayIso(times.startMs));
         this.editor.focusRequest.set({ target: 'BLOCK', id });
       }

@@ -1,4 +1,5 @@
 .popover {
+  /* No size token is 24rem; six rows of the token scale give the width the form needs. */
   --event-popover-width: calc(var(--size-row) * 6);
   display: flex;
   flex-direction: column;

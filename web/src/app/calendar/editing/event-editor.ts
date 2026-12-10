@@ -9,7 +9,7 @@ import { CalendarEvent, EventType } from '../events/event.model';
 import { EventsApi } from '../events/events-api';
 import { byStartThenEnd } from '../events/merge-events';
 import { DisplayedEvent, EventDraft, hasDraftContent } from './draft-content';
-import { DEFAULT_EVENT_MINUTES } from './event-times';
+import { DEFAULT_EVENT_MINUTES, isoTimes } from './event-times';
 import { EventSaver } from './event-saver';
 
 export type CloseReason = 'BUTTON' | 'KEYBOARD' | 'OUTSIDE' | 'REPLACED';
@@ -78,15 +78,9 @@ export class EventEditor {
   readonly displayedEvents = computed<DisplayedEvent[]>(() => {
     const preview = this.dragPreview();
     const draft = this.draftState();
-    const shown: DisplayedEvent[] = this.events.events().map((event) =>
-      preview?.id === event.id
-        ? {
-            ...event,
-            start: new Date(preview.startMs).toISOString(),
-            end: new Date(preview.endMs).toISOString(),
-          }
-        : event,
-    );
+    const shown: DisplayedEvent[] = this.events
+      .events()
+      .map((event) => (preview?.id === event.id ? { ...event, ...isoTimes(preview) } : event));
     if (draft) shown.push({ ...draft, source: 'CHRONOS', draft: true });
     // A preview that matches no event is a create drag in progress: show it as a draft block.
     if (preview && !shown.some((event) => event.id === preview.id)) {
@@ -94,8 +88,7 @@ export class EventEditor {
         id: preview.id,
         title: '',
         type: DEFAULT_TYPE,
-        start: new Date(preview.startMs).toISOString(),
-        end: new Date(preview.endMs).toISOString(),
+        ...isoTimes(preview),
         links: [],
         source: 'CHRONOS',
         draft: true,
@@ -156,19 +149,15 @@ export class EventEditor {
 
   /** Edits a draft in place or queues a save for a saved event. A saved event's title is trimmed here. */
   change(id: string, patch: EventPatch): void {
-    // An explicit `undefined` must not overwrite a field when spread.
-    const next = Object.fromEntries(
-      Object.entries(patch).filter(([, value]) => value !== undefined),
-    ) as EventPatch;
     const draft = this.draftState();
     if (draft?.id === id) {
-      this.draftState.set({ ...draft, ...next, links: [...(next.links ?? draft.links)] });
+      this.draftState.set({ ...draft, ...patch, links: [...(patch.links ?? draft.links)] });
       return;
     }
     const current = this.events.events().find((event) => event.id === id);
     if (current) {
-      const title = (next.title ?? current.title).trim();
-      this.saver.request(current, { ...current, ...next, title });
+      const title = (patch.title ?? current.title).trim();
+      this.saver.request(current, { ...current, ...patch, title });
     }
   }
 
@@ -179,8 +168,7 @@ export class EventEditor {
         id: crypto.randomUUID(),
         title: '',
         type: DEFAULT_TYPE,
-        start: new Date(startMs).toISOString(),
-        end: new Date(endMs).toISOString(),
+        ...isoTimes({ startMs, endMs }),
         links: [],
       },
       origin,

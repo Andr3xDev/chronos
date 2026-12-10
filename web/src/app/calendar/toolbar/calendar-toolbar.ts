@@ -31,7 +31,9 @@ export class CalendarToolbar {
   protected readonly state = inject(CalendarState);
   protected readonly language = inject(LanguageService);
   protected readonly editor = inject(EventEditor);
-  private readonly newEventButton = viewChild.required('newEvent', { read: ElementRef });
+  private readonly newEventButton = viewChild.required('newEvent', {
+    read: ElementRef<HTMLElement>,
+  });
 
   protected readonly rangeLabel = computed(() =>
     formatRangeLabel(this.state.days(), {

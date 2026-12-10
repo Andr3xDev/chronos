@@ -24,6 +24,11 @@ const toTimes = (event: TimedEvent): EventTimes => ({
   endMs: Date.parse(event.end),
 });
 
+export const isoTimes = ({ startMs, endMs }: EventTimes): TimedEvent => ({
+  start: new Date(startMs).toISOString(),
+  end: new Date(endMs).toISOString(),
+});
+
 /** An explicit End edit: End at or before Start means the next day, so equal is exactly 24 h. */
 export function resolveEnd(startMs: number, endMinute: number): EventTimes {
   const endOnStartDay = dayStartMs(localDayIso(startMs)) + endMinute * MS_PER_MINUTE;

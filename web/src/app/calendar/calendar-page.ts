@@ -21,7 +21,7 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
       [open]="editor.deleteTarget() !== null"
       [heading]="deleteHeading()"
       [description]="language.t('editor.deleteDescription')"
-      (openChange)="!$event && editor.cancelDelete()"
+      (openChange)="onDeleteOpenChange($event)"
     >
       <button app-button slot="actions" (click)="editor.cancelDelete()">
         {{ language.t('editor.cancel') }}
@@ -42,4 +42,8 @@ export class CalendarPage {
     const title = this.editor.displayedEvents().find((event) => event.id === id)?.title ?? '';
     return interpolate(this.language.t('editor.deleteHeading'), { title });
   });
+
+  protected onDeleteOpenChange(open: boolean): void {
+    if (!open) this.editor.cancelDelete();
+  }
 }

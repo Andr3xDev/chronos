@@ -142,7 +142,7 @@ export class TimeGrid {
    */
   private applyFocusRequest(): void {
     const request = this.editor.focusRequest();
-    this.columns();
+    this.columns(); // Re-run when the columns re-render, so a block that just appeared gets focus.
     const loading = this.calendarEvents.isLoading();
     if (!request || request.target === 'NEW_EVENT') return;
     const scroller = this.scroller().nativeElement;

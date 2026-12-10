@@ -34,6 +34,7 @@ import {
   dateOf,
   endMinuteOf,
   endsNextDay,
+  isoTimes,
   resolveDate,
   resolveEnd,
   resolveStart,
@@ -276,10 +277,7 @@ export class EventPopover {
     }
   }
 
-  private applyTimes(id: string, { startMs, endMs }: EventTimes): void {
-    this.editor.change(id, {
-      start: new Date(startMs).toISOString(),
-      end: new Date(endMs).toISOString(),
-    });
+  private applyTimes(id: string, times: EventTimes): void {
+    this.editor.change(id, isoTimes(times));
   }
 }
