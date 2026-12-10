@@ -4,7 +4,9 @@ version: 2
 # One PR per dependency, except packages that must move together.
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: monthly
     commit-message:
