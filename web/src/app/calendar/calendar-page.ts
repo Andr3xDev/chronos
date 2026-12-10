@@ -1,10 +1,14 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { interpolate } from '../i18n/interpolate';
 import { LanguageService } from '../i18n/language.service';
 import { Button } from '../ui/button/button';
 import { Dialog } from '../ui/dialog/dialog';
+import { hasOpenOverlay } from '../ui/overlay-stack';
+import { CalendarState } from './calendar-state';
 import { EventEditor } from './editing/event-editor';
 import { EventPopover } from './editing/event-popover';
+import { mapRootKey, type RootCommand } from './editing/root-keys';
 import { TimeGrid } from './grid/time-grid';
 import { CalendarToolbar } from './toolbar/calendar-toolbar';
 
@@ -36,10 +40,24 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
     </app-dialog>
   `,
   styleUrl: './calendar-page.css',
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class CalendarPage {
   protected readonly editor = inject(EventEditor);
   protected readonly language = inject(LanguageService);
+  private readonly state = inject(CalendarState);
+  private readonly overlayContainer = inject(OverlayContainer);
+
+  private readonly runCommand: Record<RootCommand, () => void> = {
+    PREVIOUS: () => this.state.previous(),
+    NEXT: () => this.state.next(),
+    TODAY: () => this.state.goToToday(),
+    WEEK: () => this.state.setView('WEEK'),
+    THREE_DAYS: () => this.state.setView('THREE_DAYS'),
+    ZOOM_IN: () => this.state.zoomIn(),
+    ZOOM_OUT: () => this.state.zoomOut(),
+    NEW_EVENT: () => this.editor.createFromSlot(),
+  };
 
   protected readonly deleteHeading = computed(() => {
     const id = this.editor.deleteTarget();
@@ -49,5 +67,21 @@ export class CalendarPage {
 
   protected onDeleteOpenChange(open: boolean): void {
     if (!open) this.editor.cancelDelete();
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const command = mapRootKey(event);
+    if (!command || this.isBusy()) return;
+    event.preventDefault();
+    this.runCommand[command]();
+  }
+
+  private isBusy(): boolean {
+    return (
+      this.editor.popoverId() !== null ||
+      this.editor.deleteTarget() !== null ||
+      this.editor.dragPreview() !== null ||
+      hasOpenOverlay(this.overlayContainer.getContainerElement())
+    );
   }
 }
