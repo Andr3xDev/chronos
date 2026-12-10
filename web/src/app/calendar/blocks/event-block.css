@@ -50,6 +50,24 @@
   color: var(--text-primary);
   font: var(--text-caption);
   text-align: start;
+  cursor: pointer;
+}
+
+:host(.block--draft) .surface {
+  cursor: default;
+}
+
+:host(.block--draft) {
+  outline: var(--border-width-md) dashed var(--accent);
+  outline-offset: calc(-1 * var(--border-width-md));
+}
+
+.handle {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: var(--space-8);
+  cursor: ns-resize;
 }
 
 .surface:focus-visible {

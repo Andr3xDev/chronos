@@ -1,3 +1,4 @@
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,11 +13,14 @@ import {
 } from '@angular/core';
 import { LanguageService } from '../../i18n/language.service';
 import { todayIso } from '../../ui/date-picker/plain-date';
+import { injectTriggerFocus } from '../../ui/popover';
 import { CalendarState } from '../calendar-state';
 import { Clock } from '../clock';
 import { EventBlock } from '../blocks/event-block';
 import { assignLanes, columnLayout, placeSegment } from '../blocks/block-layout';
 import { toSegments } from '../blocks/segments';
+import { EventEditor } from '../editing/event-editor';
+import { GridPointer } from '../editing/grid-pointer';
 import { CalendarEvents } from '../events/calendar-events';
 import { formatHour } from '../time/format-time';
 import { minuteOfDay } from '../time/zone-time';
@@ -36,7 +40,7 @@ const HOURS = Array.from({ length: HOURS_PER_DAY }, (_, hour) => hour);
 
 @Component({
   selector: 'app-time-grid',
-  imports: [DayHeader, EventBlock],
+  imports: [CdkScrollable, DayHeader, EventBlock, GridPointer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './time-grid.css',
   templateUrl: './time-grid.html',
@@ -51,6 +55,8 @@ export class TimeGrid {
   private readonly clock = inject(Clock);
   private readonly destroyRef = inject(DestroyRef);
   private readonly calendarEvents = inject(CalendarEvents);
+  private readonly editor = inject(EventEditor);
+  private readonly focusBlock = injectTriggerFocus();
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   readonly dayColumns = viewChild.required<ElementRef<HTMLElement>>('dayColumns');
 
@@ -61,7 +67,7 @@ export class TimeGrid {
 
   protected readonly hours = HOURS;
   private readonly segments = computed(() =>
-    toSegments(this.calendarEvents.events(), this.state.days()),
+    toSegments(this.editor.displayedEvents(), this.state.days()),
   );
   /** Lanes do not depend on zoom, so a zoom step only re-runs `columns`. */
   private readonly laneColumns = computed(() => {
@@ -87,15 +93,14 @@ export class TimeGrid {
   });
   protected readonly hourHeight = this.state.hourHeight;
   protected readonly today = computed(() => todayIso(this.clock.now()));
-  protected readonly columnTemplate = computed(() =>
-    columnTemplate(
-      columnFractions(
-        this.state.days().length,
-        this.state.days().indexOf(this.state.widenedDay() ?? ''),
-        this.state.view(),
-      ),
+  protected readonly fractions = computed(() =>
+    columnFractions(
+      this.state.days().length,
+      this.state.days().indexOf(this.state.widenedDay() ?? ''),
+      this.state.view(),
     ),
   );
+  protected readonly columnTemplate = computed(() => columnTemplate(this.fractions()));
   protected readonly bodyHeight = computed(() =>
     gridBodyHeightPx(this.state.hourHeight(), this.state.viewportHeight()),
   );
@@ -127,6 +132,43 @@ export class TimeGrid {
     });
 
     afterRenderEffect({ write: () => this.syncScroll() });
+    afterRenderEffect({ write: () => this.applyFocusRequest() });
+    afterRenderEffect({ write: () => this.applyScrollRequest() });
+  }
+
+  /**
+   * Focuses what the editor asked for. A moved block can exist only after a reload, so a request
+   * for a block that is not there yet is kept while events load and dropped once they settle.
+   */
+  private applyFocusRequest(): void {
+    const request = this.editor.focusRequest();
+    this.columns();
+    const loading = this.calendarEvents.isLoading();
+    if (!request || request.target === 'NEW_EVENT') return;
+    const scroller = this.scroller().nativeElement;
+    if (request.target === 'GRID') {
+      scroller.focus({ preventScroll: true });
+    } else {
+      const button = scroller.querySelector<HTMLElement>(
+        `[data-event-id="${CSS.escape(request.id)}"] button`,
+      );
+      if (button) this.focusBlock(button);
+      else if (loading) return;
+    }
+    this.editor.focusRequest.set(null);
+  }
+
+  /** Brings the start of a new draft into view with an hour of context above it. */
+  private applyScrollRequest(): void {
+    const startMs = this.editor.scrollRequest();
+    const hourHeight = this.state.hourHeight();
+    if (startMs === null || this.state.viewportHeight() <= 0) return;
+    const scroller = this.scroller().nativeElement;
+    const top = minutesToPx(minuteOfDay(startMs), hourHeight);
+    const visible =
+      top >= scroller.scrollTop && top <= scroller.scrollTop + scroller.clientHeight - hourHeight;
+    if (!visible) scroller.scrollTop = Math.max(0, top - hourHeight);
+    this.editor.clearScrollRequest();
   }
 
   /** Passive listeners cannot `preventDefault`, so this one is added by hand, only for Shift. */

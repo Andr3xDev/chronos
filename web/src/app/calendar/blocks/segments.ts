@@ -1,12 +1,12 @@
 import { IsoDate } from '../../ui/date-picker/plain-date';
-import { CalendarEvent } from '../events/event.model';
+import { DisplayedEvent } from '../editing/draft-content';
 import { MINUTES_PER_DAY, dayStartMs } from '../time/zone-time';
 
 const MS_PER_MINUTE = 60_000;
 
 /** The part of an event that falls on one visible day, in minutes from that day's midnight. */
 export interface Segment {
-  readonly event: CalendarEvent;
+  readonly event: DisplayedEvent;
   readonly day: IsoDate;
   readonly startMinute: number;
   readonly endMinute: number;
@@ -15,7 +15,7 @@ export interface Segment {
 }
 
 /** One segment per event and visible day it touches, clipped to 0 to 1440. */
-export function toSegments(events: readonly CalendarEvent[], days: readonly IsoDate[]): Segment[] {
+export function toSegments(events: readonly DisplayedEvent[], days: readonly IsoDate[]): Segment[] {
   return events.flatMap((event) => {
     const start = Date.parse(event.start);
     const end = Date.parse(event.end);

@@ -22,6 +22,10 @@
   scrollbar-gutter: stable;
 }
 
+.scroller:focus {
+  outline: none;
+}
+
 .body {
   display: grid;
 }
@@ -34,6 +38,8 @@
   grid-column: 2 / -1;
   display: grid;
   grid-template-columns: subgrid;
+  /* A drag across the columns would otherwise select the block text. */
+  user-select: none;
 }
 
 .label {

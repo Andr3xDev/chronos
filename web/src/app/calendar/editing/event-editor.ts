@@ -59,6 +59,7 @@ export class EventEditor {
   private draftOrigin: DraftOrigin = 'TOOLBAR';
   private flushPopover: (() => void) | null = null;
   private slotRequested = false;
+  private deleting = false;
 
   readonly draft = this.draftState.asReadonly();
   /** The event or draft shown in the popover. */
@@ -87,6 +88,19 @@ export class EventEditor {
         : event,
     );
     if (draft) shown.push({ ...draft, source: 'CHRONOS', draft: true });
+    // A preview that matches no event is a create drag in progress: show it as a draft block.
+    if (preview && !shown.some((event) => event.id === preview.id)) {
+      shown.push({
+        id: preview.id,
+        title: '',
+        type: DEFAULT_TYPE,
+        start: new Date(preview.startMs).toISOString(),
+        end: new Date(preview.endMs).toISOString(),
+        links: [],
+        source: 'CHRONOS',
+        draft: true,
+      });
+    }
     return shown.sort(byStartThenEnd);
   });
 
@@ -140,16 +154,22 @@ export class EventEditor {
     }
   }
 
-  /** Edits a draft in place or queues a save for a saved event. A title is trimmed here. */
+  /** Edits a draft in place or queues a save for a saved event. A saved event's title is trimmed here. */
   change(id: string, patch: EventPatch): void {
-    const next = patch.title === undefined ? patch : { ...patch, title: patch.title.trim() };
+    // An explicit `undefined` must not overwrite a field when spread.
+    const next = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    ) as EventPatch;
     const draft = this.draftState();
     if (draft?.id === id) {
       this.draftState.set({ ...draft, ...next, links: [...(next.links ?? draft.links)] });
       return;
     }
     const current = this.events.events().find((event) => event.id === id);
-    if (current) this.saver.request(current, { ...current, ...next });
+    if (current) {
+      const title = (next.title ?? current.title).trim();
+      this.saver.request(current, { ...current, ...next, title });
+    }
   }
 
   createDraft(startMs: number, endMs: number, origin: DraftOrigin): void {
@@ -221,8 +241,10 @@ export class EventEditor {
 
   confirmDelete(): void {
     const id = this.deleteTargetState();
-    if (id === null) return;
+    if (id === null || this.deleting) return;
+    this.deleting = true;
     this.saver.delete(id).subscribe((removed) => {
+      this.deleting = false;
       this.deleteTargetState.set(null);
       if (!removed) return;
       // No flush: a pending title edit of a deleted event must not queue a save.

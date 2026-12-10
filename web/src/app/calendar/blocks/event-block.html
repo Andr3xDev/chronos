@@ -1,4 +1,11 @@
-<button type="button" class="surface" [attr.aria-label]="name()">
+<button
+  type="button"
+  class="surface"
+  [attr.aria-label]="name()"
+  [attr.tabindex]="isDraft() ? -1 : null"
+  (click)="open()"
+  (keydown)="onKeydown($event)"
+>
   @if (size() !== 'TINY') {
     <span class="title">{{ event().title }}</span>
     @if (timeText()) {
@@ -6,6 +13,9 @@
     }
   }
 </button>
+@if (resizable()) {
+  <span class="handle" aria-hidden="true" data-resize-handle></span>
+}
 @if (icons().link || icons().people) {
   <div class="icons">
     @if (icons().link) {
