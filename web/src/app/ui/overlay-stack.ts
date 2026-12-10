@@ -11,6 +11,3 @@ const layersOf = (container: HTMLElement): Element[] =>
 export function isTopmostOverlay(container: HTMLElement, element: HTMLElement): boolean {
   return !!layersOf(container).at(-1)?.contains(element);
 }
-
-/** Any overlay but a tooltip is open. */
-export const hasOpenOverlay = (container: HTMLElement): boolean => layersOf(container).length > 0;

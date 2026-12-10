@@ -35,6 +35,7 @@ Components hold no user-facing text: labels come in as inputs, so the app can be
 | Dialog     | `app-dialog` (CDK dialog)                                                                   |
 | Tooltip    | `[appTooltip]` directive; `app-icon-button` shows its `label` with it                       |
 | Toast      | `ToastService.show()` and one `app-toast-region` at the app root                            |
+| Keycap     | `kbd[app-keycap]` (a key as printed on a keyboard; projection only)                         |
 
 Overlays (menu, lists, calendar, tooltip, dialog) render through the CDK into the `<body>`, ordered by nuytek's z-index tokens (`styles/overlay.css`). A component that opens one lists `OVERLAYS_BY_Z_INDEX` in its `providers`. Where Angular Aria or the CDK has no pattern (radio group, calendar grid), the keyboard is written in the component.
 
