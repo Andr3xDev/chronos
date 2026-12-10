@@ -64,6 +64,7 @@ export const EN = {
   'calendar.block.until': 'until {time}',
   'calendar.block.from': 'from {time}',
   'calendar.block.people': 'Meeting with attendees',
+  'calendar.block.untitled': 'Untitled',
   'editor.editHeading': 'Edit event',
   'editor.close': 'Close',
   'editor.title': 'Title',

@@ -1,10 +1,7 @@
 :host {
   display: flex;
   align-items: center;
-  gap: var(--space-16);
-  padding: var(--space-8) var(--space-16);
-  background: var(--surface);
-  border-bottom: var(--border-width-sm) solid var(--border);
+  gap: var(--space-12);
 }
 
 .nav,
@@ -15,7 +12,16 @@
 }
 
 .nav {
+  gap: var(--space-8);
+}
+
+.zoom {
   gap: var(--space-4);
+}
+
+.zoom-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
@@ -25,6 +31,10 @@
 
 .range {
   margin: 0;
-  font: var(--text-mono-body);
+  font-family: var(--font-mono);
+  font-size: var(--type-heading-size);
+  line-height: var(--type-heading-line);
+  font-weight: var(--type-mono-label-weight);
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }

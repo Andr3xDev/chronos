@@ -32,7 +32,12 @@
       @for (column of columns(); track column.day) {
         <div class="column">
           @for (hour of hours; track hour) {
-            <div class="hour" [style.height.px]="hourHeight()"></div>
+            <div
+              class="hour"
+              [class.hour--off]="hour < workStart || hour >= workEnd"
+              [class.hour--boundary]="hour === workStart || hour === workEnd"
+              [style.height.px]="hourHeight()"
+            ></div>
           }
           @for (block of column.blocks; track block.segment.event.id) {
             <app-event-block

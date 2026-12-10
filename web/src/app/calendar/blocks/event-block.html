@@ -7,7 +7,7 @@
   (keydown)="onKeydown($event)"
 >
   @if (size() !== 'TINY') {
-    <span class="title">{{ event().title }}</span>
+    <span class="title" [class.title--empty]="!event().title">{{ title() }}</span>
     @if (timeText()) {
       <span class="time">{{ timeText() }}</span>
     }

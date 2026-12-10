@@ -27,6 +27,8 @@ import { minuteOfDay } from '../time/zone-time';
 import { DayHeader } from './day-header';
 import {
   HOURS_PER_DAY,
+  WORK_END_HOUR,
+  WORK_START_HOUR,
   columnFractions,
   columnTemplate,
   gridBodyHeightPx,
@@ -66,6 +68,8 @@ export class TimeGrid {
   private initialScrollDone = false;
 
   protected readonly hours = HOURS;
+  protected readonly workStart = WORK_START_HOUR;
+  protected readonly workEnd = WORK_END_HOUR;
   private readonly segments = computed(() =>
     toSegments(this.editor.displayedEvents(), this.state.days()),
   );

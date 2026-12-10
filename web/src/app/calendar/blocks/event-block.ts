@@ -61,7 +61,13 @@ export class EventBlock {
   protected readonly resizable = computed(() => !this.isDraft() && !this.segment().continuesAfter);
   private readonly drawnHeight = computed(() => blockHeightPx(this.segment(), this.hourHeight()));
   protected readonly size = computed(() => sizeMode(this.drawnHeight()));
-  protected readonly lines = computed(() => titleLines(this.drawnHeight()));
+  /** A cascaded block overlaps others, so its title stays on one line. */
+  protected readonly lines = computed(() =>
+    this.placement().inCascade ? 1 : titleLines(this.drawnHeight()),
+  );
+  protected readonly title = computed(
+    () => this.event().title || this.language.t('calendar.block.untitled'),
+  );
   protected readonly icons = computed(() =>
     blockIcons(this.size(), this.placement().inCascade, this.event()),
   );
@@ -85,6 +91,7 @@ export class EventBlock {
       this.segment().continuesAfter && 'block--continues-after',
       this.placement().ringed && 'block--ringed',
       this.isDraft() && 'block--draft',
+      this.editor.popoverId() === this.event().id && 'block--open',
       (this.icons().link || this.icons().people) && 'block--with-icons',
     ]
       .filter(Boolean)
@@ -101,7 +108,8 @@ export class EventBlock {
   private readonly rangeText = computed(() => `${this.startText()} – ${this.endText()}`);
 
   protected readonly timeText = computed(() => {
-    const { continuesBefore, continuesAfter } = this.segment();
+    const { continuesBefore, continuesAfter, lane } = this.segment();
+    if (this.size() === 'COMPACT' && this.placement().inCascade && lane > 0) return '';
     switch (timeTextMode(this.size(), this.layout())) {
       case 'RANGE':
         return this.rangeText();
@@ -126,7 +134,8 @@ export class EventBlock {
 
   protected readonly name = computed(() => {
     const { continuesBefore, continuesAfter } = this.segment();
-    const { title, type } = this.event();
+    const { type } = this.event();
+    const title = this.title();
     const day = parseIsoDate(this.segment().day)!;
     const date = interpolate(this.language.t('calendar.date'), {
       weekday: this.language.t(`calendar.weekday.${weekdayOf(day)}` as TranslationKey),

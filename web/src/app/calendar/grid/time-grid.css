@@ -13,6 +13,8 @@
   scrollbar-gutter: stable;
   border-bottom: var(--border-width-sm) solid var(--border);
   background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 .scroller {
@@ -20,6 +22,9 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  background: var(--surface);
 }
 
 .scroller:focus-visible {
@@ -45,20 +50,30 @@
 
 .label {
   box-sizing: border-box;
-  padding-inline-end: var(--space-8);
+  padding: var(--space-4) var(--space-8) 0 0;
   text-align: end;
   font: var(--text-mono-label);
+  font-weight: var(--type-body-weight);
   color: var(--text-muted);
 }
 
 .column {
   position: relative;
   border-inline-start: var(--border-width-sm) solid var(--border-muted);
+  cursor: crosshair;
 }
 
 .hour {
   box-sizing: border-box;
   border-top: var(--border-width-sm) solid var(--border-muted);
+}
+
+.hour--off {
+  background: var(--bg);
+}
+
+.hour--boundary {
+  border-top-color: var(--border-strong);
 }
 
 .now-line {
@@ -71,11 +86,11 @@
 .now-line::before {
   content: '';
   position: absolute;
-  top: calc(-2 * var(--border-width-md));
+  top: calc(-1 * var(--border-width-md) / 2);
   inset-inline-start: calc(-1 * var(--space-4));
-  width: var(--space-8);
-  height: var(--space-8);
+  width: calc(var(--space-8) + var(--space-2));
+  height: calc(var(--space-8) + var(--space-2));
   border-radius: var(--radius-full);
   background: var(--accent-mark);
-  transform: translateY(-25%);
+  transform: translateY(-50%);
 }

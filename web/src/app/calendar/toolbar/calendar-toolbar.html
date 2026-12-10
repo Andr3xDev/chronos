@@ -1,14 +1,14 @@
 <div class="nav">
   <button
     app-icon-button
-    variant="ghost"
+    size="sm"
     icon="chevron-left"
     [label]="language.t('calendar.previous')"
     (click)="state.previous()"
   ></button>
   <button
     app-icon-button
-    variant="ghost"
+    size="sm"
     icon="chevron-right"
     [label]="language.t('calendar.next')"
     (click)="state.next()"
@@ -38,7 +38,7 @@
       [attr.aria-label]="language.t('calendar.zoomReset')"
       (click)="state.resetZoom()"
     >
-      {{ zoomPercent() }}%
+      <span class="zoom-value">{{ zoomPercent() }}%</span>
     </button>
     <button
       app-icon-button
@@ -58,13 +58,8 @@
     (valueChange)="chooseView($event)"
   />
 
-  <button
-    app-icon-button
-    variant="ghost"
-    icon="panel"
-    [label]="language.t('calendar.panel')"
-  ></button>
-  <button #newEvent app-button variant="primary" icon="plus" (click)="editor.createFromSlot()">
+  <button app-icon-button size="sm" icon="panel" [label]="language.t('calendar.panel')"></button>
+  <button #newEvent app-button variant="primary" size="sm" (click)="editor.createFromSlot()">
     {{ language.t('calendar.newEvent') }}
   </button>
 </div>

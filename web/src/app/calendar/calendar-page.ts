@@ -14,7 +14,11 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-calendar-toolbar />
-    <app-time-grid />
+    <div class="row">
+      <div class="card">
+        <app-time-grid />
+      </div>
+    </div>
     <app-event-popover />
     <app-dialog
       alert
