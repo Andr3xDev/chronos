@@ -8,6 +8,7 @@ import { Card } from '../ui/card/card';
 import { ChoiceOption } from '../ui/choice-option';
 import { SettingRow } from '../ui/setting-row/setting-row';
 import { ToastService } from '../ui/toast/toast.service';
+import { LinearCard } from './linear-card';
 
 /** Language names are never translated: each one is written in its own language. */
 const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
@@ -17,7 +18,7 @@ const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
 
 @Component({
   selector: 'app-settings-page',
-  imports: [Button, Card, RouterLink, SettingRow],
+  imports: [Button, Card, LinearCard, RouterLink, SettingRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './settings-page.css',
   template: `
@@ -39,6 +40,7 @@ const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
         <a app-button size="sm" routerLink="/customize">{{ language.t('common.customize') }}</a>
       </app-setting-row>
     </app-card>
+    <app-linear-card />
   `,
 })
 export class SettingsPage {
