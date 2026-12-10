@@ -1,0 +1,56 @@
+import { interpolate } from '../../i18n/interpolate';
+import { IsoDate, parseIsoDate } from '../../ui/date-picker/plain-date';
+
+/** Keeps AM/PM on the same line as the time. */
+export const NO_BREAK_SPACE = ' ';
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+const NOON_HOUR = 12;
+const MINUTE_DIGITS = 2;
+
+export interface Meridiem {
+  readonly am: string;
+  readonly pm: string;
+}
+
+export interface RangeText {
+  readonly monthName: (month: number) => string;
+  readonly sameMonth: string;
+  readonly crossMonth: string;
+}
+
+function parts(hour: number, meridiem: Meridiem): { hour12: number; suffix: string } {
+  const hourOfDay = hour % HOURS_PER_DAY;
+  return {
+    hour12: hourOfDay % NOON_HOUR || NOON_HOUR,
+    suffix: hourOfDay < NOON_HOUR ? meridiem.am : meridiem.pm,
+  };
+}
+
+/** `1:05 PM`; minute 1440 (the end of the day) reads as 12 AM. */
+export function formatClock(minuteOfDay: number, meridiem: Meridiem): string {
+  const { hour12, suffix } = parts(Math.floor(minuteOfDay / MINUTES_PER_HOUR), meridiem);
+  const minutes = String(minuteOfDay % MINUTES_PER_HOUR).padStart(MINUTE_DIGITS, '0');
+  return `${hour12}:${minutes}${NO_BREAK_SPACE}${suffix}`;
+}
+
+/** `12 AM`, `1 PM`: the label of an hour row. */
+export function formatHour(hour: number, meridiem: Meridiem): string {
+  const { hour12, suffix } = parts(hour, meridiem);
+  return `${hour12}${NO_BREAK_SPACE}${suffix}`;
+}
+
+/** The visible days as `Dec 8 – 14, 2026`; the year is the year of the last day. */
+export function formatRangeLabel(days: readonly IsoDate[], text: RangeText): string {
+  const first = parseIsoDate(days[0])!;
+  const last = parseIsoDate(days[days.length - 1])!;
+  const sameMonth = first.year === last.year && first.month === last.month;
+  return interpolate(sameMonth ? text.sameMonth : text.crossMonth, {
+    month: text.monthName(first.month),
+    startMonth: text.monthName(first.month),
+    endMonth: text.monthName(last.month),
+    start: first.day,
+    end: last.day,
+    year: last.year,
+  });
+}

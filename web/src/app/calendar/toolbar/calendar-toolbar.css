@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-8) var(--space-16);
+  background: var(--surface);
+  border-bottom: var(--border-width-sm) solid var(--border);
+}
+
+.nav,
+.actions,
+.zoom {
+  display: flex;
+  align-items: center;
+}
+
+.nav {
+  gap: var(--space-4);
+}
+
+.actions {
+  gap: var(--space-12);
+  margin-inline-start: auto;
+}
+
+.range {
+  margin: 0;
+  font: var(--text-mono-body);
+  color: var(--text-primary);
+}

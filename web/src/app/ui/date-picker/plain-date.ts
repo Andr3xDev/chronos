@@ -1,3 +1,5 @@
+import { APP_TIME_ZONE } from '../../shared/app-time-zone';
+
 /**
  * A calendar date with no time and no time zone, held as an ISO string (`2026-12-08`).
  *
@@ -27,8 +29,6 @@ const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_DATE_LENGTH = 'YYYY-MM-DD'.length;
 /** Where the week starts on Sunday, for engines whose `Intl.Locale` has no week data. */
 const SUNDAY_FIRST_REGIONS = new Set(['US', 'CA', 'MX', 'BR', 'JP', 'PH', 'IL', 'CO', 'PE', 'ZA']);
-/** V1 fixes the zone for every user; it is not a setting. */
-const APP_TIME_ZONE = 'America/Bogota';
 const APP_ZONE_DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   timeZone: APP_TIME_ZONE,
   year: 'numeric',

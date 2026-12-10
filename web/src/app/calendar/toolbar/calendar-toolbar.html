@@ -1,0 +1,68 @@
+<div class="nav">
+  <button
+    app-icon-button
+    variant="ghost"
+    icon="chevron-left"
+    [label]="language.t('calendar.previous')"
+    (click)="state.previous()"
+  ></button>
+  <button
+    app-icon-button
+    variant="ghost"
+    icon="chevron-right"
+    [label]="language.t('calendar.next')"
+    (click)="state.next()"
+  ></button>
+  <button app-button size="sm" (click)="state.goToToday()">
+    {{ language.t('calendar.today') }}
+  </button>
+</div>
+
+<h1 class="range">{{ rangeLabel() }}</h1>
+
+<div class="actions">
+  <div class="zoom" role="group" [attr.aria-label]="language.t('calendar.zoom')">
+    <button
+      app-icon-button
+      variant="ghost"
+      size="sm"
+      icon="minus"
+      [label]="language.t('calendar.zoomOut')"
+      [disabled]="!state.canZoomOut()"
+      (click)="state.zoomOut()"
+    ></button>
+    <button
+      app-button
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="language.t('calendar.zoomReset')"
+      (click)="state.resetZoom()"
+    >
+      {{ zoomPercent() }}%
+    </button>
+    <button
+      app-icon-button
+      variant="ghost"
+      size="sm"
+      icon="plus"
+      [label]="language.t('calendar.zoomIn')"
+      [disabled]="!state.canZoomIn()"
+      (click)="state.zoomIn()"
+    ></button>
+  </div>
+
+  <app-segmented
+    [label]="language.t('calendar.view')"
+    [options]="viewOptions()"
+    [value]="state.view()"
+    (valueChange)="chooseView($event)"
+  />
+
+  <button
+    app-icon-button
+    variant="ghost"
+    icon="panel"
+    [label]="language.t('calendar.panel')"
+  ></button>
+  <button app-button variant="primary" icon="plus">{{ language.t('calendar.newEvent') }}</button>
+</div>

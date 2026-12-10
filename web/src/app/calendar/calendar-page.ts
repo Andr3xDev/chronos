@@ -1,11 +1,15 @@
-import { Component, inject } from '@angular/core';
-import { LanguageService } from '../i18n/language.service';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TimeGrid } from './grid/time-grid';
+import { CalendarToolbar } from './toolbar/calendar-toolbar';
 
 @Component({
   selector: 'app-calendar-page',
-  template: '<h1>{{ language.t("nav.calendar") }}</h1>',
+  imports: [CalendarToolbar, TimeGrid],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-calendar-toolbar />
+    <app-time-grid />
+  `,
   styleUrl: './calendar-page.css',
 })
-export class CalendarPage {
-  protected readonly language = inject(LanguageService);
-}
+export class CalendarPage {}

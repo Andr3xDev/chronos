@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="day"
+  [class.day--today]="isToday()"
+  [class.day--widened]="widened()"
+  [attr.aria-pressed]="widened()"
+  [attr.aria-current]="isToday() ? 'date' : null"
+  [attr.aria-label]="label()"
+  (click)="widenToggled.emit()"
+>
+  <span class="weekday">{{ weekday() }}</span>
+  <span class="number">{{ dayNumber() }}</span>
+  <app-icon class="widen-icon" [name]="widened() ? 'restore' : 'widen'" />
+</button>
