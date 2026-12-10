@@ -14,7 +14,7 @@ interface InstantRange {
   readonly to: string;
 }
 
-const byStartThenEnd = (a: CalendarEvent, b: CalendarEvent): number =>
+export const byStartThenEnd = (a: CalendarEvent, b: CalendarEvent): number =>
   Date.parse(a.start) - Date.parse(b.start) || Date.parse(a.end) - Date.parse(b.end);
 
 /**

@@ -26,6 +26,12 @@ export interface ReplaceEventBody {
   readonly links: readonly EventLink[];
 }
 
+/** A free interval the API found; UTC ISO instants. */
+export interface FreeSlot {
+  readonly start: string;
+  readonly end: string;
+}
+
 export interface CreateEventBody extends ReplaceEventBody {
   readonly id: string;
 }

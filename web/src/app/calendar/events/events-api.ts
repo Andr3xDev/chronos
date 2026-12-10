@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CalendarEvent, CreateEventBody, ReplaceEventBody } from './event.model';
+import { CalendarEvent, CreateEventBody, FreeSlot, ReplaceEventBody } from './event.model';
 
 const EVENTS_URL = '/api/events';
 
@@ -12,6 +12,13 @@ export class EventsApi {
   list(from: string, to: string): Observable<CalendarEvent[]> {
     return this.http.get<CalendarEvent[]>(EVENTS_URL, {
       params: new HttpParams({ fromObject: { from, to } }),
+    });
+  }
+
+  /** The first free slot of that length, or `null` when the API answers 204. */
+  freeSlot(minutes: number): Observable<FreeSlot | null> {
+    return this.http.get<FreeSlot | null>(`${EVENTS_URL}/free-slot`, {
+      params: new HttpParams({ fromObject: { durationMinutes: minutes } }),
     });
   }
 
