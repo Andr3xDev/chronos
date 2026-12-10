@@ -1,3 +1,5 @@
 :host {
   gap: var(--space-12);
+  min-height: var(--size-control-md);
+  padding-block: var(--space-8);
 }

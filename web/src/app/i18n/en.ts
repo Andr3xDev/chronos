@@ -9,6 +9,7 @@ export const EN = {
   'settings.workingHours': 'Working hours',
   'settings.workingHours.start': 'Start',
   'settings.workingHours.end': 'End',
+  'settings.workingHours.to': 'to',
   'settings.eventTypes': 'Event types and labels',
   'settings.linear': 'Linear',
   'settings.linear.checking': 'Checking connection',

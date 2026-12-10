@@ -17,7 +17,7 @@ const EVENT_TYPES: readonly EventType[] = ['EVENT', 'MEETING'];
   selector: 'app-customize-page',
   imports: [Button, Card, EventTypeRow, LabelsSection, LinkedRow, Notice, PageHeader, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './customize-page.css',
+  styleUrl: '../shell/page-shell.css',
   template: `
     <app-page-header [heading]="language.t('common.customize')">
       <a
@@ -39,13 +39,17 @@ const EVENT_TYPES: readonly EventType[] = ['EVENT', 'MEETING'];
       </app-notice>
     }
     <app-card [heading]="language.t('customize.eventTypes')">
-      @for (type of eventTypes; track type) {
-        <app-event-type-row [type]="type" />
-      }
+      <div>
+        @for (type of eventTypes; track type) {
+          <app-event-type-row [type]="type" />
+        }
+      </div>
     </app-card>
     <app-card [heading]="language.t('settings.linear')">
-      <app-linked-row />
-      <app-labels-section />
+      <div>
+        <app-linked-row />
+        <app-labels-section />
+      </div>
     </app-card>
   `,
 })

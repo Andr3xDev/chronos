@@ -12,6 +12,7 @@ export const ES: Partial<Record<TranslationKey, string>> = {
   'settings.workingHours': 'Horario laboral',
   'settings.workingHours.start': 'Inicio',
   'settings.workingHours.end': 'Fin',
+  'settings.workingHours.to': 'a',
   'settings.eventTypes': 'Tipos de evento y etiquetas',
   'settings.linear': 'Linear',
   'settings.linear.checking': 'Comprobando conexión',

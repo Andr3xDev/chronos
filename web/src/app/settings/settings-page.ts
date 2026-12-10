@@ -9,6 +9,7 @@ import { Button } from '../ui/button/button';
 import { Card } from '../ui/card/card';
 import { ChoiceOption } from '../ui/choice-option';
 import { MenuButton } from '../ui/menu-button/menu-button';
+import { PageHeader } from '../ui/page-header/page-header';
 import { SettingRow } from '../ui/setting-row/setting-row';
 import { ToastService } from '../ui/toast/toast.service';
 import { WorkingHoursService } from '../working-hours/working-hours.service';
@@ -24,65 +25,66 @@ const LANGUAGE_OPTIONS: readonly ChoiceOption<Language>[] = [
 
 @Component({
   selector: 'app-settings-page',
-  imports: [Button, Card, LinearCard, MenuButton, RouterLink, SettingRow],
+  imports: [Button, Card, LinearCard, MenuButton, PageHeader, RouterLink, SettingRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './settings-page.css',
+  styleUrls: ['../shell/page-shell.css', './settings-page.css'],
   template: `
-    <h1>{{ language.t('nav.settings') }}</h1>
+    <app-page-header [heading]="language.t('nav.settings')" />
     <app-card [heading]="language.t('settings.general')">
-      <app-setting-row
-        [label]="language.t('settings.language')"
-        [options]="languageOptions"
-        [value]="language.language()"
-        (valueChange)="changeLanguage($event)"
-      />
-      <app-setting-row
-        [label]="language.t('settings.theme')"
-        [options]="themeOptions()"
-        [value]="theme.preference()"
-        (valueChange)="changeTheme($event)"
-      />
-      <app-setting-row #workingHoursRow [label]="language.t('settings.workingHours')">
-        <button
-          type="button"
-          role="switch"
-          class="nt-switch"
-          [attr.aria-checked]="workingHours.enabled()"
-          [attr.aria-labelledby]="workingHoursRow.labelId"
-          (click)="workingHours.setEnabled(!workingHours.enabled())"
-        >
-          <span class="nt-switch__track"><span class="nt-switch__knob"></span></span>
-        </button>
-      </app-setting-row>
-      <app-setting-row #startRow [label]="language.t('settings.workingHours.start')">
-        <app-menu-button
-          variant="value"
-          mode="choice"
-          [options]="startHourOptions()"
-          [label]="language.t('settings.workingHours.start')"
-          [heading]="language.t('settings.workingHours.start')"
-          [describedBy]="startRow.labelId"
-          [disabled]="!workingHours.enabled()"
-          [value]="workingHours.startHour()"
-          (picked)="workingHours.setStartHour($event)"
+      <div>
+        <app-setting-row
+          [label]="language.t('settings.language')"
+          [options]="languageOptions"
+          [value]="language.language()"
+          (valueChange)="changeLanguage($event)"
         />
-      </app-setting-row>
-      <app-setting-row #endRow [label]="language.t('settings.workingHours.end')">
-        <app-menu-button
-          variant="value"
-          mode="choice"
-          [options]="endHourOptions()"
-          [label]="language.t('settings.workingHours.end')"
-          [heading]="language.t('settings.workingHours.end')"
-          [describedBy]="endRow.labelId"
-          [disabled]="!workingHours.enabled()"
-          [value]="workingHours.endHour()"
-          (picked)="workingHours.setEndHour($event)"
+        <app-setting-row
+          [label]="language.t('settings.theme')"
+          [options]="themeOptions()"
+          [value]="theme.preference()"
+          (valueChange)="changeTheme($event)"
         />
-      </app-setting-row>
-      <app-setting-row [label]="language.t('settings.eventTypes')">
-        <a app-button size="sm" routerLink="/customize">{{ language.t('common.customize') }}</a>
-      </app-setting-row>
+        <app-setting-row #workingHoursRow [label]="language.t('settings.workingHours')">
+          <span class="hours">
+            <button
+              type="button"
+              role="switch"
+              class="nt-switch"
+              [attr.aria-checked]="workingHours.enabled()"
+              [attr.aria-labelledby]="workingHoursRow.labelId"
+              (click)="workingHours.setEnabled(!workingHours.enabled())"
+            >
+              <span class="nt-switch__track"><span class="nt-switch__knob"></span></span>
+            </button>
+            <app-menu-button
+              variant="value"
+              mode="choice"
+              [options]="startHourOptions()"
+              [label]="language.t('settings.workingHours.start')"
+              [heading]="language.t('settings.workingHours.start')"
+              [describedBy]="workingHoursRow.labelId"
+              [disabled]="!workingHours.enabled()"
+              [value]="workingHours.startHour()"
+              (picked)="workingHours.setStartHour($event)"
+            />
+            <span class="to">{{ language.t('settings.workingHours.to') }}</span>
+            <app-menu-button
+              variant="value"
+              mode="choice"
+              [options]="endHourOptions()"
+              [label]="language.t('settings.workingHours.end')"
+              [heading]="language.t('settings.workingHours.end')"
+              [describedBy]="workingHoursRow.labelId"
+              [disabled]="!workingHours.enabled()"
+              [value]="workingHours.endHour()"
+              (picked)="workingHours.setEndHour($event)"
+            />
+          </span>
+        </app-setting-row>
+        <app-setting-row [label]="language.t('settings.eventTypes')">
+          <a app-button size="sm" routerLink="/customize">{{ language.t('common.customize') }}</a>
+        </app-setting-row>
+      </div>
     </app-card>
     <app-linear-card />
   `,
