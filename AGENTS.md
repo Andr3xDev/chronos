@@ -22,10 +22,6 @@ Chronos: personal, single-user local calendar for timeboxing Linear work. Comman
 - Items are read, never stored.
 - The key lives in the env var `LINEAR_API_KEY`. It never reaches the client or Mongo.
 
-## Not built yet
-
-The `settings` use cases and adapters. The `event` and `task` use cases and adapters exist. Do not look for the rest.
-
 ## Tests and comments
 
 - Test only complex logic. No tests for plain models, enums, DTOs, configuration or trivial validation.
