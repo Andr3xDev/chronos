@@ -1,0 +1,10 @@
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--text-secondary);
+}
+
+.invalid {
+  color: var(--danger);
+}
