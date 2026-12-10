@@ -85,9 +85,14 @@
   box-shadow: none;
 }
 
-:host(.block--draft) {
+/* Dashed, so a drop target differs from the solid open ring. */
+:host(.block--draft),
+:host([data-drop-target]) {
   outline: var(--border-width-md) dashed var(--accent);
   outline-offset: calc(-1 * var(--border-width-md));
+}
+
+:host(.block--draft) {
   cursor: default;
 }
 

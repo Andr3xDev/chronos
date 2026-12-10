@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { EMPTY, Observable, catchError, finalize, switchMap, tap } from 'rxjs';
 import { TranslationKey } from '../../i18n/en';
+import { interpolate } from '../../i18n/interpolate';
 import { LanguageService } from '../../i18n/language.service';
 import { LinearItem } from '../../linear/linear-item.model';
 import { linkKey } from '../../linear/link-key';
@@ -92,6 +93,27 @@ export class ItemScheduler {
   /** The drag path: the position is explicit, so there is no slot lookup, no lock and no reveal. */
   scheduleAt(item: LinearItem, startMs: number): void {
     this.book(item, startMs, startMs + DEFAULT_EVENT_MINUTES * MS_PER_MINUTE, false).subscribe();
+  }
+
+  /** The drop-on-block path: links the item through the popover's save path; Undo removes only that link. */
+  linkToEvent(item: LinearItem, eventId: string): void {
+    const event = this.editor.displayedEvents().find((candidate) => candidate.id === eventId);
+    if (!event) return;
+    if (event.links.some((link) => linkKey(link) === linkKey(item.link))) {
+      this.toast.show({ title: this.language.t('schedule.alreadyLinked'), tone: 'info' });
+      return;
+    }
+    this.editor.addLink(eventId, item);
+    this.toast.show({
+      title: interpolate(this.language.t('schedule.linked'), {
+        title: event.title || this.language.t('calendar.block.untitled'),
+      }),
+      description: item.title,
+      action: {
+        label: this.language.t('editor.undo'),
+        run: () => this.editor.removeLink(eventId, item.link),
+      },
+    });
   }
 
   private book(

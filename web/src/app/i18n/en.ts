@@ -82,6 +82,8 @@ export const EN = {
   'schedule.button': 'Schedule 1 h in next free slot',
   'schedule.noSlot': 'Nothing open in the next 14 days. Drag it onto the calendar instead.',
   'schedule.booked': 'Booked {range} {day}',
+  'schedule.linked': 'Linked to {title}',
+  'schedule.alreadyLinked': 'Already linked to this event',
   'schedule.day.today': 'today',
   'schedule.day.tomorrow': 'tomorrow',
   'schedule.day.on': 'on {weekday}, {month} {day}',

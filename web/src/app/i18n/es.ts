@@ -84,6 +84,8 @@ export const ES: Partial<Record<TranslationKey, string>> = {
   'schedule.button': 'Programar 1 h en el próximo espacio libre',
   'schedule.noSlot': 'No hay espacio en los próximos 14 días. Arrástralo al calendario.',
   'schedule.booked': 'Reservado {range} {day}',
+  'schedule.linked': 'Vinculado a {title}',
+  'schedule.alreadyLinked': 'Ya está vinculado a este evento',
   'schedule.day.today': 'hoy',
   'schedule.day.tomorrow': 'mañana',
   'schedule.day.on': 'el {weekday} {day} {month}',
