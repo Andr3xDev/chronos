@@ -49,11 +49,13 @@
   box-shadow: 0 0 0 var(--border-width-sm) var(--surface);
 }
 
-:host(.block--open) {
+:host(.block--open),
+:host(.block--highlighted) {
   box-shadow: 0 0 0 var(--border-width-md) var(--accent-mark);
 }
 
-:host(.block--open.block--ringed) {
+:host(.block--open.block--ringed),
+:host(.block--highlighted.block--ringed) {
   box-shadow:
     0 0 0 var(--border-width-sm) var(--surface),
     0 0 0 calc(var(--border-width-sm) + var(--border-width-md)) var(--accent-mark);

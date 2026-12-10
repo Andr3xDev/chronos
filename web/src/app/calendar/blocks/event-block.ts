@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { BlockStyleStore } from '../../block-style/block-style-store';
 import { TranslationKey } from '../../i18n/en';
 import { interpolate } from '../../i18n/interpolate';
@@ -11,6 +18,8 @@ import { applyBlockCommand, mapBlockKey } from '../editing/block-keys';
 import { EventEditor } from '../editing/event-editor';
 import { isoTimes } from '../editing/event-times';
 import { minutesToPx } from '../grid/grid-geometry';
+import { CalendarHighlight, isBlockHighlighted } from '../highlight/calendar-highlight';
+import { linkKey } from '../../linear/link-key';
 import { formatClock } from '../time/format-time';
 import { localDayIso, minuteOfDay } from '../time/zone-time';
 import { blockColor } from './block-colors';
@@ -35,6 +44,8 @@ import {
   templateUrl: './event-block.html',
   host: {
     '[class]': 'hostClasses()',
+    '(pointerenter)': 'hoverLinks()',
+    '(pointerleave)': 'unhoverLinks()',
     '[attr.data-event-id]': 'event().id',
     '[attr.data-draft]': 'isDraft() ? "" : null',
     '[style.top.px]': 'top()',
@@ -50,6 +61,15 @@ export class EventBlock {
   private readonly editor = inject(EventEditor);
   private readonly state = inject(CalendarState);
   private readonly blockStyle = inject(BlockStyleStore);
+  protected readonly highlight = inject(CalendarHighlight);
+  /** Whether this block set the shared hover; a removed block must not clear another one's. */
+  private hovering = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.hovering) this.highlight.unhover();
+    });
+  }
 
   readonly segment = input.required<LaneSegment>();
   readonly placement = input.required<Placement>();
@@ -94,6 +114,7 @@ export class EventBlock {
       this.placement().ringed && 'block--ringed',
       this.isDraft() && 'block--draft',
       this.editor.popoverId() === this.event().id && 'block--open',
+      isBlockHighlighted(this.event().links, this.highlight.hoveredKeys()) && 'block--highlighted',
       (this.icons().link || this.icons().people) && 'block--with-icons',
     ]
       .filter(Boolean)
@@ -164,6 +185,18 @@ export class EventBlock {
     am: this.language.t('calendar.am'),
     pm: this.language.t('calendar.pm'),
   }));
+
+  protected hoverLinks(): void {
+    const { links } = this.event();
+    if (links.length === 0) return;
+    this.hovering = true;
+    this.highlight.hover(links.map(linkKey));
+  }
+
+  protected unhoverLinks(): void {
+    this.hovering = false;
+    this.highlight.unhover();
+  }
 
   protected open(): void {
     if (!this.isDraft()) this.editor.open(this.event().id);
