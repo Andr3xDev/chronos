@@ -1,0 +1,25 @@
+<button type="button" class="surface" [attr.aria-label]="name()">
+  @if (size() !== 'TINY') {
+    <span class="title">{{ event().title }}</span>
+    @if (timeText()) {
+      <span class="time">{{ timeText() }}</span>
+    }
+  }
+</button>
+@if (icons().link || icons().people) {
+  <div class="icons">
+    @if (icons().link) {
+      <span class="icon" [appTooltip]="linkText()">
+        <app-icon name="link" size="sm" />
+        @if (icons().linkCount) {
+          <span class="count">{{ icons().linkCount }}</span>
+        }
+      </span>
+    }
+    @if (icons().people) {
+      <span class="icon" [class]="'icon--people-' + typeColor()" [appTooltip]="peopleText()">
+        <app-icon name="people" size="sm" />
+      </span>
+    }
+  </div>
+}

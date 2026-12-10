@@ -1,0 +1,146 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslationKey } from '../../i18n/en';
+import { interpolate } from '../../i18n/interpolate';
+import { LanguageService } from '../../i18n/language.service';
+import { parseIsoDate, weekdayOf } from '../../ui/date-picker/plain-date';
+import { Icon } from '../../ui/icon/icon';
+import { Tooltip } from '../../ui/tooltip/tooltip';
+import { minutesToPx } from '../grid/grid-geometry';
+import { formatClock } from '../time/format-time';
+import { minuteOfDay } from '../time/zone-time';
+import { DEFAULT_BLOCK_COLORS, blockColor } from './block-colors';
+import {
+  BLOCK_GAP_PX,
+  LaneSegment,
+  LayoutMode,
+  Placement,
+  blockHeightPx,
+  blockIcons,
+  sizeMode,
+  timeTextMode,
+  titleLines,
+} from './block-layout';
+
+/** One day's part of an event. The grid positions it; this draws it and names it. */
+@Component({
+  selector: 'app-event-block',
+  imports: [Icon, Tooltip],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './event-block.css',
+  templateUrl: './event-block.html',
+  host: {
+    '[class]': 'hostClasses()',
+    '[style.top.px]': 'top()',
+    '[style.height.px]': 'height()',
+    '[style.--block-left]': 'placement().leftPct + "%"',
+    '[style.--block-width]': 'placement().widthPct + "%"',
+    '[style.--title-lines]': 'lines()',
+    '[style.z-index]': 'placement().zIndex',
+  },
+})
+export class EventBlock {
+  private readonly language = inject(LanguageService);
+
+  readonly segment = input.required<LaneSegment>();
+  readonly placement = input.required<Placement>();
+  readonly hourHeight = input.required<number>();
+  readonly layout = input.required<LayoutMode>();
+
+  protected readonly event = computed(() => this.segment().event);
+  private readonly drawnHeight = computed(() => blockHeightPx(this.segment(), this.hourHeight()));
+  protected readonly size = computed(() => sizeMode(this.drawnHeight()));
+  protected readonly lines = computed(() => titleLines(this.drawnHeight()));
+  protected readonly icons = computed(() =>
+    blockIcons(this.size(), this.placement().inCascade, this.event()),
+  );
+  protected readonly typeColor = computed(() => DEFAULT_BLOCK_COLORS[this.event().type]);
+
+  protected readonly top = computed(() =>
+    minutesToPx(this.segment().startMinute, this.hourHeight()),
+  );
+  /** The gap sits between blocks, so a cut edge keeps its pixels and meets the midnight line. */
+  protected readonly height = computed(
+    () => this.drawnHeight() + (this.segment().continuesAfter ? BLOCK_GAP_PX : 0),
+  );
+
+  protected readonly hostClasses = computed(() =>
+    [
+      'block',
+      `block--${blockColor(this.event())}`,
+      `block--${this.size().toLowerCase()}`,
+      this.segment().continuesBefore && 'block--continues-before',
+      this.segment().continuesAfter && 'block--continues-after',
+      this.placement().ringed && 'block--ringed',
+      (this.icons().link || this.icons().people) && 'block--with-icons',
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
+
+  /** Always about the whole event, never the clipped segment. */
+  private readonly startText = computed(() =>
+    formatClock(minuteOfDay(Date.parse(this.event().start)), this.meridiem()),
+  );
+  private readonly endText = computed(() =>
+    formatClock(minuteOfDay(Date.parse(this.event().end)), this.meridiem()),
+  );
+  private readonly rangeText = computed(() => `${this.startText()} – ${this.endText()}`);
+
+  protected readonly timeText = computed(() => {
+    const { continuesBefore, continuesAfter } = this.segment();
+    switch (timeTextMode(this.size(), this.layout())) {
+      case 'RANGE':
+        return this.rangeText();
+      case 'START':
+        if (continuesBefore) {
+          return continuesAfter ? '' : this.withTime('calendar.block.until', this.endText());
+        }
+        return this.startText();
+      default:
+        return '';
+    }
+  });
+
+  protected readonly linkText = computed(() => {
+    const { links } = this.event();
+    if (links.length === 0) return '';
+    return links.length > 1
+      ? interpolate(this.language.t('calendar.link.many'), { count: links.length })
+      : this.language.t(`calendar.link.${links[0].kind}` as TranslationKey);
+  });
+  protected readonly peopleText = computed(() => this.language.t('calendar.type.MEETING'));
+
+  protected readonly name = computed(() => {
+    const { continuesBefore, continuesAfter } = this.segment();
+    const { title, type } = this.event();
+    const day = parseIsoDate(this.segment().day)!;
+    const date = interpolate(this.language.t('calendar.date'), {
+      weekday: this.language.t(`calendar.weekday.${weekdayOf(day)}` as TranslationKey),
+      month: this.language.t(`calendar.month.${day.month}` as TranslationKey),
+      day: day.day,
+    });
+    const name = interpolate(this.language.t('calendar.block.name'), {
+      title,
+      type: this.language.t(`calendar.type.${type}` as TranslationKey),
+      date,
+      range: this.rangeText(),
+    });
+    return [
+      name,
+      this.linkText(),
+      continuesBefore && this.withTime('calendar.block.from', this.startText()),
+      continuesAfter && this.withTime('calendar.block.until', this.endText()),
+    ]
+      .filter(Boolean)
+      .join(', ');
+  });
+
+  private readonly meridiem = computed(() => ({
+    am: this.language.t('calendar.am'),
+    pm: this.language.t('calendar.pm'),
+  }));
+
+  private withTime(key: TranslationKey, time: string): string {
+    return interpolate(this.language.t(key), { time });
+  }
+}

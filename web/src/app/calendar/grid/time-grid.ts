@@ -14,6 +14,10 @@ import { LanguageService } from '../../i18n/language.service';
 import { todayIso } from '../../ui/date-picker/plain-date';
 import { CalendarState } from '../calendar-state';
 import { Clock } from '../clock';
+import { EventBlock } from '../blocks/event-block';
+import { assignLanes, columnLayout, placeSegment } from '../blocks/block-layout';
+import { toSegments } from '../blocks/segments';
+import { CalendarEvents } from '../events/calendar-events';
 import { formatHour } from '../time/format-time';
 import { minuteOfDay } from '../time/zone-time';
 import { DayHeader } from './day-header';
@@ -32,7 +36,7 @@ const HOURS = Array.from({ length: HOURS_PER_DAY }, (_, hour) => hour);
 
 @Component({
   selector: 'app-time-grid',
-  imports: [DayHeader],
+  imports: [DayHeader, EventBlock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './time-grid.css',
   templateUrl: './time-grid.html',
@@ -46,6 +50,7 @@ export class TimeGrid {
   protected readonly language = inject(LanguageService);
   private readonly clock = inject(Clock);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly calendarEvents = inject(CalendarEvents);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   readonly dayColumns = viewChild.required<ElementRef<HTMLElement>>('dayColumns');
 
@@ -53,10 +58,29 @@ export class TimeGrid {
   /** The browser clamps `scrollTop` once the body shrinks, so zoom must start from the pre-resize value. */
   private lastScrollTop = 0;
   private initialScrollDone = false;
-  /** PR2 has no event load, so there is nothing to wait for before the initial scroll. */
-  private readonly eventsSettled = true;
 
   protected readonly hours = HOURS;
+  private readonly segments = computed(() =>
+    toSegments(this.calendarEvents.events(), this.state.days()),
+  );
+  protected readonly columns = computed(() => {
+    const view = this.state.view();
+    const widenedDay = this.state.widenedDay();
+    const hourHeight = this.state.hourHeight();
+    const segments = this.segments();
+    return this.state.days().map((day) => {
+      const layout = columnLayout(view, widenedDay, day);
+      const lanes = assignLanes(segments.filter((segment) => segment.day === day));
+      return {
+        day,
+        layout,
+        blocks: lanes.map((segment) => ({
+          segment,
+          placement: placeSegment(segment, lanes, { layout, hourHeight }),
+        })),
+      };
+    });
+  });
   protected readonly hourHeight = this.state.hourHeight;
   protected readonly today = computed(() => todayIso(this.clock.now()));
   protected readonly columnTemplate = computed(() =>
@@ -112,6 +136,14 @@ export class TimeGrid {
     this.lastScrollTop = this.scroller().nativeElement.scrollTop;
   };
 
+  /** The earliest real start in view; a continuation from the previous day is not one. */
+  private firstEventMinute(): number | null {
+    const starts = untracked(this.segments)
+      .filter((segment) => !segment.continuesBefore)
+      .map((segment) => segment.startMinute);
+    return starts.length ? Math.min(...starts) : null;
+  }
+
   private syncScroll(): void {
     const viewportHeight = this.state.viewportHeight();
     const hourHeight = this.state.hourHeight();
@@ -119,7 +151,7 @@ export class TimeGrid {
     const decide = () =>
       nextScrollAction({
         viewportHeight,
-        eventsSettled: this.eventsSettled,
+        eventsSettled: this.calendarEvents.settled(),
         initialScrollDone: this.initialScrollDone,
         lastHourHeight: this.lastHourHeight,
         hourHeight,
@@ -134,7 +166,7 @@ export class TimeGrid {
       const nowMs = untracked(() => this.clock.now().getTime());
       scroller.scrollTop = initialScrollTop({
         nowMinute: minuteOfDay(nowMs),
-        firstEventMinute: null,
+        firstEventMinute: this.firstEventMinute(),
         hourHeight,
       });
       this.initialScrollDone = true;
