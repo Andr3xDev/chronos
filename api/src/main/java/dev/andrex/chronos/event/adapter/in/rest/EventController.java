@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/events")
 public class EventController {
 
-  // A String because annotation attributes must be compile-time constants of the parameter's text.
+  // @RequestParam defaultValue must be a String constant.
   private static final String DEFAULT_DURATION_MINUTES = "60";
 
   private final FindEventsInRangeUseCase findEventsInRange;
