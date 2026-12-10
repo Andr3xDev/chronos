@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { TranslationKey } from '../../i18n/en';
+import { BlockStyleStore } from '../../block-style/block-style-store';
 import { LOCALE_BY_LANGUAGE } from '../../i18n/language';
 import { LanguageService } from '../../i18n/language.service';
 import { Button } from '../../ui/button/button';
@@ -69,6 +69,7 @@ export class EventPopover {
   protected readonly editor = inject(EventEditor);
   protected readonly language = inject(LanguageService);
   private readonly state = inject(CalendarState);
+  private readonly blockStyle = inject(BlockStyleStore);
   private readonly document = inject(DOCUMENT);
   private readonly overlayContainer = inject(OverlayContainer);
 
@@ -89,7 +90,7 @@ export class EventPopover {
   protected readonly typeOptions = computed<ChoiceOption<EventType>[]>(() =>
     EVENT_TYPES.map((type) => ({
       value: type,
-      label: this.language.t(`calendar.type.${type}` as TranslationKey),
+      label: this.blockStyle.typeName(type),
     })),
   );
   protected readonly formatTime = computed(() => {

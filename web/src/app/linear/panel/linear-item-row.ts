@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { BlockSettings } from '../../block-style/block-style.model';
+import { labelColor } from '../../block-style/color-rules';
 import { interpolate } from '../../i18n/interpolate';
 import { LanguageService } from '../../i18n/language.service';
 import { Chip } from '../../ui/chip/chip';
@@ -58,7 +60,7 @@ const STATUS_ICONS: Record<StatusCategory, IconName> = {
       }
       @if (labels().first; as first) {
         <span class="labels">
-          <app-chip>{{ first }}</app-chip>
+          <app-chip [tone]="firstLabelTone()">{{ first }}</app-chip>
           @if (labels().remaining > 0) {
             <span class="nt-sr">{{ allLabels() }}</span>
             <span [appTooltip]="allLabels()" aria-hidden="true">{{ moreLabels() }}</span>
@@ -72,6 +74,8 @@ export class LinearItemRow {
   readonly item = input.required<LinearItem>();
   /** The app-zone day, so the overdue state follows the clock without reloading the items. */
   readonly todayIso = input.required<IsoDate>();
+  /** The saved label colors; the row only reads them. */
+  readonly labelColors = input.required<BlockSettings['labelColors']>();
 
   protected readonly language = inject(LanguageService);
 
@@ -103,6 +107,9 @@ export class LinearItemRow {
     return { overdue, text, srText: interpolate(this.language.t(key), { date: text }) };
   });
   protected readonly labels = computed(() => labelSummary(this.item().labels));
+  protected readonly firstLabelTone = computed(() =>
+    labelColor({ labelColors: this.labelColors() }, this.item().labels[0]?.id ?? ''),
+  );
   protected readonly moreLabels = computed(() =>
     interpolate(this.language.t('linear.labels.more'), { count: this.labels().remaining }),
   );

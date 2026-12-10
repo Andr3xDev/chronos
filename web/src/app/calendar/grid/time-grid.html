@@ -29,23 +29,26 @@
       }
     </div>
     <div #dayColumns class="columns" [appGridPointer]="fractions()">
+      @let range = workRange();
       @for (column of columns(); track column.day) {
         <div class="column">
           @for (hour of hours; track hour) {
             <div
               class="hour"
-              [class.hour--off]="hour < workStart || hour >= workEnd"
-              [class.hour--boundary]="hour === workStart || hour === workEnd"
+              [class.hour--off]="range && (hour < range.start || hour >= range.end)"
+              [class.hour--boundary]="range && (hour === range.start || hour === range.end)"
               [style.height.px]="hourHeight()"
             ></div>
           }
-          @for (block of column.blocks; track block.segment.event.id) {
-            <app-event-block
-              [segment]="block.segment"
-              [placement]="block.placement"
-              [hourHeight]="hourHeight()"
-              [layout]="column.layout"
-            />
+          @if (blockStyle.settled()) {
+            @for (block of column.blocks; track block.segment.event.id) {
+              <app-event-block
+                [segment]="block.segment"
+                [placement]="block.placement"
+                [hourHeight]="hourHeight()"
+                [layout]="column.layout"
+              />
+            }
           }
           @if (column.day === today()) {
             <div class="now-line" aria-hidden="true" [style.top.px]="nowTop()"></div>

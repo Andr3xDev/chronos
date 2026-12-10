@@ -5,13 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.andrex.chronos.event.domain.enums.EventType;
 import dev.andrex.chronos.settings.domain.enums.BlockColor;
-import dev.andrex.chronos.settings.domain.enums.Language;
-import dev.andrex.chronos.settings.domain.enums.Theme;
 import dev.andrex.chronos.shared.domain.DomainValidationException;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class SettingsTests {
 
@@ -19,7 +19,11 @@ class SettingsTests {
       Map<EventType, EventTypeStyle> eventTypes,
       BlockColor linkedColor,
       Map<String, BlockColor> labelColors) {
-    return new Settings(Language.EN, Theme.DARK, eventTypes, linkedColor, labelColors);
+    return new Settings(eventTypes, linkedColor, labelColors);
+  }
+
+  private static Stream<String> unsafeLabelIds() {
+    return Stream.of("a.b", "$id", "x".repeat(Settings.MAX_LABEL_ID_LENGTH + 1));
   }
 
   private static Map<EventType, EventTypeStyle> styles(BlockColor event, BlockColor meeting) {
@@ -32,8 +36,35 @@ class SettingsTests {
   void defaultsAreValidAndUseTheAgreedValues() {
     Settings defaults = Settings.defaults();
 
-    assertThat(defaults.language()).isEqualTo(Language.EN);
-    assertThat(defaults.theme()).isEqualTo(Theme.DARK);
+    assertThat(defaults.eventTypes())
+        .containsOnly(
+            Map.entry(EventType.EVENT, new EventTypeStyle(BlockColor.NEUTRAL, null)),
+            Map.entry(EventType.MEETING, new EventTypeStyle(BlockColor.CATEGORY_PURPLE, null)));
+    assertThat(defaults.linkedColor()).isEqualTo(BlockColor.ACCENT);
+    assertThat(defaults.labelColors()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @MethodSource("unsafeLabelIds")
+  void unsafeLabelIdIsRejected(String labelId) {
+    Settings defaults = Settings.defaults();
+
+    assertThatThrownBy(() ->
+            with(
+                defaults.eventTypes(), defaults.linkedColor(), Map.of(labelId, BlockColor.NEUTRAL)))
+        .isInstanceOf(DomainValidationException.class)
+        .hasMessageContaining("not a safe key");
+  }
+
+  @Test
+  void labelIdAtTheMaximumLengthIsAccepted() {
+    Settings defaults = Settings.defaults();
+    String labelId = "x".repeat(Settings.MAX_LABEL_ID_LENGTH);
+
+    Settings settings =
+        with(defaults.eventTypes(), defaults.linkedColor(), Map.of(labelId, BlockColor.NEUTRAL));
+
+    assertThat(settings.labelColors()).containsKey(labelId);
   }
 
   @Test

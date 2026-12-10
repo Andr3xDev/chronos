@@ -7,7 +7,12 @@ import { Icon } from '../icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './field-parts.css',
   template: `
-    <label class="nt-field__label" [attr.for]="controlId()" [attr.id]="id()">
+    <label
+      class="nt-field__label"
+      [class.nt-sr]="hidden()"
+      [attr.for]="controlId()"
+      [attr.id]="id()"
+    >
       {{ text() }}
       @if (required()) {
         <span class="nt-field__req" aria-hidden="true"> *</span>
@@ -21,6 +26,8 @@ export class FieldLabel {
   /** The control the label names. A control that is not a native input names itself with `aria-labelledby` to `id`. */
   readonly controlId = input<string>();
   readonly id = input<string>();
+  /** Hidden from sight but still the control's accessible name. */
+  readonly hidden = input(false);
 }
 
 /** The line under a field: the error, which replaces the hint while there is one. */

@@ -60,7 +60,8 @@
     }
   </header>
 
-  @switch (linear.status()) {
+  <!-- The skeleton also covers the settings load, so the chips never show a default tone first. -->
+  @switch (blockStyle.settled() ? linear.status() : 'LOADING') {
     @case ('READY') {
       @if (linear.refetchFailed()) {
         <app-notice tone="warning" class="inline-notice">
@@ -76,7 +77,13 @@
       @if (visibleItems().length > 0) {
         <ul>
           @for (item of visibleItems(); track item.link.externalId) {
-            <li><app-linear-item-row [item]="item" [todayIso]="todayIso()" /></li>
+            <li>
+              <app-linear-item-row
+                [item]="item"
+                [todayIso]="todayIso()"
+                [labelColors]="blockStyle.settings().labelColors"
+              />
+            </li>
           }
         </ul>
       } @else {

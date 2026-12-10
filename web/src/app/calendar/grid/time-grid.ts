@@ -11,6 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { BlockStyleStore } from '../../block-style/block-style-store';
 import { LanguageService } from '../../i18n/language.service';
 import { todayIso } from '../../ui/date-picker/plain-date';
 import { injectTriggerFocus } from '../../ui/popover';
@@ -24,11 +25,10 @@ import { GridPointer } from '../editing/grid-pointer';
 import { CalendarEvents } from '../events/calendar-events';
 import { formatHour } from '../time/format-time';
 import { minuteOfDay } from '../time/zone-time';
+import { WorkingHoursService } from '../../working-hours/working-hours.service';
 import { DayHeader } from './day-header';
 import {
   HOURS_PER_DAY,
-  WORK_END_HOUR,
-  WORK_START_HOUR,
   columnFractions,
   columnTemplate,
   gridBodyHeightPx,
@@ -54,6 +54,9 @@ const HOURS = Array.from({ length: HOURS_PER_DAY }, (_, hour) => hour);
 export class TimeGrid {
   protected readonly state = inject(CalendarState);
   protected readonly language = inject(LanguageService);
+  /** The blocks wait for the saved colors, so a first paint does not flash the defaults. */
+  protected readonly blockStyle = inject(BlockStyleStore);
+  private readonly workingHours = inject(WorkingHoursService);
   private readonly clock = inject(Clock);
   private readonly destroyRef = inject(DestroyRef);
   private readonly calendarEvents = inject(CalendarEvents);
@@ -68,8 +71,12 @@ export class TimeGrid {
   private initialScrollDone = false;
 
   protected readonly hours = HOURS;
-  protected readonly workStart = WORK_START_HOUR;
-  protected readonly workEnd = WORK_END_HOUR;
+  /** `null` while working hours are off: no shading and no boundary lines. */
+  protected readonly workRange = computed(() =>
+    this.workingHours.enabled()
+      ? { start: this.workingHours.startHour(), end: this.workingHours.endHour() }
+      : null,
+  );
   private readonly segments = computed(() =>
     toSegments(this.editor.displayedEvents(), this.state.days()),
   );
