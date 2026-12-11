@@ -47,10 +47,6 @@ const HOURS = Array.from({ length: HOURS_PER_DAY }, (_, hour) => hour);
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './time-grid.css',
   templateUrl: './time-grid.html',
-  host: {
-    role: 'region',
-    '[attr.aria-label]': 'language.t("calendar.grid")',
-  },
 })
 export class TimeGrid {
   protected readonly state = inject(CalendarState);
