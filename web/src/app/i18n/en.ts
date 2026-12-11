@@ -74,6 +74,7 @@ export const EN = {
   'links.hoursInViewBlocks': 'Scheduled in this view: {hours} in {count} blocks',
   'links.heading': 'Linear links',
   'links.add': 'Add another link',
+  'links.addLabel': 'Add a Linear link',
   'links.searchPlaceholder': 'Search issue, project or initiative',
   'links.noMatches': 'No matching items',
   'links.itemsUnavailable': 'Linear items are not available',

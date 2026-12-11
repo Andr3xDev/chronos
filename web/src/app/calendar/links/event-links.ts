@@ -53,7 +53,8 @@ const byKey = (items: readonly LinearItem[]): ReadonlyMap<string, LinearItem> =>
         </ul>
       }
       <app-combobox
-        [label]="language.t('links.add')"
+        hideLabel
+        [label]="language.t('links.addLabel')"
         [options]="options()"
         [placeholder]="placeholder()"
         [emptyText]="emptyText()"

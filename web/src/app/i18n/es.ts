@@ -76,6 +76,7 @@ export const ES: Partial<Record<TranslationKey, string>> = {
   'links.hoursInViewBlocks': 'Programado en esta vista: {hours} en {count} bloques',
   'links.heading': 'Vínculos de Linear',
   'links.add': 'Agregar otro vínculo',
+  'links.addLabel': 'Agregar un vínculo de Linear',
   'links.searchPlaceholder': 'Buscar issue, proyecto o iniciativa',
   'links.noMatches': 'Sin elementos que coincidan',
   'links.itemsUnavailable': 'Los elementos de Linear no están disponibles',
