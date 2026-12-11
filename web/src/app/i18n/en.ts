@@ -196,6 +196,7 @@ export const EN = {
   'customize.color.category-pink': 'Pink',
   'customize.color.neutral': 'Gray',
   'customize.color.taken': 'Already used by {name}',
+  'customize.color.takenByLinked': 'Used by linked blocks',
   'customize.color.reservedForStatus': 'Reserved for status colors',
   'customize.loadFailed': 'Could not load your settings',
   'customize.labels.loading': 'Loading labels',

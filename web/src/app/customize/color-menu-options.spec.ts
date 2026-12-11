@@ -12,9 +12,9 @@ describe('colorChoices', () => {
     expect(reasonOf(() => ({ kind: 'TAKEN', owner: 'MEETING' }))).toContain('type MEETING');
   });
 
-  it('names the linked blocks that took the color', () => {
+  it('says the linked blocks took the color', () => {
     expect(reasonOf(() => ({ kind: 'TAKEN', owner: 'LINKED' }))).toContain(
-      'customize.linkedBlocks',
+      'customize.color.takenByLinked',
     );
   });
 

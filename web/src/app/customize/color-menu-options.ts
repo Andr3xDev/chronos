@@ -24,11 +24,10 @@ export const colorChoices = (
     const reason =
       blocked.kind === 'STATUS'
         ? translate('customize.color.reservedForStatus')
-        : interpolate(translate('customize.color.taken'), {
-            name:
-              blocked.owner === 'LINKED'
-                ? translate('customize.linkedBlocks')
-                : (typeName?.(blocked.owner) ?? blocked.owner),
-          });
+        : blocked.owner === 'LINKED'
+          ? translate('customize.color.takenByLinked')
+          : interpolate(translate('customize.color.taken'), {
+              name: typeName?.(blocked.owner) ?? blocked.owner,
+            });
     return { value: color, label, disabled: true, description: `${label}. ${reason}` };
   });

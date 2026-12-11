@@ -198,6 +198,7 @@ export const ES: Partial<Record<TranslationKey, string>> = {
   'customize.color.category-pink': 'Rosa',
   'customize.color.neutral': 'Gris',
   'customize.color.taken': 'Ya lo usa {name}',
+  'customize.color.takenByLinked': 'Lo usan los bloques vinculados',
   'customize.color.reservedForStatus': 'Reservado para colores de estado',
   'customize.loadFailed': 'No se pudo cargar tu configuración',
   'customize.labels.loading': 'Cargando etiquetas',
