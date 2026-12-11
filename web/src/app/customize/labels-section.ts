@@ -54,6 +54,11 @@ export class LabelsSection {
   protected readonly skeletonRows = SKELETON_ROWS;
 
   protected readonly state = computed(() =>
-    labelsState(this.labels.isLoading(), this.labels.error(), this.labels.value()),
+    // `value()` throws while the resource is in error, which left the skeleton on screen.
+    labelsState(
+      this.labels.isLoading(),
+      this.labels.error(),
+      this.labels.hasValue() ? this.labels.value() : undefined,
+    ),
   );
 }

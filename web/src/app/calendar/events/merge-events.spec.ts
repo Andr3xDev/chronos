@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CalendarEvent } from './event.model';
-import { Overlay, mergeEvents, pruneOverlay } from './merge-events';
+import { Overlay, mergeEvents, overlapsRange, pruneOverlay } from './merge-events';
 
 const RANGE = { from: '2026-12-08T05:00:00.000Z', to: '2026-12-15T05:00:00.000Z' };
 
@@ -57,6 +57,21 @@ describe('mergeEvents', () => {
       'longer',
       'noon',
     ]);
+  });
+});
+
+describe('overlapsRange', () => {
+  it.each([
+    ['ends exactly at the range start', '2026-12-08T04:00:00Z', '2026-12-08T05:00:00Z', false],
+    ['starts exactly at the range end', '2026-12-15T05:00:00Z', '2026-12-15T06:00:00Z', false],
+    [
+      'straddles the range start across midnight',
+      '2026-12-08T04:00:00Z',
+      '2026-12-08T06:00:00Z',
+      true,
+    ],
+  ])('an event that %s', (_name, start, end, expected) => {
+    expect(overlapsRange(event('e', start, end), RANGE)).toBe(expected);
   });
 });
 

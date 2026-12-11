@@ -1,11 +1,12 @@
-import { DEFAULT_BLOCK_SETTINGS } from './block-style-defaults';
+import { DEFAULT_BLOCK_SETTINGS, PALETTE } from './block-style-defaults';
 import { BlockSettings } from './block-style.model';
 import {
+  ColorBlockerOf,
   labelColor,
-  labelColorOptions,
-  linkedColorOptions,
+  labelColorBlocker,
+  linkedColorBlocker,
   normalizeTypeName,
-  typeColorOptions,
+  typeColorBlocker,
   withLabelColor,
   withLinkedColor,
   withTypeColor,
@@ -13,43 +14,46 @@ import {
 } from './color-rules';
 
 describe('color rules', () => {
-  describe('options', () => {
-    it('offers Event everything but the Meeting and linked colors, keeping its own', () => {
+  const blockedColors = (blocker: ColorBlockerOf) =>
+    PALETTE.flatMap((color) => {
+      const reason = blocker(color);
+      return reason ? [[color, reason] as const] : [];
+    });
+
+  describe('blockers', () => {
+    it('blocks for Event the Meeting and linked colors, naming their owners', () => {
       const settings = withTypeColor(DEFAULT_BLOCK_SETTINGS, 'EVENT', 'category-yellow');
 
-      expect(typeColorOptions(settings, 'EVENT')).toEqual([
-        'info',
-        'category-yellow',
-        'category-pink',
-        'neutral',
+      expect(blockedColors(typeColorBlocker(settings, 'EVENT'))).toEqual([
+        ['accent', { kind: 'TAKEN', owner: 'LINKED' }],
+        ['category-purple', { kind: 'TAKEN', owner: 'MEETING' }],
       ]);
     });
 
-    it('keeps the own color for a type whose color would otherwise clash', () => {
-      expect(typeColorOptions(DEFAULT_BLOCK_SETTINGS, 'EVENT')).toContain('neutral');
-      expect(typeColorOptions(DEFAULT_BLOCK_SETTINGS, 'MEETING')).toContain('category-purple');
+    it('never blocks the own color of a type', () => {
+      expect(typeColorBlocker(DEFAULT_BLOCK_SETTINGS, 'EVENT')('neutral')).toBeNull();
+      expect(typeColorBlocker(DEFAULT_BLOCK_SETTINGS, 'MEETING')('category-purple')).toBeNull();
     });
 
-    it('offers linked blocks everything but the two type colors', () => {
-      expect(linkedColorOptions(DEFAULT_BLOCK_SETTINGS)).toEqual([
+    it('blocks for linked blocks the two type colors', () => {
+      expect(blockedColors(linkedColorBlocker(DEFAULT_BLOCK_SETTINGS))).toEqual([
+        ['category-purple', { kind: 'TAKEN', owner: 'MEETING' }],
+        ['neutral', { kind: 'TAKEN', owner: 'EVENT' }],
+      ]);
+    });
+
+    it('blocks for labels the colors with a state meaning', () => {
+      expect(blockedColors(labelColorBlocker).map(([color]) => color)).toEqual([
         'accent',
         'info',
-        'category-yellow',
-        'category-pink',
-      ]);
-    });
-
-    it('offers labels only the four non state colors', () => {
-      expect(labelColorOptions()).toEqual([
-        'category-yellow',
-        'category-purple',
-        'category-pink',
-        'neutral',
+        'success',
+        'warning',
+        'danger',
       ]);
     });
 
     it('lets a label share a type color', () => {
-      expect(labelColorOptions()).toContain(DEFAULT_BLOCK_SETTINGS.eventTypes.EVENT.color);
+      expect(labelColorBlocker(DEFAULT_BLOCK_SETTINGS.eventTypes.EVENT.color)).toBeNull();
     });
   });
 

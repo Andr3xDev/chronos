@@ -1,8 +1,6 @@
 import { IsoDate } from '../../ui/date-picker/plain-date';
 import { DisplayedEvent } from '../editing/draft-content';
-import { MINUTES_PER_DAY, dayStartMs } from '../time/zone-time';
-
-const MS_PER_MINUTE = 60_000;
+import { MINUTES_PER_DAY, MS_PER_MINUTE, dayStartMs } from '../time/zone-time';
 
 /** The part of an event that falls on one visible day, in minutes from that day's midnight. */
 export interface Segment {

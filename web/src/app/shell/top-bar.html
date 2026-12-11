@@ -7,7 +7,7 @@
     <a routerLink="/calendar" routerLinkActive ariaCurrentWhenActive="page">
       {{ language.t('nav.calendar') }}
     </a>
-    <a routerLink="/settings" routerLinkActive ariaCurrentWhenActive="page">
+    <a routerLink="/settings" [attr.aria-current]="settingsCurrent() ? 'page' : null">
       {{ language.t('nav.settings') }}
     </a>
   </nav>

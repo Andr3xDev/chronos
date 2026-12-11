@@ -7,12 +7,8 @@ import {
   toIsoDate,
   weekdayOf,
 } from '../../ui/date-picker/plain-date';
-import { Meridiem, clockDigits, formatClock } from '../time/format-time';
-import { localDayIso, minuteOfDay } from '../time/zone-time';
-
-const MINUTES_PER_HOUR = 60;
-const NOON_HOUR = 12;
-const EN_DASH = '–';
+import { Meridiem, TimeRange, formatBookedRange } from '../time/format-time';
+import { localDayIso } from '../time/zone-time';
 
 /** The words the booked title is made of, already in the active language. */
 export interface BookedText {
@@ -23,22 +19,6 @@ export interface BookedText {
   readonly on: string;
   readonly weekdayName: (weekday: Weekday) => string;
   readonly monthName: (month: number) => string;
-}
-
-export interface BookedRange {
-  readonly startMs: number;
-  readonly endMs: number;
-}
-
-const isPm = (minute: number): boolean => Math.floor(minute / MINUTES_PER_HOUR) >= NOON_HOUR;
-
-/** `1:30–2:30 PM`; both meridiems when they differ or the range ends on another day. */
-export function formatBookedRange({ startMs, endMs }: BookedRange, meridiem: Meridiem): string {
-  const start = minuteOfDay(startMs);
-  const end = minuteOfDay(endMs);
-  const spansBoth = isPm(start) !== isPm(end) || localDayIso(startMs) !== localDayIso(endMs);
-  const startText = spansBoth ? formatClock(start, meridiem) : clockDigits(start);
-  return `${startText}${EN_DASH}${formatClock(end, meridiem)}`;
 }
 
 /** `today`, `tomorrow` or `on Fri, Dec 11`, from the Bogota date of the start. */
@@ -55,7 +35,7 @@ export function bookedDayText(startMs: number, todayIso: IsoDate, text: BookedTe
   });
 }
 
-export const bookedTitle = (range: BookedRange, todayIso: IsoDate, text: BookedText): string =>
+export const bookedTitle = (range: TimeRange, todayIso: IsoDate, text: BookedText): string =>
   interpolate(text.booked, {
     range: formatBookedRange(range, text.meridiem),
     day: bookedDayText(range.startMs, todayIso, text),

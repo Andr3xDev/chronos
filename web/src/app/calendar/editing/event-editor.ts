@@ -9,7 +9,7 @@ import { CalendarEvents } from '../events/calendar-events';
 import { CalendarEvent, EventLink, EventType } from '../events/event.model';
 import { addLink, removeLink, titleForNewLink } from '../links/link-edit';
 import { EventsApi } from '../events/events-api';
-import { byStartThenEnd } from '../events/merge-events';
+import { byStartThenEnd, overlapsRange } from '../events/merge-events';
 import { DisplayedEvent, EventDraft, hasDraftContent } from './draft-content';
 import { DEFAULT_EVENT_MINUTES, isoTimes } from './event-times';
 import { EventSaver } from './event-saver';
@@ -58,6 +58,7 @@ export class EventEditor {
   private readonly originPresent = signal(false);
   private readonly creating = signal(false);
   private readonly scrollRequestState = signal<number | null>(null);
+  private readonly editedIdsState = signal<ReadonlySet<string>>(new Set());
   private draftOrigin: DraftOrigin = 'TOOLBAR';
   private flushPopover: (() => void) | null = null;
   private slotRequested = false;
@@ -67,6 +68,8 @@ export class EventEditor {
   /** The event or draft shown in the popover. */
   readonly popoverId = this.popoverIdState.asReadonly();
   readonly deleteTarget = this.deleteTargetState.asReadonly();
+  /** Every saved event edited this session; a set, so edits before an effect runs cannot overwrite each other. */
+  readonly editedIds = this.editedIdsState.asReadonly();
   /** Set by the pointer directive while a drag is previewed. */
   readonly dragPreview = signal<DragPreview | null>(null);
   /** The grid focuses what it names, then clears it; the toolbar handles `NEW_EVENT`. */
@@ -106,6 +109,18 @@ export class EventEditor {
       if (id === null || this.events.isLoading()) return;
       const exists = id === this.draftState()?.id || this.events.events().some((e) => e.id === id);
       if (!exists) untracked(() => this.popoverIdState.set(null));
+    });
+    // Once the new range loads the event is gone from the list and the effect above closes the
+    // popover, too late to save: a flush has to find the event, so it runs as the range moves
+    // away from it. An event that stays visible keeps its pending text.
+    effect(() => {
+      const range = this.state.range();
+      untracked(() => {
+        const id = this.popoverIdState();
+        if (id === null) return;
+        const open = this.events.events().find((event) => event.id === id);
+        if (!open || !overlapsRange(open, range)) this.flushPopover?.();
+      });
     });
   }
 
@@ -159,6 +174,7 @@ export class EventEditor {
     const current = this.events.events().find((event) => event.id === id);
     if (current) {
       const title = (patch.title ?? current.title).trim();
+      this.editedIdsState.update((ids) => new Set(ids).add(id));
       this.saver.request(current, { ...current, ...patch, title });
     }
   }
@@ -217,7 +233,16 @@ export class EventEditor {
       .subscribe({
         next: (slot) => {
           if (slot) this.createDraft(Date.parse(slot.start), Date.parse(slot.end), 'TOOLBAR');
-          else this.toast.show({ title: this.language.t('editor.noFreeSlot'), tone: 'warning' });
+          else {
+            this.toast.show({
+              title: this.language.t('editor.noFreeSlot'),
+              tone: 'warning',
+              action: {
+                label: this.language.t('calendar.retry'),
+                run: () => this.createFromSlot(),
+              },
+            });
+          }
         },
         error: () =>
           this.toast.show({ title: this.language.t('editor.slotFailed'), tone: 'danger' }),

@@ -4,6 +4,8 @@
     size="sm"
     icon="chevron-left"
     [label]="language.t('calendar.previous')"
+    [shortcut]="hint('PREVIOUS')"
+    [keyShortcuts]="keyName('PREVIOUS')"
     (click)="state.previous()"
   ></button>
   <button
@@ -11,9 +13,18 @@
     size="sm"
     icon="chevron-right"
     [label]="language.t('calendar.next')"
+    [shortcut]="hint('NEXT')"
+    [keyShortcuts]="keyName('NEXT')"
     (click)="state.next()"
   ></button>
-  <button app-button size="sm" (click)="state.goToToday()">
+  <button
+    app-button
+    size="sm"
+    [appTooltip]="language.t('calendar.today')"
+    [appTooltipShortcut]="hint('TODAY')"
+    [appTooltipKeyShortcuts]="keyName('TODAY')"
+    (click)="state.goToToday()"
+  >
     {{ language.t('calendar.today') }}
   </button>
 </div>
@@ -28,6 +39,8 @@
       size="sm"
       icon="minus"
       [label]="language.t('calendar.zoomOut')"
+      [shortcut]="hint('ZOOM_OUT')"
+      [keyShortcuts]="keyName('ZOOM_OUT')"
       [disabled]="!state.canZoomOut()"
       (click)="state.zoomOut()"
     ></button>
@@ -46,6 +59,8 @@
       size="sm"
       icon="plus"
       [label]="language.t('calendar.zoomIn')"
+      [shortcut]="hint('ZOOM_IN')"
+      [keyShortcuts]="keyName('ZOOM_IN')"
       [disabled]="!state.canZoomIn()"
       (click)="state.zoomIn()"
     ></button>
@@ -66,7 +81,16 @@
     [attr.aria-pressed]="state.panelOpen()"
     (click)="state.togglePanel()"
   ></button>
-  <button #newEvent app-button variant="primary" size="sm" (click)="editor.createFromSlot()">
+  <button
+    #newEvent
+    app-button
+    variant="primary"
+    size="sm"
+    [appTooltip]="language.t('calendar.newEvent')"
+    [appTooltipShortcut]="hint('NEW_EVENT')"
+    [appTooltipKeyShortcuts]="keyName('NEW_EVENT')"
+    (click)="editor.createFromSlot()"
+  >
     {{ language.t('calendar.newEvent') }}
   </button>
 </div>

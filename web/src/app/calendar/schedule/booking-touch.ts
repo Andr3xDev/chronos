@@ -31,9 +31,8 @@ export function matchesSnapshot(booking: Booking, current: CalendarEvent): boole
 
 /**
  * Undo may delete only an event nobody has opened, edited, moved or linked since the booking.
- * An event out of the loaded range (`undefined`) is deleted unless it was seen touched earlier.
+ * An untouched event missing from the loaded events (`undefined`) was only navigated away from.
  */
 export function canUndoBooking(booking: Booking, current: CalendarEvent | undefined): boolean {
-  if (booking.touched) return false;
-  return !current || matchesSnapshot(booking, current);
+  return !booking.touched && (!current || matchesSnapshot(booking, current));
 }

@@ -1,8 +1,15 @@
 import { EN, TranslationKey } from '../i18n/en';
 import { ES } from '../i18n/es';
 import { resolveText } from '../i18n/language';
-import { FOCUSED_EVENT_HELP_ROWS, HelpRow, calendarHelpRows, keycapSymbol } from './help-rows';
-import { SHORTCUT_BINDINGS } from './key-map';
+import {
+  FOCUSED_EVENT_HELP_ROWS,
+  HelpRow,
+  calendarHelpRows,
+  keycapSymbol,
+  shortcutHint,
+  shortcutKeyName,
+} from './help-rows';
+import { SHORTCUT_BINDINGS, ShortcutId } from './key-map';
 
 const symbolsOf = (row: HelpRow): string[] =>
   row.parts.flatMap((part) => (part.kind === 'SYMBOL' ? [part.text] : []));
@@ -32,6 +39,27 @@ describe('calendarHelpRows', () => {
     const keys = calendarHelpRows().map((row) => row.descriptionKey);
     expect(keys).toContain('shortcuts.desc.zoomWheel');
     expect(keys).toContain('shortcuts.desc.widenDay');
+  });
+});
+
+describe('shortcutHint and shortcutKeyName', () => {
+  // A Record, so a new ShortcutId fails to compile here until it is listed.
+  const ALL_IDS: Record<ShortcutId, true> = {
+    PREVIOUS: true,
+    NEXT: true,
+    TODAY: true,
+    WEEK: true,
+    THREE_DAYS: true,
+    NEW_EVENT: true,
+    FOCUS_PANEL: true,
+    ZOOM_IN: true,
+    ZOOM_OUT: true,
+    HELP: true,
+  };
+
+  it.each(Object.keys(ALL_IDS) as ShortcutId[])('resolves %s', (id) => {
+    expect(shortcutHint(id)).toBeTruthy();
+    expect(shortcutKeyName(id)).toBeTruthy();
   });
 });
 

@@ -8,6 +8,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
+import { colorMark, colorSurface } from '../../block-style/block-style-defaults';
 import { BlockStyleStore } from '../../block-style/block-style-store';
 import { TranslationKey } from '../../i18n/en';
 import { interpolate } from '../../i18n/interpolate';
@@ -22,18 +23,16 @@ import { isoTimes } from '../editing/event-times';
 import { minutesToPx } from '../grid/grid-geometry';
 import { CalendarHighlight, isBlockHighlighted } from '../highlight/calendar-highlight';
 import { linkKey } from '../../linear/link-key';
-import { formatClock } from '../time/format-time';
+import { formatBookedRange, formatClock } from '../time/format-time';
 import { localDayIso, minuteOfDay } from '../time/zone-time';
 import { blockColor } from './block-colors';
 import {
   BLOCK_GAP_PX,
   LaneSegment,
-  LayoutMode,
   Placement,
   blockHeightPx,
   blockIcons,
   sizeMode,
-  timeTextMode,
   titleLines,
 } from './block-layout';
 
@@ -55,6 +54,7 @@ import {
     '[style.--block-left]': 'placement().leftPct + "%"',
     '[style.--block-width]': 'placement().widthPct + "%"',
     '[style.--title-lines]': 'lines()',
+    '[style.--block-surface]': 'surface()',
     '[style.z-index]': 'placement().zIndex',
   },
 })
@@ -81,7 +81,6 @@ export class EventBlock {
   readonly segment = input.required<LaneSegment>();
   readonly placement = input.required<Placement>();
   readonly hourHeight = input.required<number>();
-  readonly layout = input.required<LayoutMode>();
 
   protected readonly event = computed(() => this.segment().event);
   /** A draft has no saved event behind it: it is edited only in the popover. */
@@ -101,7 +100,12 @@ export class EventBlock {
     blockIcons(this.size(), this.placement().inCascade, this.event()),
   );
   /** The people icon keeps the type color even on a linked (accent) surface, so the type still reads. */
-  protected readonly typeColor = computed(() => this.blockStyle.typeColor(this.event().type));
+  protected readonly peopleColor = computed(() =>
+    colorMark(this.blockStyle.typeColor(this.event().type)),
+  );
+  protected readonly surface = computed(() =>
+    colorSurface(blockColor(this.event(), this.blockStyle.settings())),
+  );
 
   protected readonly top = computed(() =>
     minutesToPx(this.segment().startMinute, this.hourHeight()),
@@ -114,7 +118,6 @@ export class EventBlock {
   protected readonly hostClasses = computed(() =>
     [
       'block',
-      `block--${blockColor(this.event(), this.blockStyle.settings())}`,
       `block--${this.size().toLowerCase()}`,
       this.segment().continuesBefore && 'block--continues-before',
       this.segment().continuesAfter && 'block--continues-after',
@@ -139,21 +142,27 @@ export class EventBlock {
   );
   private readonly rangeText = computed(() => `${this.startText()} – ${this.endText()}`);
 
-  protected readonly timeText = computed(() => {
-    const { continuesBefore, continuesAfter, lane } = this.segment();
-    if (this.size() === 'COMPACT' && this.placement().inCascade && lane > 0) return '';
-    switch (timeTextMode(this.size(), this.layout())) {
-      case 'RANGE':
-        return this.rangeText();
-      case 'START':
-        if (continuesBefore) {
-          return continuesAfter ? '' : this.withTime('calendar.block.until', this.endText());
-        }
-        return this.startText();
-      default:
-        return '';
+  /** The short range (`2:00–3:30 PM`); the accessible name keeps the full one. */
+  private readonly shortRangeText = computed(() =>
+    formatBookedRange(
+      { startMs: Date.parse(this.event().start), endMs: Date.parse(this.event().end) },
+      this.meridiem(),
+    ),
+  );
+
+  /** What the time line shows when it fits whole; the CSS falls back to `timeShortText`, then to nothing. */
+  protected readonly timeFullText = computed(() => {
+    const { continuesBefore, continuesAfter } = this.segment();
+    if (this.size() === 'TINY') return '';
+    if (continuesBefore) {
+      return continuesAfter ? '' : this.withTime('calendar.block.until', this.endText());
     }
+    return this.shortRangeText();
   });
+
+  protected readonly timeShortText = computed(() =>
+    this.segment().continuesBefore || this.size() === 'TINY' ? '' : this.startText(),
+  );
 
   protected readonly linkText = computed(() => {
     const { links } = this.event();

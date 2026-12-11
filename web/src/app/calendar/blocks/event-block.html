@@ -6,11 +6,16 @@
   (click)="open()"
   (keydown)="onKeydown($event)"
 >
-  @if (size() !== 'TINY') {
-    <span class="title" [class.title--empty]="!event().title">{{ title() }}</span>
-    @if (timeText()) {
-      <span class="time">{{ timeText() }}</span>
-    }
+  <span class="title" [class.title--empty]="!event().title">{{ title() }}</span>
+  @if (timeFullText()) {
+    <span
+      class="time"
+      [style.--full]="timeFullText().length + 'ch'"
+      [style.--short]="timeShortText().length + 'ch'"
+    >
+      <span class="time-full">{{ timeFullText() }}</span>
+      <span class="time-short">{{ timeShortText() }}</span>
+    </span>
   }
 </button>
 @if (resizable()) {
@@ -27,7 +32,7 @@
       </span>
     }
     @if (icons().people) {
-      <span class="icon" [class]="'icon--people-' + typeColor()" [appTooltip]="peopleText()">
+      <span class="icon" [style.color]="peopleColor()" [appTooltip]="peopleText()">
         <app-icon name="people" size="sm" />
       </span>
     }

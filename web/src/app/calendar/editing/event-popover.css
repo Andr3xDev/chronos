@@ -1,6 +1,6 @@
 .popover {
-  /* No size token is 24rem; six rows of the token scale give the width the form needs. */
-  --event-popover-width: calc(var(--size-row) * 6);
+  /* No size token fits: 7.5 rows leave the 12-hour times, Spanish "a. m." included, and a full date untruncated. */
+  --event-popover-width: calc(var(--size-row) * 7.5);
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
@@ -24,12 +24,17 @@
 
 .when {
   display: grid;
-  grid-template-columns: 3fr 2fr 2fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-8);
 }
 
 .foot {
   display: flex;
+  padding-block-start: var(--space-12);
+  border-block-start: var(--border-width-sm) solid var(--border-muted);
+}
+
+.foot--create {
   justify-content: flex-end;
 }

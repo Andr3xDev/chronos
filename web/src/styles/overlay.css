@@ -38,6 +38,30 @@ html .app-layer--dialog {
   max-width: calc(100% - 2 * var(--space-16));
 }
 
+/* A short window scrolls the body and keeps the title and the actions in view. */
+html .app-layer--dialog .nt-dialog {
+  max-block-size: calc(100dvh - 2 * var(--space-16));
+}
+
+html .app-layer--dialog .nt-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-block-size: 0;
+  /* The scroll box would clip focus rings at its edge: the padding gives them room, the margin takes it back. */
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+html .app-layer--dialog .nt-dialog__body:empty {
+  display: none;
+}
+
+html .app-layer--dialog .nt-dialog__foot {
+  flex: none;
+}
+
 html .cdk-overlay-backdrop.nt-scrim {
   position: fixed;
   z-index: var(--z-dialog-scrim);

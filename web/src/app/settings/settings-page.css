@@ -1,5 +1,9 @@
-:host {
-  display: block;
-  flex: 1;
-  min-height: 0;
+.hours {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.to {
+  color: var(--text-muted);
 }

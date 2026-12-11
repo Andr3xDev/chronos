@@ -1,20 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { BlockStyleStore } from '../block-style/block-style-store';
-import { BlockColor } from '../block-style/block-style.model';
-import { typeColorOptions } from '../block-style/color-rules';
+import { BlockColor, MAX_TYPE_NAME_LENGTH } from '../block-style/block-style.model';
+import { typeColorBlocker } from '../block-style/color-rules';
 import { EventType } from '../calendar/events/event.model';
 import { interpolate } from '../i18n/interpolate';
 import { LanguageService } from '../i18n/language.service';
-import { MenuButton } from '../ui/menu-button/menu-button';
 import { TextField } from '../ui/text-field/text-field';
-import { uniqueId } from '../ui/unique-id';
 import { BlockPreview } from './block-preview';
-import { colorMenuOptions } from './color-menu-options';
+import { colorChoices } from './color-menu-options';
+import { ColorSwatches } from './color-swatches';
 
 /** One fixed event type: a preview, its name and its color. */
 @Component({
   selector: 'app-event-type-row',
-  imports: [BlockPreview, MenuButton, TextField],
+  imports: [BlockPreview, ColorSwatches, TextField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'nt-setting' },
   styleUrl: './customize-row.css',
@@ -24,6 +23,7 @@ import { colorMenuOptions } from './color-menu-options';
       <app-text-field
         [label]="nameLabel()"
         hideLabel
+        [maxlength]="maxNameLength"
         [disabled]="!store.editable()"
         [value]="editing() ?? store.typeName(type())"
         (valueChange)="editing.set($event)"
@@ -31,13 +31,8 @@ import { colorMenuOptions } from './color-menu-options';
       />
     </div>
     <div class="nt-setting__control">
-      <span class="nt-sr" [id]="colorLabelId">{{ colorLabel() }}</span>
-      <app-menu-button
-        variant="value"
-        mode="choice"
+      <app-color-swatches
         [label]="colorLabel()"
-        [heading]="colorLabel()"
-        [describedBy]="colorLabelId"
         [disabled]="!store.editable()"
         [options]="colorOptions()"
         [value]="store.typeColor(type())"
@@ -50,12 +45,11 @@ export class EventTypeRow {
   readonly type = input.required<EventType>();
 
   protected readonly store = inject(BlockStyleStore);
+  protected readonly maxNameLength = MAX_TYPE_NAME_LENGTH;
   private readonly language = inject(LanguageService);
 
   /** What the person has typed and not committed yet; `null` shows the stored name. */
   protected readonly editing = signal<string | null>(null);
-  protected readonly colorLabelId = uniqueId('type-color');
-
   protected readonly nameLabel = computed(() =>
     interpolate(this.language.t('customize.typeName'), { type: this.store.typeName(this.type()) }),
   );
@@ -63,8 +57,10 @@ export class EventTypeRow {
     interpolate(this.language.t('customize.typeColor'), { type: this.store.typeName(this.type()) }),
   );
   protected readonly colorOptions = computed(() =>
-    colorMenuOptions(typeColorOptions(this.store.settings(), this.type()), (key) =>
-      this.language.t(key),
+    colorChoices(
+      typeColorBlocker(this.store.settings(), this.type()),
+      (key) => this.language.t(key),
+      (type) => this.store.typeName(type),
     ),
   );
 

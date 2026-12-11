@@ -2,10 +2,22 @@ import { EventType } from '../calendar/events/event.model';
 
 /** The design tokens the API stores; the surface is `var(--<token>-surface)`. */
 export type BlockColor =
-  'accent' | 'info' | 'category-yellow' | 'category-purple' | 'category-pink' | 'neutral';
+  | 'accent'
+  | 'accent-secondary'
+  | 'info'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'category-yellow'
+  | 'category-purple'
+  | 'category-pink'
+  | 'neutral';
 
-/** Labels never use the two state colors. */
-export type LabelColor = Exclude<BlockColor, 'accent' | 'info'>;
+/** Labels never use the colors that carry a state meaning. */
+export type LabelColor = Exclude<BlockColor, 'accent' | 'info' | 'success' | 'warning' | 'danger'>;
+
+/** The API rejects a longer custom name with a 400. */
+export const MAX_TYPE_NAME_LENGTH = 40;
 
 export interface TypeStyle {
   readonly color: BlockColor;

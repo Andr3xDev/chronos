@@ -17,6 +17,12 @@ interface InstantRange {
 export const byStartThenEnd = (a: CalendarEvent, b: CalendarEvent): number =>
   Date.parse(a.start) - Date.parse(b.start) || Date.parse(a.end) - Date.parse(b.end);
 
+export function overlapsRange(event: CalendarEvent, range: InstantRange): boolean {
+  return (
+    Date.parse(event.start) < Date.parse(range.to) && Date.parse(event.end) > Date.parse(range.from)
+  );
+}
+
 /**
  * The events to draw: the last loaded list with the unconfirmed saves laid over it, so a load that
  * started before a save cannot drop the saved event. Sorted by start then end.
@@ -26,14 +32,9 @@ export function mergeEvents(
   overlay: Overlay,
   range: InstantRange,
 ): CalendarEvent[] {
-  const from = Date.parse(range.from);
-  const to = Date.parse(range.to);
   const saved = [...overlay.values()]
     .map((entry) => entry.event)
-    .filter(
-      (event): event is CalendarEvent =>
-        event !== null && Date.parse(event.start) < to && Date.parse(event.end) > from,
-    );
+    .filter((event): event is CalendarEvent => event !== null && overlapsRange(event, range));
   // Loaded events are not range-filtered on purpose: the previous blocks stay while a new range
   // loads, and `toSegments` clips to the visible days.
   return [...loaded.filter((event) => !overlay.has(event.id)), ...saved].sort(byStartThenEnd);

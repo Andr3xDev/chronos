@@ -5,9 +5,8 @@ import {
   blockIcons,
   columnLayout,
   MIN_BLOCK_HEIGHT_PX,
-  placeSegment,
+  placeColumn,
   sizeMode,
-  timeTextMode,
   titleLines,
 } from './block-layout';
 import { Segment } from './segments';
@@ -29,10 +28,7 @@ const place = (
   segments: Segment[],
   layout: 'CASCADE' | 'LANES',
   hourHeight = 60,
-): ReturnType<typeof placeSegment>[] => {
-  const lanes = assignLanes(segments);
-  return lanes.map((item) => placeSegment(item, lanes, { layout, hourHeight }));
-};
+): ReturnType<typeof placeColumn> => placeColumn(assignLanes(segments), { layout, hourHeight });
 
 describe('block size', () => {
   it('subtracts the gap from the slot', () => {
@@ -87,7 +83,7 @@ describe('assignLanes', () => {
   });
 });
 
-describe('placeSegment', () => {
+describe('placeColumn', () => {
   it('offsets 12% when the block starts 60 px below the previous one', () => {
     expect(place([segment(0, 180), segment(60, 180)], 'CASCADE')[1]).toMatchObject({
       leftPct: 12,
@@ -101,13 +97,34 @@ describe('placeSegment', () => {
     expect(place([segment(0, 180), segment(20, 180)], 'CASCADE')[1].leftPct).toBe(45);
   });
 
-  it('caps the offset at lane 2', () => {
-    const placements = place(
+  it('accumulates the offset per nesting level at depths 3 and 4', () => {
+    const depth3 = place([segment(0, 300), segment(60, 300), segment(120, 300)], 'CASCADE');
+    expect(depth3.map((p) => [p.leftPct, p.widthPct])).toEqual([
+      [0, 100],
+      [12, 88],
+      [24, 76],
+    ]);
+    const depth4 = place(
       [segment(0, 300), segment(60, 300), segment(120, 300), segment(180, 300)],
       'CASCADE',
     );
-    expect(placements[2].leftPct).toBe(24);
-    expect(placements[3].leftPct).toBe(24);
+    expect(depth4.map((p) => p.leftPct)).toEqual([0, 12, 24, 36]);
+    expect(depth4.every((p) => p.inCascade && p.ringed)).toBe(true);
+  });
+
+  it('falls back to lanes when a cascade would leave a block under the minimum width', () => {
+    const placements = place([segment(0, 300), segment(20, 300), segment(40, 300)], 'CASCADE');
+    expect(placements.every((p) => !p.inCascade && p.ringed)).toBe(true);
+    expect(placements.map((p) => p.leftPct)).toEqual([0, 100 / 3, 200 / 3]);
+    expect(placements.every((p) => p.widthPct === 100 / 3)).toBe(true);
+  });
+
+  it('decides per cluster: a crowded one uses lanes while another in the column stays cascaded', () => {
+    const placements = place(
+      [segment(0, 120), segment(20, 120), segment(40, 120), segment(600, 720), segment(660, 720)],
+      'CASCADE',
+    );
+    expect(placements.map((p) => p.inCascade)).toEqual([false, false, false, true, true]);
   });
 
   it('switches from 45% to 12% when 30 px of gap grows to 45 px', () => {
@@ -145,16 +162,6 @@ describe('columnLayout', () => {
 
   it('uses lanes in 3 days', () => {
     expect(columnLayout('THREE_DAYS', null, 'a')).toBe('LANES');
-  });
-});
-
-describe('timeTextMode', () => {
-  it('maps size and layout to the text shown', () => {
-    expect(timeTextMode('TINY', 'LANES')).toBe('NONE');
-    expect(timeTextMode('COMPACT', 'CASCADE')).toBe('START');
-    expect(timeTextMode('COMPACT', 'LANES')).toBe('START');
-    expect(timeTextMode('STACKED', 'CASCADE')).toBe('START');
-    expect(timeTextMode('STACKED', 'LANES')).toBe('RANGE');
   });
 });
 

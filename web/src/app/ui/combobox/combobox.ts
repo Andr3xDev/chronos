@@ -56,7 +56,12 @@ const normalize = (text: string): string =>
   providers: [OVERLAYS_BY_Z_INDEX],
   styleUrl: './combobox.css',
   template: `
-    <app-field-label [text]="label()" [required]="required()" [controlId]="controlId" />
+    <app-field-label
+      [text]="label()"
+      [required]="required()"
+      [controlId]="controlId"
+      [hidden]="hideLabel()"
+    />
     <div class="nt-combo">
       <div
         class="nt-field__box"
@@ -146,6 +151,8 @@ export class Combobox<T = string> extends FieldControl implements FormValueContr
   readonly placeholder = input<string>();
   /** `false` when the options already arrive filtered, such as results of a request. */
   readonly filter = input(true, { transform: booleanAttribute });
+  /** For a field whose purpose the layout already shows; the label stays its accessible name. */
+  readonly hideLabel = input(false, { transform: booleanAttribute });
   readonly value = model<T | null>(null);
   /** What the person types, for options that load on demand. */
   readonly queryChange = output<string>();

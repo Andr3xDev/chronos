@@ -88,13 +88,11 @@ describe('CalendarState', () => {
   });
 
   it('clamps the zoom, flags the limits and resets', () => {
-    state.setZoom(2.9);
-    state.zoomIn();
+    for (let step = 0; step < 10; step++) state.zoomIn();
     expect(state.zoom()).toBe(3);
     expect(state.canZoomIn()).toBe(false);
 
-    state.setZoom(0.6);
-    state.zoomOut();
+    for (let step = 0; step < 20; step++) state.zoomOut();
     expect(state.zoom()).toBe(0.5);
     expect(state.canZoomOut()).toBe(false);
 

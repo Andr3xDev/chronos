@@ -21,6 +21,7 @@ import {
   input,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Keycap } from '../keycap/keycap';
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -68,11 +69,19 @@ const connectedPosition = (placement: TooltipPlacement): ConnectedPosition => {
 @Component({
   selector: 'app-tooltip-bubble',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Keycap],
   host: { class: 'nt-tip nt-tip--open' },
-  template: `<span class="nt-tip__bubble" aria-hidden="true">{{ text() }}</span>`,
+  styleUrl: './tooltip.css',
+  template: `<span class="nt-tip__bubble" aria-hidden="true"
+    >{{ text() }}
+    @if (shortcut(); as key) {
+      <kbd app-keycap>{{ key }}</kbd>
+    }
+  </span>`,
 })
 export class TooltipBubble {
   readonly text = input.required<string>();
+  readonly shortcut = input<string>();
 }
 
 /**
@@ -93,6 +102,10 @@ export class Tooltip {
   readonly text = input.required<string>({ alias: 'appTooltip' });
   /** The preferred side. */
   readonly placement = input<TooltipPlacement>('top', { alias: 'appTooltipPlacement' });
+  /** The key that does the same, shown as a keycap after the text. */
+  readonly shortcut = input<string>(undefined, { alias: 'appTooltipShortcut' });
+  /** The same key as an `aria-keyshortcuts` key name, which the keycap glyph is not. */
+  readonly keyShortcuts = input<string>(undefined, { alias: 'appTooltipKeyShortcuts' });
   /** Off where visible text already names the control. */
   readonly enabled = input(true, { alias: 'appTooltipEnabled', transform: booleanAttribute });
 
@@ -112,15 +125,29 @@ export class Tooltip {
 
     effect(() => {
       const text = this.text();
-      if (this.overlayRef?.hasAttached()) this.bubble?.setInput('text', text);
+      const shortcut = this.shortcut();
+      if (this.overlayRef?.hasAttached()) {
+        this.bubble?.setInput('text', text);
+        this.bubble?.setInput('shortcut', shortcut);
+      }
     });
 
     afterRenderEffect({
       write: (onCleanup) => {
         const text = this.text();
-        if (!this.enabled() || text === this.element.getAttribute('aria-label')) return;
+        const name = this.element.getAttribute('aria-label') ?? this.element.textContent?.trim();
+        if (!this.enabled() || text === name) return;
         this.describer.describe(this.element, text);
         onCleanup(() => this.describer.removeDescription(this.element, text));
+      },
+    });
+
+    afterRenderEffect({
+      write: (onCleanup) => {
+        const keyShortcuts = this.keyShortcuts();
+        if (!this.enabled() || !keyShortcuts) return;
+        this.element.setAttribute('aria-keyshortcuts', keyShortcuts);
+        onCleanup(() => this.element.removeAttribute('aria-keyshortcuts'));
       },
     });
   }
@@ -155,6 +182,7 @@ export class Tooltip {
     this.overlayRef = this.createOverlay();
     this.bubble = this.overlayRef.attach(new ComponentPortal(TooltipBubble));
     this.bubble.setInput('text', this.text());
+    this.bubble.setInput('shortcut', this.shortcut());
   }
 
   private createOverlay(): OverlayRef {

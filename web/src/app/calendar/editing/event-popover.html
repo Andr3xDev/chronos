@@ -26,6 +26,7 @@
           #titleField
           [label]="language.t('editor.title')"
           [value]="titleText()"
+          [maxlength]="maxTitleLength"
           (valueChange)="typeTitle($event)"
           (focusin)="enterTitle()"
           (focusout)="leaveTitle()"
@@ -65,7 +66,7 @@
 
         <app-event-links [eventId]="current.id" [links]="current.links" />
 
-        <div class="foot">
+        <div class="foot" [class.foot--create]="current.draft">
           @if (current.draft) {
             <button
               app-button
@@ -76,7 +77,12 @@
               {{ language.t('editor.create') }}
             </button>
           } @else {
-            <button app-button variant="danger" (click)="editor.requestDelete(current.id)">
+            <button
+              app-button
+              size="sm"
+              variant="danger"
+              (click)="editor.requestDelete(current.id)"
+            >
               {{ language.t('editor.delete') }}
             </button>
           }

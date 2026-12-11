@@ -1,11 +1,17 @@
 html {
   background: var(--bg);
   color: var(--text-primary);
+}
+
+/* Not on html: its font size is the rem base, and the mock keeps it at the browser's 16px. */
+body {
+  margin: 0;
   font: var(--text-body);
 }
 
-body {
-  margin: 0;
+/* nuytek sets min-height 4rem on a content-box, which adds the padding on top and makes every row 88px. */
+.nt-setting {
+  box-sizing: border-box;
 }
 
 /* nuytek sizes ".nt-menu__item>svg" for a bare svg; here the svg sits inside app-icon, which has no box of its own. */

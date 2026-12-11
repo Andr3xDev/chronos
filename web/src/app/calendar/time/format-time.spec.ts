@@ -18,6 +18,7 @@ function rangeText(language: Language): RangeText {
     monthName: (month) => t(`calendar.month.${month}` as TranslationKey),
     sameMonth: t('calendar.range.sameMonth'),
     crossMonth: t('calendar.range.crossMonth'),
+    crossYear: t('calendar.range.crossYear'),
   };
 }
 
@@ -53,11 +54,11 @@ describe('format-time', () => {
     expect(formatRangeLabel(days, rangeText('ES'))).toBe('29 nov – 5 dic 2026');
   });
 
-  it('uses the year of the last day across years', () => {
+  it('shows both years when the range crosses a year', () => {
     const days = ['2026-12-29', '2027-01-04'];
 
-    expect(formatRangeLabel(days, rangeText('EN'))).toBe('Dec 29 – Jan 4, 2027');
-    expect(formatRangeLabel(days, rangeText('ES'))).toBe('29 dic – 4 ene 2027');
+    expect(formatRangeLabel(days, rangeText('EN'))).toBe('Dec 29, 2026 – Jan 4, 2027');
+    expect(formatRangeLabel(days, rangeText('ES'))).toBe('29 dic 2026 – 4 ene 2027');
   });
 });
 

@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { EMPTY, Observable, catchError, finalize, switchMap, tap } from 'rxjs';
 import { TranslationKey } from '../../i18n/en';
+import { interpolate } from '../../i18n/interpolate';
 import { LanguageService } from '../../i18n/language.service';
 import { LinearItem } from '../../linear/linear-item.model';
 import { linkKey } from '../../linear/link-key';
@@ -11,7 +12,7 @@ import { EventEditor } from '../editing/event-editor';
 import { DEFAULT_EVENT_MINUTES, isoTimes } from '../editing/event-times';
 import { EventSaver } from '../editing/event-saver';
 import { CalendarEvents } from '../events/calendar-events';
-import { CalendarEvent } from '../events/event.model';
+import { CalendarEvent, clampTitle } from '../events/event.model';
 import { EventsApi } from '../events/events-api';
 import { CalendarHighlight } from '../highlight/calendar-highlight';
 import { MS_PER_MINUTE } from '../time/zone-time';
@@ -54,15 +55,21 @@ export class ItemScheduler {
   });
 
   constructor() {
-    // An effect, not a check in `undo`: it must catch a popover opened and closed, or an edit made
-    // in a range the user has since left, before Undo is pressed.
+    // An effect, not a check in `undo`: it must catch a popover opened and closed, or an edit, before
+    // Undo is pressed. `editedIds` covers an edit that moves the event out of range in one step, where
+    // the event just vanishes from `events()` and never shows as changed.
     effect(() => {
       const id = this.editor.popoverId();
+      const editedIds = this.editor.editedIds();
       const events = this.events.events();
       const booking = this.booking;
       if (!booking || booking.touched) return;
       const current = events.find((event) => event.id === booking.id);
-      if (id === booking.id || (current && !matchesSnapshot(booking, current))) {
+      if (
+        id === booking.id ||
+        editedIds.has(booking.id) ||
+        (current && !matchesSnapshot(booking, current))
+      ) {
         booking.touched = true;
       }
     });
@@ -77,7 +84,11 @@ export class ItemScheduler {
       .pipe(
         switchMap((slot) => {
           if (slot) return this.book(item, Date.parse(slot.start), Date.parse(slot.end), true);
-          this.toast.show({ title: this.language.t('schedule.noSlot'), tone: 'warning' });
+          this.toast.show({
+            title: this.language.t('schedule.noSlot'),
+            tone: 'warning',
+            action: { label: this.language.t('calendar.retry'), run: () => this.schedule(item) },
+          });
           return EMPTY;
         }),
         catchError(() => {
@@ -94,6 +105,27 @@ export class ItemScheduler {
     this.book(item, startMs, startMs + DEFAULT_EVENT_MINUTES * MS_PER_MINUTE, false).subscribe();
   }
 
+  /** The drop-on-block path: links the item through the popover's save path; Undo removes only that link. */
+  linkToEvent(item: LinearItem, eventId: string): void {
+    const event = this.editor.displayedEvents().find((candidate) => candidate.id === eventId);
+    if (!event) return;
+    if (event.links.some((link) => linkKey(link) === linkKey(item.link))) {
+      this.toast.show({ title: this.language.t('schedule.alreadyLinked'), tone: 'info' });
+      return;
+    }
+    this.editor.addLink(eventId, item);
+    this.toast.show({
+      title: interpolate(this.language.t('schedule.linked'), {
+        title: event.title || this.language.t('calendar.block.untitled'),
+      }),
+      description: item.title,
+      action: {
+        label: this.language.t('editor.undo'),
+        run: () => this.editor.removeLink(eventId, item.link),
+      },
+    });
+  }
+
   private book(
     item: LinearItem,
     startMs: number,
@@ -103,7 +135,7 @@ export class ItemScheduler {
     return this.saver
       .create({
         id: crypto.randomUUID(),
-        title: item.title,
+        title: clampTitle(item.title),
         type: 'EVENT',
         ...isoTimes({ startMs, endMs }),
         links: [item.link],
@@ -141,6 +173,8 @@ export class ItemScheduler {
   }
 
   private undo(booking: Booking): void {
+    // `events` keeps the previous blocks while a range loads; an event absent from it was only left
+    // behind by navigation (an edit would have latched `touched`), so Undo still deletes it.
     const current = this.events.events().find((event) => event.id === booking.id);
     if (canUndoBooking(booking, current)) this.saver.delete(booking.id).subscribe();
   }

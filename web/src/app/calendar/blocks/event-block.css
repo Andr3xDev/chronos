@@ -1,7 +1,9 @@
 :host {
+  --block-surface: var(--neutral-surface);
   --block-left: 0%;
   --block-width: 100%;
   --title-lines: 1;
+  container-type: inline-size;
   position: absolute;
   left: calc(var(--block-left) + var(--space-2));
   width: calc(var(--block-width) - var(--space-4));
@@ -9,30 +11,6 @@
   border-radius: var(--radius-sm);
   overflow: hidden;
   cursor: grab;
-}
-
-:host(.block--neutral) {
-  --block-surface: var(--neutral-surface);
-}
-
-:host(.block--category-purple) {
-  --block-surface: var(--category-purple-surface);
-}
-
-:host(.block--category-yellow) {
-  --block-surface: var(--category-yellow-surface);
-}
-
-:host(.block--category-pink) {
-  --block-surface: var(--category-pink-surface);
-}
-
-:host(.block--accent) {
-  --block-surface: var(--accent-surface);
-}
-
-:host(.block--info) {
-  --block-surface: var(--info-surface);
 }
 
 :host(.block--continues-before) {
@@ -45,8 +23,9 @@
   border-bottom-right-radius: var(--radius-none);
 }
 
+/* --text-muted keeps 3:1 on every block surface; --border-control does not. */
 :host(.block--ringed) {
-  box-shadow: 0 0 0 var(--border-width-sm) var(--surface);
+  box-shadow: 0 0 0 var(--border-width-md) var(--text-muted);
 }
 
 :host(.block--open),
@@ -57,8 +36,8 @@
 :host(.block--open.block--ringed),
 :host(.block--highlighted.block--ringed) {
   box-shadow:
-    0 0 0 var(--border-width-sm) var(--surface),
-    0 0 0 calc(var(--border-width-sm) + var(--border-width-md)) var(--accent-mark);
+    0 0 0 var(--border-width-md) var(--text-muted),
+    0 0 0 calc(var(--border-width-md) * 2) var(--accent-mark);
 }
 
 .surface {
@@ -72,7 +51,7 @@
   min-width: 0;
   padding: var(--space-4) var(--space-8);
   border: 0;
-  background: var(--block-surface, var(--neutral-surface));
+  background: var(--block-surface);
   color: var(--text-primary);
   font: var(--text-caption);
   text-align: start;
@@ -84,9 +63,14 @@
   box-shadow: none;
 }
 
-:host(.block--draft) {
+/* Dashed, so a drop target differs from the solid open ring. */
+:host(.block--draft),
+:host([data-drop-target]) {
   outline: var(--border-width-md) dashed var(--accent);
   outline-offset: calc(-1 * var(--border-width-md));
+}
+
+:host(.block--draft) {
   cursor: default;
 }
 
@@ -121,14 +105,10 @@
   outline-offset: calc(-1 * var(--border-width-md));
 }
 
-:host(.block--tiny) .surface {
-  padding: 0;
-}
-
-:host(.block--compact) .surface {
+:host(:not(.block--stacked)) .surface {
   flex-direction: row;
   align-items: center;
-  gap: var(--space-8);
+  gap: 0;
   padding-block: 0;
 }
 
@@ -140,35 +120,94 @@
   -webkit-line-clamp: var(--title-lines);
   line-clamp: var(--title-lines);
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-:host(.block--compact) .title {
+:host(:not(.block--stacked)) .title {
   display: block;
   min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* A lane too narrow for a word would break it mid-word: one line with an ellipsis instead. */
+@container (max-width: 12ch) {
+  .title {
+    display: block;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+
+/* Shorter than a caption line, so the title shrinks. */
+:host(.block--tiny) .title {
+  font-size: var(--type-mini-size);
+  line-height: 1;
+}
+
 .title--empty {
   color: var(--text-secondary);
 }
 
+/*
+ * The time takes the room the title leaves. Each variant is as wide as its text (`--full` and
+ * `--short`, set in `ch` of the mono font by the component) when that fits the box, else zero: the
+ * range, then the start alone, then nothing. The factor 1000 makes the clamp a switch.
+ */
 .time {
-  flex: none;
+  --full: 0ch;
+  --short: 0ch;
+  --indent: var(--space-8);
+  container-type: inline-size;
+  flex: 1 1 0;
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
+  padding-inline-start: var(--indent);
   overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--text-secondary);
   font: var(--text-mono-label);
   font-weight: var(--type-body-weight);
   white-space: nowrap;
 }
 
-/* The icons sit over the button, so the title and time keep clear of them. */
-:host(.block--with-icons) .surface {
-  padding-inline-end: calc(var(--size-icon-sm) * 2 + var(--space-12));
+:host(.block--stacked) .time {
+  --indent: 0cqw;
+  flex: none;
+  align-self: stretch;
+}
+
+/*
+ * `100cqw` is the container's content box, so the indent (its padding) is not counted twice. The
+ * `0.01ch` slack makes an exact fit show the full range instead of clamping both variants to 0.
+ */
+.time-full,
+.time-short {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.time-full {
+  width: clamp(0ch, (100cqw - var(--full) + 0.01ch) * 1000, var(--full));
+}
+
+.time-short {
+  width: min(
+    clamp(0ch, (100cqw - var(--short) + 0.01ch) * 1000, var(--short)),
+    clamp(0ch, (var(--full) - 100cqw - 0.01ch) * 1000, var(--short))
+  );
+}
+
+/*
+ * The icons sit on the last line over the button. The time keeps clear of them; so does the title
+ * when it is that last line (no time) or shares a row with a time.
+ */
+:host(.block--with-icons) .time,
+:host(.block--with-icons) .title:last-child,
+:host(.block--with-icons:not(.block--stacked)) .title {
+  max-width: calc(100% - var(--size-icon-sm) * 2 - var(--space-12));
 }
 
 .icons {
@@ -188,28 +227,4 @@
   color: var(--accent);
   font: var(--text-mono-label);
   pointer-events: auto;
-}
-
-.icon--people-neutral {
-  color: var(--text-secondary);
-}
-
-.icon--people-category-purple {
-  color: var(--category-purple);
-}
-
-.icon--people-category-yellow {
-  color: var(--category-yellow);
-}
-
-.icon--people-category-pink {
-  color: var(--category-pink);
-}
-
-.icon--people-accent {
-  color: var(--accent);
-}
-
-.icon--people-info {
-  color: var(--info);
 }

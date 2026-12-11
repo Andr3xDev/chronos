@@ -103,6 +103,8 @@ class SettingsControllerTests {
         "{\"eventTypes\":{\"EVENT\":{\"color\":\"neutral\"},\"MEETING\":{\"color\":\"category-purple\"}},\"linkedColor\":\"accent\",\"labelColors\":{\"a.b\":\"neutral\"}}",
         // blank custom name
         "{\"eventTypes\":{\"EVENT\":{\"color\":\"neutral\",\"customName\":\"  \"},\"MEETING\":{\"color\":\"category-purple\"}},\"linkedColor\":\"accent\",\"labelColors\":{}}",
+        // custom name over the maximum length
+        "{\"eventTypes\":{\"EVENT\":{\"color\":\"neutral\",\"customName\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},\"MEETING\":{\"color\":\"category-purple\"}},\"linkedColor\":\"accent\",\"labelColors\":{}}",
         // null eventTypes
         "{\"eventTypes\":null,\"linkedColor\":\"accent\",\"labelColors\":{}}",
         // malformed JSON

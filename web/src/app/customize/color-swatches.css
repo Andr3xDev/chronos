@@ -1,0 +1,44 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.swatch {
+  --swatch-surface: var(--neutral-surface);
+  --swatch-mark: var(--text-secondary);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.swatch::before {
+  content: '';
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  box-sizing: border-box;
+  border: var(--border-width-md) solid var(--swatch-mark);
+  border-radius: var(--radius-full);
+  background: var(--swatch-surface);
+}
+
+.swatch:has(:checked)::before {
+  box-shadow:
+    0 0 0 var(--border-width-md) var(--surface),
+    0 0 0 calc(var(--border-width-md) * 2) var(--text-primary);
+}
+
+.swatch:has(:focus-visible) {
+  outline: var(--border-width-md) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-width-md));
+}
+
+.swatch:has(:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

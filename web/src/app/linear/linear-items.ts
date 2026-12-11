@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { LinearApi } from './linear-api';
@@ -9,11 +9,28 @@ export type LinearItemsStatus = 'IDLE' | 'LOADING' | 'READY' | 'DISCONNECTED' | 
 
 const NO_ITEMS: readonly LinearItem[] = [];
 
+const GATEWAY_STATUSES: readonly number[] = [
+  HttpStatusCode.BadGateway,
+  HttpStatusCode.ServiceUnavailable,
+  HttpStatusCode.GatewayTimeout,
+];
+
+/**
+ * Our API cannot be reached: no response at all, or a gateway error with no problem document. A
+ * healthy API answers with a problem JSON body, so a proxy in front of a dead one is told apart
+ * by the missing body; any other failure (500, 4xx) is the API's own and not a connection problem.
+ */
+const isApiUnreachable = (error: unknown): boolean =>
+  error instanceof HttpErrorResponse &&
+  (error.status === 0 ||
+    (GATEWAY_STATUSES.includes(error.status) &&
+      (typeof error.error !== 'object' || error.error === null)));
+
 /**
  * The open Linear items, shared by the panel and by any feature that needs them with the panel
  * closed; every consumer calls `fetch()` and the API cache keeps repeated calls cheap.
  *
- * `hasLoaded` is the settled flag for other consumers (`link-and-schedule`). It turns true after
+ * `hasLoaded` is the settled flag for other consumers (`EventLinks`). It turns true after
  * the first success and stays true through later fetches, failures and polls; only a 409 (Linear
  * not connected) resets it. A fetch started from outside the panel must not flip it back, so never
  * derive "loaded" from `status` or from a resource `isLoading`: both go back to loading on a retry.
@@ -25,7 +42,9 @@ export class LinearItems {
   private readonly started = signal(false);
   private readonly lastGood = signal<LinearItemsResponse | undefined>(undefined);
   private readonly notConnected = signal(false);
+  private readonly apiUnreachableState = signal(false);
   private bypassNext = false;
+  private refreshQueued = false;
 
   /**
    * `params` flips once on the first `fetch()` and never changes again: a changed params value
@@ -39,9 +58,11 @@ export class LinearItems {
         tap({
           next: (response) => {
             this.notConnected.set(false);
+            this.apiUnreachableState.set(false);
             this.lastGood.set(response);
           },
           error: (error: unknown) => {
+            this.apiUnreachableState.set(isApiUnreachable(error));
             const isNotConnected =
               error instanceof HttpErrorResponse && error.status === HttpStatusCode.Conflict;
             this.notConnected.set(isNotConnected);
@@ -51,6 +72,16 @@ export class LinearItems {
       ),
   });
 
+  constructor() {
+    effect(() => {
+      if (this.resource.isLoading() || !this.refreshQueued) return;
+      untracked(() => {
+        this.refreshQueued = false;
+        this.refresh();
+      });
+    });
+  }
+
   readonly hasLoaded = computed(() => this.lastGood() !== undefined);
   /** The last good list, so it survives a failed refetch. */
   readonly items = computed(() => this.lastGood()?.items ?? NO_ITEMS);
@@ -59,6 +90,8 @@ export class LinearItems {
   readonly refetchFailed = computed(
     () => this.resource.status() === 'error' && this.lastGood() !== undefined,
   );
+  /** The last failure came from our own API or the network in front of it, not from Linear. */
+  readonly apiUnreachable = this.apiUnreachableState.asReadonly();
   readonly status = computed<LinearItemsStatus>(() => {
     if (!this.started()) return 'IDLE';
     if (this.lastGood()) return 'READY';
@@ -82,10 +115,12 @@ export class LinearItems {
     return this.resource.reload();
   }
 
-  /** Like `fetch()`, but asks the API to skip its cache. */
+  /** Like `fetch()`, but asks the API to skip its cache; during a load it runs once that load ends. */
   refresh(): void {
     this.bypassNext = true;
-    if (!this.fetch()) this.bypassNext = false;
+    if (this.fetch()) return;
+    this.bypassNext = false;
+    this.refreshQueued = this.resource.isLoading();
   }
 
   private takeBypass(): boolean {

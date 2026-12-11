@@ -1,7 +1,8 @@
 :host {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8) var(--space-12);
 }
 
 .nav,
@@ -25,7 +26,8 @@
 }
 
 .actions {
-  gap: var(--space-12);
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
   margin-inline-start: auto;
 }
 

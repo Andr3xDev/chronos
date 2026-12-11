@@ -1,7 +1,7 @@
 :host {
   --preview-color: var(--neutral-surface);
   display: flex;
-  flex: 0 0 calc(var(--size-row) + var(--space-48));
+  flex: 0 0 calc(var(--size-row) + var(--space-64) + var(--space-24));
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;

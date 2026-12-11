@@ -17,6 +17,7 @@ public record Settings(
     Map<String, BlockColor> labelColors) {
 
   static final int MAX_LABEL_ID_LENGTH = 100;
+  public static final int MAX_LABEL_COLORS = 500;
 
   public Settings {
     Require.notNull(eventTypes, "eventTypes");
@@ -25,6 +26,8 @@ public record Settings(
         "every event type needs a color");
     Require.notNull(linkedColor, "linkedColor");
     Require.notNull(labelColors, "labelColors");
+    Require.that(
+        labelColors.size() <= MAX_LABEL_COLORS, "labelColors must be at most " + MAX_LABEL_COLORS);
 
     List<BlockColor> exclusiveColors = new ArrayList<>();
     eventTypes.values().forEach(style -> exclusiveColors.add(style.color()));

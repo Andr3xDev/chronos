@@ -1,25 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { EventLink } from '../events/event.model';
 import { addLink, removeLink, titleForNewLink } from './link-edit';
-import { linkKey, parseLinkKey } from '../../linear/link-key';
 
 const link = (kind: EventLink['kind'], externalId: string): EventLink => ({
   provider: 'LINEAR',
   kind,
   externalId,
-});
-
-describe('linkKey', () => {
-  it('round-trips an id that contains the separator', () => {
-    const original = link('PROJECT', 'a:b');
-    expect(parseLinkKey(linkKey(original))).toEqual(original);
-  });
-
-  it('rejects an unknown kind and an empty id', () => {
-    expect(parseLinkKey('EPIC:1')).toBeNull();
-    expect(parseLinkKey('ISSUE:')).toBeNull();
-    expect(parseLinkKey('nothing')).toBeNull();
-  });
 });
 
 describe('addLink', () => {

@@ -1,19 +1,38 @@
+/* One key column for every group, so the descriptions line up across them. */
+.groups {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: var(--space-16);
+}
+
+.group,
+.rows {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
 .group + .group {
   margin-block-start: var(--space-16);
 }
 
 .caption {
+  grid-column: 1 / -1;
   margin: 0 0 var(--space-8);
   color: var(--text-secondary);
-  font: var(--text-mono-label);
-  text-transform: uppercase;
+  font: var(--text-caption);
+  font-weight: var(--type-body-strong-weight);
+}
+
+/* The footer stretches its buttons; one Close sits at the end instead. */
+button[slot='actions'] {
+  width: auto;
+  justify-self: end;
 }
 
 .rows {
-  display: grid;
-  grid-template-columns: max-content 1fr;
   align-items: center;
-  gap: var(--space-8) var(--space-16);
+  row-gap: var(--space-8);
   margin: 0;
 }
 

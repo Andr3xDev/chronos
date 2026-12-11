@@ -43,7 +43,7 @@ import { uniqueId } from '../unique-id';
         @if (description()) {
           <p class="nt-dialog__desc" [id]="descriptionId">{{ description() }}</p>
         }
-        <ng-content />
+        <div class="nt-dialog__body"><ng-content /></div>
         <div class="nt-dialog__foot"><ng-content select="[slot=actions]" /></div>
       </div>
     </ng-template>
@@ -100,6 +100,8 @@ export class Dialog {
             ref.overlayRef.overlayElement,
           )
         ) {
+          // Marks the key as handled so the page's Esc handler leaves its own layers alone.
+          event.preventDefault();
           ref.close();
         }
       },

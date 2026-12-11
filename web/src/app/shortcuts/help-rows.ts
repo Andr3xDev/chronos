@@ -1,5 +1,5 @@
 import { TranslationKey } from '../i18n/en';
-import { SHORTCUT_BINDINGS, ShortcutBinding } from './key-map';
+import { SHORTCUT_BINDINGS, ShortcutBinding, ShortcutId } from './key-map';
 
 /** `SYMBOL` reads the same in every language; the others are dictionary keys. */
 export type HelpPart =
@@ -21,6 +21,19 @@ const GLYPH_BY_KEY: Readonly<Record<string, string>> = {
 
 export function keycapSymbol(key: string): string {
   return GLYPH_BY_KEY[key] ?? (key.length === 1 ? key.toUpperCase() : key);
+}
+
+/** The keycap text of a shortcut's first key, for a tooltip hint. */
+export function shortcutHint(id: ShortcutId): string {
+  return keycapSymbol(SHORTCUT_BINDINGS.find((binding) => binding.id === id)!.keys[0]);
+}
+
+/**
+ * The `aria-keyshortcuts` key name of a shortcut. `+` is skipped: it is that attribute's own
+ * separator, and every binding that has it also has an unambiguous alternative (`=`).
+ */
+export function shortcutKeyName(id: ShortcutId): string {
+  return SHORTCUT_BINDINGS.find((binding) => binding.id === id)!.keys.find((key) => key !== '+')!;
 }
 
 /** Screen readers get a name for glyphs they would read as raw symbols. */
@@ -63,7 +76,7 @@ export function calendarHelpRows(
   ];
 }
 
-/** The keys of a focused event belong to `event-editing` (`block-keys`); this list only documents them. */
+/** The keys of a focused event are handled by `block-keys`; this list only documents them. */
 export const FOCUSED_EVENT_HELP_ROWS: readonly HelpRow[] = [
   { descriptionKey: 'shortcuts.focused.open', parts: [namedKey('shortcuts.key.enter')] },
   { descriptionKey: 'shortcuts.focused.moveTime', parts: [symbol('↑'), symbol('↓')] },
