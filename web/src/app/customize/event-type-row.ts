@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { BlockStyleStore } from '../block-style/block-style-store';
-import { BlockColor } from '../block-style/block-style.model';
+import { BlockColor, MAX_TYPE_NAME_LENGTH } from '../block-style/block-style.model';
 import { typeColorOptions } from '../block-style/color-rules';
 import { EventType } from '../calendar/events/event.model';
 import { interpolate } from '../i18n/interpolate';
@@ -23,6 +23,7 @@ import { ColorSwatches } from './color-swatches';
       <app-text-field
         [label]="nameLabel()"
         hideLabel
+        [maxlength]="maxNameLength"
         [disabled]="!store.editable()"
         [value]="editing() ?? store.typeName(type())"
         (valueChange)="editing.set($event)"
@@ -44,6 +45,7 @@ export class EventTypeRow {
   readonly type = input.required<EventType>();
 
   protected readonly store = inject(BlockStyleStore);
+  protected readonly maxNameLength = MAX_TYPE_NAME_LENGTH;
   private readonly language = inject(LanguageService);
 
   /** What the person has typed and not committed yet; `null` shows the stored name. */

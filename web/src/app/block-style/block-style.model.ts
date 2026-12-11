@@ -16,6 +16,9 @@ export type BlockColor =
 /** Labels never use the colors that carry a state meaning. */
 export type LabelColor = Exclude<BlockColor, 'accent' | 'info' | 'success' | 'warning' | 'danger'>;
 
+/** The API rejects a longer custom name with a 400. */
+export const MAX_TYPE_NAME_LENGTH = 40;
+
 export interface TypeStyle {
   readonly color: BlockColor;
   /** `null` means "use the default name". */
