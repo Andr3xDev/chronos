@@ -13,11 +13,13 @@ import { LanguageService } from '../i18n/language.service';
 import { LinearItemLink } from '../linear/linear-item.model';
 import { LinearPanel } from '../linear/panel/linear-panel';
 import { KeyboardShortcuts } from '../shortcuts/keyboard-shortcuts';
+import { ShortcutHelp } from '../shortcuts/shortcut-help';
 import { Button } from '../ui/button/button';
 import { todayIso } from '../ui/date-picker/plain-date';
 import { Dialog } from '../ui/dialog/dialog';
 import { CalendarState } from './calendar-state';
 import { Clock } from './clock';
+import { CompactLayout } from './compact-layout';
 import { EventEditor } from './editing/event-editor';
 import { EventPopover } from './editing/event-popover';
 import { CalendarEvents } from './events/calendar-events';
@@ -34,7 +36,7 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-calendar-toolbar />
-    <div class="row">
+    <div class="row" [class.row--compact]="layout.compact()">
       <div class="card">
         <app-time-grid />
       </div>
@@ -66,8 +68,11 @@ import { CalendarToolbar } from './toolbar/calendar-toolbar';
     </app-dialog>
   `,
   styleUrl: './calendar-page.css',
+  host: { '(document:keydown.escape)': 'closeOverlayPanel($event)' },
 })
 export class CalendarPage {
+  protected readonly layout = inject(CompactLayout);
+  private readonly help = inject(ShortcutHelp);
   protected readonly editor = inject(EventEditor);
   protected readonly language = inject(LanguageService);
   protected readonly state = inject(CalendarState);
@@ -118,6 +123,16 @@ export class CalendarPage {
   protected hoverItem(link: LinearItemLink | null): void {
     if (link) this.highlight.hover([linkKey(link)]);
     else this.highlight.unhover();
+  }
+
+  /** Esc closes the overlay panel unless a popover, dialog or menu above it took the key. */
+  protected closeOverlayPanel(event: Event): void {
+    const layerOpen =
+      this.editor.popoverOpen() ||
+      this.editor.deleteTarget() !== null ||
+      this.help.isOpen() ||
+      event.defaultPrevented;
+    if (this.layout.compact() && this.state.panelOpen() && !layerOpen) this.state.togglePanel();
   }
 
   protected onDeleteOpenChange(open: boolean): void {

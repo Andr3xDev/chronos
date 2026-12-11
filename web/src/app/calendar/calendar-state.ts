@@ -1,7 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { IsoDate, addDays, parseIsoDate, toIsoDate, todayIso } from '../ui/date-picker/plain-date';
 import { CalendarView, VIEW_DAYS } from './calendar-view';
 import { Clock } from './clock';
+import { CompactLayout } from './compact-layout';
 import { baseHourHeight } from './grid/grid-geometry';
 import { ZOOM_BUTTON_STEP, ZOOM_MAX, ZOOM_MIN, applyZoomFactor, zoomByWheel } from './grid/zoom';
 import { dayRangeUtc } from './time/zone-time';
@@ -27,7 +28,12 @@ export class CalendarState {
   private readonly widenedDayState = signal<IsoDate | null>(null);
   private readonly zoomState = signal(DEFAULT_ZOOM);
   private readonly viewportHeightState = signal(0);
-  private readonly panelOpenState = signal(true);
+  private readonly compactLayout = inject(CompactLayout);
+  /**
+   * Docked and open on a wide window, an overlay closed by default on a narrow one; a resize
+   * across the line resets it.
+   */
+  private readonly panelOpenState = linkedSignal(() => !this.compactLayout.compact());
 
   readonly panelOpen = this.panelOpenState.asReadonly();
   readonly view = this.viewState.asReadonly();

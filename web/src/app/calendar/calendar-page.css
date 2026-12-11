@@ -21,6 +21,22 @@ app-calendar-toolbar {
   min-height: 0;
 }
 
+/* On a narrow window the panel floats over the grid instead of taking its width. */
+.row--compact {
+  position: relative;
+}
+
+.row--compact app-linear-panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  /* Same width as the docked panel in linear-panel.css. */
+  width: calc(var(--width-drawer-md) - var(--space-32));
+  max-width: 100%;
+  z-index: var(--z-sticky);
+  box-shadow: var(--shadow-float);
+}
+
 .card {
   display: flex;
   flex-direction: column;
