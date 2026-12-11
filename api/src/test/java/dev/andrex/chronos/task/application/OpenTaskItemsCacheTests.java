@@ -90,7 +90,7 @@ class OpenTaskItemsCacheTests {
   }
 
   @Test
-  void failedFetchIsNotCachedAndKeepsThePreviousEntry() {
+  void failedFetchAfterExpiryIsNotCachedAndTheNextCallFetchesAgain() {
     OpenTaskItems first = cache.get(false);
     clock.advance(OpenTaskItemsCache.TTL);
     failing = true;

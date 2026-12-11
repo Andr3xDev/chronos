@@ -20,9 +20,15 @@ import dev.andrex.chronos.task.domain.enums.TaskStatusCategory;
 import java.time.Duration;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -39,6 +45,12 @@ class LinearTaskSourceTests {
   private static final String NO_MORE_PAGES = "{\"hasNextPage\":false,\"endCursor\":null}";
   private static final String GRAPHQL_ERROR =
       "{\"errors\":[{\"message\":\"x\",\"extensions\":{\"type\":\"invalid input\"}}]}";
+  private static final String RATE_LIMITED_ERROR =
+      "{\"errors\":[{\"message\":\"x\","
+          + "\"extensions\":{\"type\":\"Ratelimited\",\"code\":\"RATELIMITED\"}}]}";
+  private static final String COMPLEXITY_ERROR =
+      "{\"errors\":[{\"message\":\"x\","
+          + "\"extensions\":{\"type\":\"query complexity too high\"}}]}";
 
   private final ListAppender<ILoggingEvent> logs = new ListAppender<>();
   private final Logger sourceLogger = (Logger) LoggerFactory.getLogger(LinearTaskSource.class);
@@ -64,8 +76,12 @@ class LinearTaskSourceTests {
     sourceLogger.detachAppender(logs);
   }
 
+  private static ResponseCreator json(String body) {
+    return withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(body);
+  }
+
   private void respondWith(String body) {
-    respondWith(withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(body));
+    respondWith(json(body));
   }
 
   private void respondWith(ResponseCreator response) {
@@ -98,11 +114,23 @@ class LinearTaskSourceTests {
     respondWith(page("projects", nodes, NO_MORE_PAGES));
   }
 
+  private static String openProject(String id) {
+    return ("{\"id\":\"%s\",\"name\":\"Proj\",\"url\":\"https://l/%s\",\"priority\":0,"
+            + "\"status\":{\"name\":\"Planned\",\"type\":\"planned\"}}")
+        .formatted(id, id);
+  }
+
+  private ThrowingCallable entryPoint(boolean lookup) {
+    return lookup ? () -> source.findByLinks(List.of(link(LinkKind.ISSUE, "a"))) : source::listOpen;
+  }
+
   @Test
   void readsEveryKindAndEveryIssuePage() {
     respondInitiatives(
         "{\"id\":\"i1\",\"name\":\"Init\",\"url\":\"https://l/i1\",\"status\":\"Active\"}");
-    respondWith(page("issues", issue("a") + "," + issue("b"), pageInfo(true, "c1")));
+    respondWithBodyContaining(
+        "initiatives(first: 10)",
+        page("issues", issue("a") + "," + issue("b"), pageInfo(true, "c1")));
     respondWith(page("issues", issue("c"), NO_MORE_PAGES));
     respondProjects(
         "{\"id\":\"p1\",\"name\":\"Proj\",\"url\":\"https://l/p1\",\"priority\":0,"
@@ -132,41 +160,45 @@ class LinearTaskSourceTests {
     assertThat(source.listOpen().items()).hasSize(1);
   }
 
-  @Test
-  void pageCapReturnsWhatWasReadAndMarksTruncated() {
+  @ParameterizedTest
+  @ValueSource(strings = {"issues", "projects"})
+  void pageCapReturnsWhatWasReadAndMarksTruncated(String cappedKind) {
+    boolean issuesCapped = cappedKind.equals("issues");
     respondInitiatives("");
+    if (!issuesCapped) {
+      respondWith(page("issues", "", NO_MORE_PAGES));
+    }
     IntStream.rangeClosed(1, LinearTaskSource.MAX_PAGES_PER_KIND)
-        .forEach(number ->
-            respondWith(page("issues", issue("n" + number), pageInfo(true, "c" + number))));
-    respondProjects("");
+        .forEach(number -> {
+          String id = "n" + number;
+          String node = issuesCapped ? issue(id) : openProject(id);
+          respondWith(page(cappedKind, node, pageInfo(true, "c" + number)));
+        });
+    if (issuesCapped) {
+      respondProjects("");
+    }
 
     OpenTaskItems result = source.listOpen();
 
     assertThat(result.truncated()).isTrue();
     assertThat(result.items()).hasSize(LinearTaskSource.MAX_PAGES_PER_KIND);
     assertThat(logs.list)
-        .anyMatch(event -> event.getFormattedMessage().contains("page cap reached for issues"));
+        .anyMatch(
+            event -> event.getFormattedMessage().contains("page cap reached for " + cappedKind));
     server.verify();
   }
 
   @Test
   void initiativesGraphQlErrorDegradesToIssuesAndProjectsWithoutNestedBlock() {
-    respondWith(
-        withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(GRAPHQL_ERROR));
+    respondWith(GRAPHQL_ERROR);
     server
         .expect(requestTo(URL))
         .andExpect(request -> assertThat(bodyOf(request)).doesNotContain("initiatives(first"))
-        .andRespond(
-            withStatus(HttpStatus.OK)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(page("issues", issue("a"), NO_MORE_PAGES)));
+        .andRespond(json(page("issues", issue("a"), NO_MORE_PAGES)));
     server
         .expect(requestTo(URL))
         .andExpect(request -> assertThat(bodyOf(request)).doesNotContain("initiatives(first"))
-        .andRespond(
-            withStatus(HttpStatus.OK)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(page("projects", "", NO_MORE_PAGES)));
+        .andRespond(json(page("projects", "", NO_MORE_PAGES)));
 
     OpenTaskItems result = source.listOpen();
 
@@ -176,110 +208,51 @@ class LinearTaskSourceTests {
     server.verify();
   }
 
-  @Test
-  void rateLimitedInitiativesPropagateAsUnavailableInsteadOfDegrading() {
-    respondWith(
-        withStatus(HttpStatus.OK)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(
-                "{\"errors\":[{\"message\":\"x\","
-                    + "\"extensions\":{\"type\":\"Ratelimited\",\"code\":\"RATELIMITED\"}}]}"));
-
-    assertThatThrownBy(source::listOpen).isInstanceOf(LinearUnavailableException.class);
-    server.verify();
+  static Stream<Arguments> transientErrors() {
+    return Stream.of(
+        Arguments.of("rate limited initiatives", RATE_LIMITED_ERROR, false),
+        Arguments.of("complexity error on initiatives", COMPLEXITY_ERROR, false),
+        Arguments.of("rate limited lookup", RATE_LIMITED_ERROR, true));
   }
 
-  @Test
-  void complexityErrorOnInitiativesPropagatesAsUnavailable() {
-    respondWith(
-        withStatus(HttpStatus.OK)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(
-                "{\"errors\":[{\"message\":\"x\","
-                    + "\"extensions\":{\"type\":\"query complexity too high\"}}]}"));
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("transientErrors")
+  void transientErrorsPropagateAsUnavailableWithoutDegradingOrRetrying(
+      String name, String errorBody, boolean lookup) {
+    respondWith(errorBody);
 
-    assertThatThrownBy(source::listOpen).isInstanceOf(LinearUnavailableException.class);
-    server.verify();
-  }
-
-  @Test
-  void nestedInitiativesBlockIsSentOnTheNormalPath() {
-    respondInitiatives("");
-    server
-        .expect(requestTo(URL))
-        .andExpect(request -> assertThat(bodyOf(request)).contains("initiatives(first: 10)"))
-        .andRespond(
-            withStatus(HttpStatus.OK)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(page("issues", "", NO_MORE_PAGES)));
-    server
-        .expect(requestTo(URL))
-        .andExpect(request -> assertThat(bodyOf(request)).contains("initiatives(first: 10)"))
-        .andRespond(
-            withStatus(HttpStatus.OK)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(page("projects", "", NO_MORE_PAGES)));
-
-    source.listOpen();
-
-    server.verify();
-  }
-
-  @Test
-  void projectPageCapMarksTruncated() {
-    respondInitiatives("");
-    respondWith(page("issues", "", NO_MORE_PAGES));
-    IntStream.rangeClosed(1, LinearTaskSource.MAX_PAGES_PER_KIND)
-        .forEach(number ->
-            respondWith(
-                page(
-                    "projects",
-                    "{\"id\":\"p%d\",\"name\":\"P\",\"url\":\"https://l/p\",\"priority\":0,"
-                            .formatted(number)
-                        + "\"status\":{\"name\":\"Planned\",\"type\":\"planned\"}}",
-                    pageInfo(true, "c" + number))));
-
-    assertThat(source.listOpen().truncated()).isTrue();
+    assertThatThrownBy(entryPoint(lookup)).isInstanceOf(LinearUnavailableException.class);
     server.verify();
   }
 
   @Test
   void issuesGraphQlErrorIsUnavailable() {
     respondInitiatives("");
-    respondWith(
-        withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(GRAPHQL_ERROR));
+    respondWith(GRAPHQL_ERROR);
 
     assertThatThrownBy(source::listOpen).isInstanceOf(LinearUnavailableException.class);
   }
 
-  @Test
-  void blankTitleGivesCauseLessUnavailable() {
-    respondInitiatives("");
-    respondWith(page("issues", issue("a", "\"  \"", "null"), NO_MORE_PAGES));
-    respondProjects("");
-
-    assertThatThrownBy(source::listOpen)
-        .isExactlyInstanceOf(LinearUnavailableException.class)
-        .hasNoCause();
+  static Stream<Arguments> unmappableNodes() {
+    return Stream.of(
+        Arguments.of("blank title", issue("a", "\"  \"", "null"), false),
+        Arguments.of("bad date", issue("a", "\"T\"", "\"not-a-date\""), false),
+        Arguments.of("null node", "null", false),
+        Arguments.of("null node on lookup", "null", true));
   }
 
-  @Test
-  void badDateGivesCauseLessUnavailable() {
-    respondInitiatives("");
-    respondWith(page("issues", issue("a", "\"T\"", "\"not-a-date\""), NO_MORE_PAGES));
-    respondProjects("");
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("unmappableNodes")
+  void unmappableNodeGivesCauseLessUnavailable(String name, String issueNodes, boolean lookup) {
+    if (!lookup) {
+      respondInitiatives("");
+    }
+    respondWith(page("issues", issueNodes, NO_MORE_PAGES));
+    if (!lookup) {
+      respondProjects("");
+    }
 
-    assertThatThrownBy(source::listOpen)
-        .isExactlyInstanceOf(LinearUnavailableException.class)
-        .hasNoCause();
-  }
-
-  @Test
-  void nullNodeGivesCauseLessUnavailable() {
-    respondInitiatives("");
-    respondWith(page("issues", "null", NO_MORE_PAGES));
-
-    assertThatThrownBy(source::listOpen)
+    assertThatThrownBy(entryPoint(lookup))
         .isExactlyInstanceOf(LinearUnavailableException.class)
         .hasNoCause();
   }
@@ -288,7 +261,7 @@ class LinearTaskSourceTests {
     server
         .expect(requestTo(URL))
         .andExpect(request -> assertThat(bodyOf(request)).contains(fragment))
-        .andRespond(withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(body));
+        .andRespond(json(body));
   }
 
   private static Link link(LinkKind kind, String id) {
@@ -341,10 +314,8 @@ class LinearTaskSourceTests {
   @Test
   void lookupFailureOfAnyKindIsUnavailableWithoutPartialList() {
     respondWith(page("issues", issue("a"), NO_MORE_PAGES));
-    respondWith(
-        withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(GRAPHQL_ERROR));
-    respondWith(
-        withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body(GRAPHQL_ERROR));
+    respondWith(GRAPHQL_ERROR);
+    respondWith(GRAPHQL_ERROR);
 
     assertThatThrownBy(() ->
             source.findByLinks(List.of(link(LinkKind.ISSUE, "a"), link(LinkKind.PROJECT, "p"))))
@@ -357,38 +328,12 @@ class LinearTaskSourceTests {
     server
         .expect(requestTo(URL))
         .andExpect(request -> assertThat(bodyOf(request)).doesNotContain("initiatives(first"))
-        .andRespond(
-            withStatus(HttpStatus.OK)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(page("issues", issue("a"), NO_MORE_PAGES)));
+        .andRespond(json(page("issues", issue("a"), NO_MORE_PAGES)));
 
     List<TaskItem> found = source.findByLinks(List.of(link(LinkKind.ISSUE, "a")));
 
     assertThat(found).extracting(item -> item.link().externalId()).containsExactly("a");
     server.verify();
-  }
-
-  @Test
-  void lookupDoesNotRetryTransientErrors() {
-    respondWith(
-        withStatus(HttpStatus.OK)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(
-                "{\"errors\":[{\"message\":\"x\","
-                    + "\"extensions\":{\"type\":\"Ratelimited\",\"code\":\"RATELIMITED\"}}]}"));
-
-    assertThatThrownBy(() -> source.findByLinks(List.of(link(LinkKind.ISSUE, "a"))))
-        .isInstanceOf(LinearUnavailableException.class);
-    server.verify();
-  }
-
-  @Test
-  void lookupMappingFailureGivesCauseLessUnavailable() {
-    respondWith(page("issues", "null", NO_MORE_PAGES));
-
-    assertThatThrownBy(() -> source.findByLinks(List.of(link(LinkKind.ISSUE, "a"))))
-        .isExactlyInstanceOf(LinearUnavailableException.class)
-        .hasNoCause();
   }
 
   private static String bodyOf(ClientHttpRequest request) {

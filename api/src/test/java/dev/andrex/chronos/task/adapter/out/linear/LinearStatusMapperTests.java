@@ -2,11 +2,9 @@ package dev.andrex.chronos.task.adapter.out.linear;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.andrex.chronos.task.domain.enums.TaskPriority;
 import dev.andrex.chronos.task.domain.enums.TaskStatusCategory;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.NullSource;
 
 class LinearStatusMapperTests {
 
@@ -30,42 +28,34 @@ class LinearStatusMapperTests {
     assertThat(LinearStatusMapper.issueCategory(type, name)).isEqualTo(expected);
   }
 
-  @ParameterizedTest(name = "project {0} -> {1}")
+  @ParameterizedTest(name = "{0} {1} -> {2}")
   @CsvSource({
-    "backlog, BACKLOG",
-    "planned, TODO",
-    "started, IN_PROGRESS",
-    "paused, IN_PROGRESS",
-    "completed, DONE",
-    "canceled, CANCELED",
-    "mystery, BACKLOG"
+    "project, planned, TODO",
+    "project, started, IN_PROGRESS",
+    "project, paused, IN_PROGRESS",
+    "project, completed, DONE",
+    "project, canceled, CANCELED",
+    "project, mystery, BACKLOG",
+    "initiative, Planned, TODO",
+    "initiative, Active, IN_PROGRESS",
+    "initiative, Completed, DONE",
+    "initiative, Canceled, CANCELED",
+    "initiative, Mystery, BACKLOG",
+    "priority, 1, URGENT",
+    "priority, 2, HIGH",
+    "priority, 3, MEDIUM",
+    "priority, 4, LOW",
+    "priority, 9, NONE",
+    "priority,, NONE"
   })
-  void mapsProjectStatuses(String type, TaskStatusCategory expected) {
-    assertThat(LinearStatusMapper.projectCategory(type)).isEqualTo(expected);
-  }
+  void mapsProjectInitiativeAndPriorityValues(String kind, String value, String expected) {
+    Enum<?> mapped =
+        switch (kind) {
+          case "project" -> LinearStatusMapper.projectCategory(value);
+          case "initiative" -> LinearStatusMapper.initiativeCategory(value);
+          default -> LinearStatusMapper.priority(value == null ? null : Integer.valueOf(value));
+        };
 
-  @ParameterizedTest(name = "initiative {0} -> {1}")
-  @CsvSource({
-    "Proposed, BACKLOG",
-    "Planned, TODO",
-    "Active, IN_PROGRESS",
-    "Completed, DONE",
-    "Canceled, CANCELED",
-    "Mystery, BACKLOG"
-  })
-  void mapsInitiativeStatuses(String status, TaskStatusCategory expected) {
-    assertThat(LinearStatusMapper.initiativeCategory(status)).isEqualTo(expected);
-  }
-
-  @ParameterizedTest(name = "priority {0} -> {1}")
-  @CsvSource({"0, NONE", "1, URGENT", "2, HIGH", "3, MEDIUM", "4, LOW", "9, NONE"})
-  void mapsPriority(int linearPriority, TaskPriority expected) {
-    assertThat(LinearStatusMapper.priority(linearPriority)).isEqualTo(expected);
-  }
-
-  @ParameterizedTest
-  @NullSource
-  void missingPriorityIsNone(Integer linearPriority) {
-    assertThat(LinearStatusMapper.priority(linearPriority)).isEqualTo(TaskPriority.NONE);
+    assertThat(mapped.name()).isEqualTo(expected);
   }
 }

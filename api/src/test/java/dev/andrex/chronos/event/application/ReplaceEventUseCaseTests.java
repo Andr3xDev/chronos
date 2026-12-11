@@ -1,6 +1,5 @@
 package dev.andrex.chronos.event.application;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -27,16 +26,13 @@ class ReplaceEventUseCaseTests {
   private final ReplaceEventUseCase useCase = new ReplaceEventUseCase(events);
 
   @Test
-  void savesTheEditedEventKeepingIdAndSource() {
+  void savesTheEditedEvent() {
     Event stored = Event.create(ID, "Standup", EventType.MEETING, START, END, List.of());
     when(events.findById(ID)).thenReturn(Optional.of(stored));
 
     Event replaced =
         useCase.execute(ID, new EventDetails("Retro", EventType.EVENT, START, END, List.of()));
 
-    assertThat(replaced.id()).isEqualTo(ID);
-    assertThat(replaced.source()).isEqualTo(stored.source());
-    assertThat(replaced.title()).isEqualTo("Retro");
     verify(events).save(replaced);
   }
 

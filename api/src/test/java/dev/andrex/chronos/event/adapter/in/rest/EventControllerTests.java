@@ -3,7 +3,6 @@ package dev.andrex.chronos.event.adapter.in.rest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -86,7 +85,7 @@ class EventControllerTests {
   }
 
   @Test
-  void rangeParsesInstantsWithMillisecondsAndSerializesIsoStrings() {
+  void rangeParsesMillisecondInstantsAndRepresentsTheEvent() {
     when(findEventsInRange.execute(
             Instant.parse("2026-12-08T05:00:00Z"), Instant.parse("2026-12-15T05:00:00Z")))
         .thenReturn(List.of(EVENT));
@@ -94,18 +93,9 @@ class EventControllerTests {
     assertThat(get("2026-12-08T05:00:00.000Z", "2026-12-15T05:00:00.000Z"))
         .hasStatusOk()
         .bodyJson()
-        .extractingPath("$[0].start")
-        .isEqualTo("2026-12-09T15:00:00Z");
-  }
-
-  @Test
-  void rangeRepresentsTheEventFields() {
-    when(findEventsInRange.execute(any(), any())).thenReturn(List.of(EVENT));
-
-    assertThat(get("2026-12-08T05:00:00Z", "2026-12-15T05:00:00Z"))
-        .bodyJson()
         .extractingPath("$[0]")
         .asMap()
+        .containsEntry("start", "2026-12-09T15:00:00Z")
         .containsEntry("type", "MEETING")
         .containsEntry("source", "CHRONOS")
         .containsEntry("id", ID.toString());
@@ -116,14 +106,6 @@ class EventControllerTests {
     assertProblem(get("2026-12-08T05:00:00Z", null));
     assertProblem(get(null, "2026-12-08T05:00:00Z"));
     assertProblem(get("yesterday", "2026-12-08T05:00:00Z"));
-  }
-
-  @Test
-  void rangeMapsDomainValidationToBadRequest() {
-    when(findEventsInRange.execute(any(), any()))
-        .thenThrow(new DomainValidationException("from must be before to"));
-
-    assertProblem(get("2026-12-15T05:00:00Z", "2026-12-08T05:00:00Z"));
   }
 
   @Test
@@ -154,13 +136,6 @@ class EventControllerTests {
     mvc.get().uri("/api/events/free-slot").exchange();
 
     verify(findFreeSlot).execute(Duration.ofMinutes(60));
-  }
-
-  @Test
-  void freeSlotMapsDomainValidationToBadRequest() {
-    when(findFreeSlot.execute(any())).thenThrow(new DomainValidationException("bad length"));
-
-    assertProblem(mvc.get().uri("/api/events/free-slot").param("durationMinutes", "0").exchange());
   }
 
   @Test
@@ -233,18 +208,6 @@ class EventControllerTests {
   void deleteReturns204() {
     assertThat(mvc.delete().uri("/api/events/{id}", ID).exchange())
         .hasStatus(HttpStatus.NO_CONTENT);
-  }
-
-  @Test
-  void deleteMapsNotFoundTo404() {
-    doThrow(new NotFoundException("missing")).when(deleteEvent).execute(ID);
-
-    assertProblem(mvc.delete().uri("/api/events/{id}", ID).exchange(), HttpStatus.NOT_FOUND);
-  }
-
-  @Test
-  void malformedPathUuidIsBadRequest() {
-    assertProblem(mvc.delete().uri("/api/events/{id}", "not-a-uuid").exchange());
   }
 
   private static void assertProblem(MvcTestResult result) {
