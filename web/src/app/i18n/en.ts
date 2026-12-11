@@ -60,6 +60,8 @@ export const EN = {
   'linear.due.overdue': 'Overdue since {date}',
   'linear.labels.more': '+{count}',
   'linear.loading': 'Loading Linear items',
+  'linear.apiDown.title': "Chronos can't reach its server",
+  'linear.apiDown.body': 'Check that the API is running, then try again.',
   'linear.error.title': "Couldn't load Linear",
   'linear.error.body': "Linear didn't respond. Your events are still here.",
   'linear.disconnected.title': 'Connect Linear',

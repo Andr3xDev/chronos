@@ -22,8 +22,8 @@ describe('LinearItems', () => {
     requests[index].response.complete();
     await settle();
   };
-  const fail = async (index: number, status: number) => {
-    requests[index].response.error(new HttpErrorResponse({ status }));
+  const fail = async (index: number, status: number, error?: unknown) => {
+    requests[index].response.error(new HttpErrorResponse({ status, error }));
     await settle();
   };
 
@@ -94,6 +94,35 @@ describe('LinearItems', () => {
 
     expect(service.status()).toBe('ERROR');
     expect(service.hasLoaded()).toBe(false);
+  });
+
+  it('tells a Linear failure (502 with the API problem document) from an unreachable API', async () => {
+    service.fetch();
+    await settle();
+    await fail(0, 502, { status: 502, title: 'Linear is unavailable' });
+    expect(service.apiUnreachable()).toBe(false);
+
+    service.fetch();
+    await settle();
+    await fail(1, 502, '<html>Bad Gateway</html>');
+    expect(service.apiUnreachable()).toBe(true);
+
+    service.fetch();
+    await settle();
+    await fail(2, 0);
+    expect(service.apiUnreachable()).toBe(true);
+  });
+
+  it('does not call an API 500 with a problem document or a 409 unreachable', async () => {
+    service.fetch();
+    await settle();
+    await fail(0, 500, { status: 500, title: 'Internal error' });
+    expect(service.apiUnreachable()).toBe(false);
+
+    service.fetch();
+    await settle();
+    await fail(1, 409, { status: 409, title: 'Linear is not connected' });
+    expect(service.apiUnreachable()).toBe(false);
   });
 
   it('is disconnected on a 409 without data, and a 409 later resets hasLoaded', async () => {

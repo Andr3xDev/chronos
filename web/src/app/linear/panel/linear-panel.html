@@ -99,8 +99,14 @@
     }
     @case ('ERROR') {
       <div class="state">
-        <app-notice tone="danger" role="alert" [heading]="language.t('linear.error.title')">
-          {{ language.t('linear.error.body') }}
+        <app-notice
+          tone="danger"
+          role="alert"
+          [heading]="
+            language.t(linear.apiUnreachable() ? 'linear.apiDown.title' : 'linear.error.title')
+          "
+        >
+          {{ language.t(linear.apiUnreachable() ? 'linear.apiDown.body' : 'linear.error.body') }}
           <button noticeAction app-button size="sm" (click)="linear.fetch()">
             {{ language.t('linear.retry') }}
           </button>

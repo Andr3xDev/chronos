@@ -62,6 +62,8 @@ export const ES: Partial<Record<TranslationKey, string>> = {
   'linear.due.overdue': 'Vencido desde {date}',
   'linear.labels.more': '+{count}',
   'linear.loading': 'Cargando elementos de Linear',
+  'linear.apiDown.title': 'Chronos no puede conectar con su servidor',
+  'linear.apiDown.body': 'Revisa que la API esté en ejecución e inténtalo de nuevo.',
   'linear.error.title': 'No se pudo cargar Linear',
   'linear.error.body': 'Linear no respondió. Tus eventos siguen aquí.',
   'linear.disconnected.title': 'Conecta Linear',

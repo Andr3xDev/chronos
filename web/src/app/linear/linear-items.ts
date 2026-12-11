@@ -9,6 +9,23 @@ export type LinearItemsStatus = 'IDLE' | 'LOADING' | 'READY' | 'DISCONNECTED' | 
 
 const NO_ITEMS: readonly LinearItem[] = [];
 
+const GATEWAY_STATUSES: readonly number[] = [
+  HttpStatusCode.BadGateway,
+  HttpStatusCode.ServiceUnavailable,
+  HttpStatusCode.GatewayTimeout,
+];
+
+/**
+ * Our API cannot be reached: no response at all, or a gateway error with no problem document. A
+ * healthy API answers with a problem JSON body, so a proxy in front of a dead one is told apart
+ * by the missing body; any other failure (500, 4xx) is the API's own and not a connection problem.
+ */
+const isApiUnreachable = (error: unknown): boolean =>
+  error instanceof HttpErrorResponse &&
+  (error.status === 0 ||
+    (GATEWAY_STATUSES.includes(error.status) &&
+      (typeof error.error !== 'object' || error.error === null)));
+
 /**
  * The open Linear items, shared by the panel and by any feature that needs them with the panel
  * closed; every consumer calls `fetch()` and the API cache keeps repeated calls cheap.
@@ -25,6 +42,7 @@ export class LinearItems {
   private readonly started = signal(false);
   private readonly lastGood = signal<LinearItemsResponse | undefined>(undefined);
   private readonly notConnected = signal(false);
+  private readonly apiUnreachableState = signal(false);
   private bypassNext = false;
   private refreshQueued = false;
 
@@ -40,9 +58,11 @@ export class LinearItems {
         tap({
           next: (response) => {
             this.notConnected.set(false);
+            this.apiUnreachableState.set(false);
             this.lastGood.set(response);
           },
           error: (error: unknown) => {
+            this.apiUnreachableState.set(isApiUnreachable(error));
             const isNotConnected =
               error instanceof HttpErrorResponse && error.status === HttpStatusCode.Conflict;
             this.notConnected.set(isNotConnected);
@@ -70,6 +90,8 @@ export class LinearItems {
   readonly refetchFailed = computed(
     () => this.resource.status() === 'error' && this.lastGood() !== undefined,
   );
+  /** The last failure came from our own API or the network in front of it, not from Linear. */
+  readonly apiUnreachable = this.apiUnreachableState.asReadonly();
   readonly status = computed<LinearItemsStatus>(() => {
     if (!this.started()) return 'IDLE';
     if (this.lastGood()) return 'READY';
