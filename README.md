@@ -44,7 +44,7 @@ Rules for working on the code, including with AI agents: [`AGENTS.md`](AGENTS.md
 
 ## Checks
 
-GitHub Actions runs these on every pull request and push to `main` (`web`, `api` and `image` workflows). Run the same commands locally:
+GitHub Actions runs the `CI` workflow (api, web and image jobs, gated by one `CI status` check) on every pull request and push to `main`. Run the same commands locally:
 
 ```sh
 # Client
@@ -64,13 +64,13 @@ pnpm --dir web build
 docker compose up --build --wait   # needs .env; then open http://localhost:8080
 ```
 
-`verify` fails if API line or branch coverage drops below 85%. The classes left out of the measure (Mongo adapters, Spring configuration classes, REST DTO records and types without complex logic) are listed in the `jacoco-maven-plugin` `excludes` in `api/pom.xml`.
+`verify` fails if API line or branch coverage drops below 85%. Exclusions are in `api/pom.xml`.
 
 ## Layout
 
 - `web/`: Angular client, one folder per feature, lazy routes. UI components and design tokens: [`web/src/app/ui/README.md`](web/src/app/ui/README.md).
 - `api/`: Spring Boot API under `dev.andrex.chronos`, one package per feature (`task`, `event`, `settings`) plus two shared ones.
-  - Each feature has hexagonal layers, added when they hold code. Fixed values live in an `enums` package under `domain`.
+  - Each feature has these layers, created only when they hold code. Fixed values live in an `enums` package under `domain`.
     - `domain/`: models and rules in plain Java.
     - `application/`: use cases and ports.
     - `adapter/`: `in/rest`, `out/mongo` and `out/linear`.

@@ -5,7 +5,6 @@ import dev.andrex.chronos.event.domain.enums.EventType;
 import java.time.Instant;
 import java.util.List;
 
-/** The editable fields every event request carries. */
 interface EventBody {
 
   String title();

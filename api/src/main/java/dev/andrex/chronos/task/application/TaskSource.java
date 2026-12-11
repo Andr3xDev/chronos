@@ -5,7 +5,6 @@ import dev.andrex.chronos.task.domain.TaskItem;
 import java.util.Collection;
 import java.util.List;
 
-/** Port to the system that owns the tasks. */
 public interface TaskSource {
 
   OpenTaskItems listOpen();
