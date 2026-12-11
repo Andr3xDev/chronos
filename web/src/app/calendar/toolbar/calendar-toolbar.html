@@ -20,7 +20,7 @@
   <button
     app-button
     size="sm"
-    [appTooltip]="language.t('shortcuts.desc.TODAY')"
+    [appTooltip]="language.t('calendar.today')"
     [appTooltipShortcut]="hint('TODAY')"
     [appTooltipKeyShortcuts]="keyName('TODAY')"
     (click)="state.goToToday()"
@@ -86,7 +86,7 @@
     app-button
     variant="primary"
     size="sm"
-    [appTooltip]="language.t('shortcuts.desc.NEW_EVENT')"
+    [appTooltip]="language.t('calendar.newEvent')"
     [appTooltipShortcut]="hint('NEW_EVENT')"
     [appTooltipKeyShortcuts]="keyName('NEW_EVENT')"
     (click)="editor.createFromSlot()"
