@@ -1,10 +1,10 @@
 import { interpolate } from '../../i18n/interpolate';
 import { IsoDate, parseIsoDate } from '../../ui/date-picker/plain-date';
+import { HOURS_PER_DAY } from '../grid/grid-geometry';
 
 /** Keeps AM/PM on the same line as the time. */
 export const NO_BREAK_SPACE = ' ';
 const MINUTES_PER_HOUR = 60;
-const HOURS_PER_DAY = 24;
 const NOON_HOUR = 12;
 const MINUTE_DIGITS = 2;
 

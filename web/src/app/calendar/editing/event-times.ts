@@ -1,7 +1,7 @@
 import { IsoDate } from '../../ui/date-picker/plain-date';
 import { MS_PER_DAY, MS_PER_MINUTE, dayStartMs, localDayIso, minuteOfDay } from '../time/zone-time';
 
-/** Length of a new event; the toolbar and `link-and-schedule` both use it. */
+/** Length of a new event; the toolbar and `ItemScheduler` both use it. */
 export const DEFAULT_EVENT_MINUTES = 60;
 /** Drag and keyboard step; the shortest event is one step. */
 export const SNAP_MINUTES = 15;

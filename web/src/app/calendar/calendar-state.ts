@@ -79,10 +79,6 @@ export class CalendarState {
     this.widenedDayState.update((current) => (current === day ? null : day));
   }
 
-  setZoom(zoom: number): void {
-    this.zoomState.set(applyZoomFactor(zoom, 1));
-  }
-
   zoomIn(): void {
     this.zoomState.update((zoom) => applyZoomFactor(zoom, ZOOM_BUTTON_STEP));
   }

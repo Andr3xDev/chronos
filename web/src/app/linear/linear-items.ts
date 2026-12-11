@@ -13,7 +13,7 @@ const NO_ITEMS: readonly LinearItem[] = [];
  * The open Linear items, shared by the panel and by any feature that needs them with the panel
  * closed; every consumer calls `fetch()` and the API cache keeps repeated calls cheap.
  *
- * `hasLoaded` is the settled flag for other consumers (`link-and-schedule`). It turns true after
+ * `hasLoaded` is the settled flag for other consumers (`EventLinks`). It turns true after
  * the first success and stays true through later fetches, failures and polls; only a 409 (Linear
  * not connected) resets it. A fetch started from outside the panel must not flip it back, so never
  * derive "loaded" from `status` or from a resource `isLoading`: both go back to loading on a retry.

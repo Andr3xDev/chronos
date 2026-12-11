@@ -63,7 +63,7 @@ export function calendarHelpRows(
   ];
 }
 
-/** The keys of a focused event belong to `event-editing` (`block-keys`); this list only documents them. */
+/** The keys of a focused event are handled by `block-keys`; this list only documents them. */
 export const FOCUSED_EVENT_HELP_ROWS: readonly HelpRow[] = [
   { descriptionKey: 'shortcuts.focused.open', parts: [namedKey('shortcuts.key.enter')] },
   { descriptionKey: 'shortcuts.focused.moveTime', parts: [symbol('↑'), symbol('↓')] },
