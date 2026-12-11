@@ -1,5 +1,6 @@
+import { LinkKind } from '../../linear/linear-item.model';
+
 export type EventType = 'EVENT' | 'MEETING';
-export type LinkKind = 'ISSUE' | 'PROJECT' | 'INITIATIVE';
 
 export interface EventLink {
   readonly provider: 'LINEAR';

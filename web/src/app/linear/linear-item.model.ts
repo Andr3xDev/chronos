@@ -1,6 +1,4 @@
-import { LinkKind } from '../calendar/events/event.model';
-
-export type { LinkKind };
+export type LinkKind = 'ISSUE' | 'PROJECT' | 'INITIATIVE';
 export type StatusCategory = 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'CANCELED';
 export type Priority = 'NONE' | 'URGENT' | 'HIGH' | 'MEDIUM' | 'LOW';
 
