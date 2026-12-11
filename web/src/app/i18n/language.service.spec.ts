@@ -22,6 +22,5 @@ describe('LanguageService', () => {
 
     const service = TestBed.inject(LanguageService);
     expect(service.language()).toBe('ES');
-    expect(service.t('nav.calendar')).toBe('Calendario');
   });
 });

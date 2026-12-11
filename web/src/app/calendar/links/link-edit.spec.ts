@@ -27,11 +27,10 @@ describe('removeLink', () => {
 });
 
 describe('titleForNewLink', () => {
-  it('takes the item title when the current one is blank', () => {
-    expect(titleForNewLink('  ', 'Fix login')).toBe('Fix login');
-  });
-
-  it('keeps a title that is set', () => {
-    expect(titleForNewLink('Standup', 'Fix login')).toBe('Standup');
+  it.each([
+    ['  ', 'Fix login'],
+    ['Standup', 'Standup'],
+  ])('given the current title %j gives %j (item title only when blank)', (current, expected) => {
+    expect(titleForNewLink(current, 'Fix login')).toBe(expected);
   });
 });

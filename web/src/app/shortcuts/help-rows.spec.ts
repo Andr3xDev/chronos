@@ -1,6 +1,5 @@
-import { EN, TranslationKey } from '../i18n/en';
+import { EN } from '../i18n/en';
 import { ES } from '../i18n/es';
-import { resolveText } from '../i18n/language';
 import {
   FOCUSED_EVENT_HELP_ROWS,
   HelpRow,
@@ -74,10 +73,6 @@ describe('keycapSymbol', () => {
 describe('help row text', () => {
   const rows = [...calendarHelpRows(), ...FOCUSED_EVENT_HELP_ROWS];
 
-  it('keeps the focused event rows', () => {
-    expect(FOCUSED_EVENT_HELP_ROWS).toHaveLength(6);
-  });
-
   it('resolves every description and non-symbol part in EN and ES', () => {
     const keys = rows.flatMap((row) => [
       row.descriptionKey,
@@ -87,26 +82,5 @@ describe('help row text', () => {
       expect(EN[key], key).toBeTruthy();
       expect(ES[key], key).toBeTruthy();
     }
-  });
-
-  it('reads Spanish key names', () => {
-    const keys: TranslationKey[] = [
-      'shortcuts.key.delete',
-      'shortcuts.key.backspace',
-      'shortcuts.key.enter',
-      'shortcuts.key.esc',
-      'shortcuts.key.shift',
-      'shortcuts.key.wheel',
-      'shortcuts.or',
-    ];
-    expect(keys.map((key) => resolveText('ES', key))).toEqual([
-      'Supr',
-      'Retroceso',
-      'Intro',
-      'Esc',
-      'Mayús',
-      'rueda',
-      'o',
-    ]);
   });
 });

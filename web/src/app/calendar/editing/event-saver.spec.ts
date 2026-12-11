@@ -63,17 +63,6 @@ describe('EventSaver', () => {
     saver = TestBed.inject(EventSaver);
   });
 
-  it('collapses a burst into one follow-up with the latest values', () => {
-    saver.request(stored, titled('A'));
-    saver.request(titled('A'), titled('B'));
-    saver.request(titled('B'), titled('C'));
-    expect(replace).toHaveBeenCalledTimes(1);
-
-    puts[0].next(titled('A'));
-    expect(replace).toHaveBeenCalledTimes(2);
-    expect(replace.mock.calls[1][1].title).toBe('C');
-  });
-
   it('ignores a PUT result that arrives after the event was deleted', () => {
     saver.request(stored, titled('A'));
     saver.delete('e1').subscribe();

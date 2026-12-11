@@ -15,14 +15,11 @@ const saved: BlockSettings = {
 };
 
 describe('blockColor', () => {
-  it('colors an unlinked event by type from the defaults', () => {
+  it('colors an unlinked event by type, from the defaults or the saved colors', () => {
     expect(blockColor({ type: 'EVENT', links: [] }, DEFAULT_BLOCK_SETTINGS)).toBe('neutral');
     expect(blockColor({ type: 'MEETING', links: [] }, DEFAULT_BLOCK_SETTINGS)).toBe(
       'category-purple',
     );
-  });
-
-  it('reads the saved colors', () => {
     expect(blockColor({ type: 'EVENT', links: [] }, saved)).toBe('category-yellow');
     expect(blockColor({ type: 'MEETING', links: [] }, saved)).toBe('category-pink');
   });
