@@ -59,7 +59,7 @@ export class ItemScheduler {
     // in a range the user has since left, before Undo is pressed.
     effect(() => {
       const id = this.editor.popoverId();
-      const events = this.events.events();
+      const events = this.events.rangeEvents();
       const booking = this.booking;
       if (!booking || booking.touched) return;
       const current = events.find((event) => event.id === booking.id);
@@ -163,7 +163,7 @@ export class ItemScheduler {
   }
 
   private undo(booking: Booking): void {
-    const current = this.events.events().find((event) => event.id === booking.id);
+    const current = this.events.rangeEvents().find((event) => event.id === booking.id);
     if (canUndoBooking(booking, current)) this.saver.delete(booking.id).subscribe();
   }
 }

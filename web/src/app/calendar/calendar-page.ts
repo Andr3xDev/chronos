@@ -81,7 +81,9 @@ export class CalendarPage {
 
   protected readonly todayIso = computed(() => todayIso(this.clock.now()));
   /** Saved events only: a draft or a drag preview must not move the hours. */
-  protected readonly scheduledByKey = computed(() => scheduledHoursByLink(this.events.events()));
+  protected readonly scheduledByKey = computed(() =>
+    scheduledHoursByLink(this.events.rangeEvents()),
+  );
 
   protected readonly deleteHeading = computed(() => {
     const id = this.editor.deleteTarget();

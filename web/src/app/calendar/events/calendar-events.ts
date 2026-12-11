@@ -6,7 +6,7 @@ import { ToastService } from '../../ui/toast/toast.service';
 import { CalendarState } from '../calendar-state';
 import { CalendarEvent } from './event.model';
 import { EventsApi } from './events-api';
-import { Overlay, mergeEvents, pruneOverlay } from './merge-events';
+import { Overlay, mergeEvents, overlapsRange, pruneOverlay } from './merge-events';
 
 /**
  * The events of the visible range. The resource value is never written and is not the source of
@@ -35,6 +35,13 @@ export class CalendarEvents {
 
   /** Sorted by start then end. */
   readonly events = computed(() => mergeEvents(this.loaded(), this.overlay(), this.state.range()));
+  /**
+   * `events` without the previous range's leftovers, which stay drawn only while a new range loads:
+   * for what must not count them (hours, the Undo check).
+   */
+  readonly rangeEvents = computed(() =>
+    this.events().filter((event) => overlapsRange(event, this.state.range())),
+  );
   /** The first load has finished, whether it worked or not. */
   readonly settled = this.settledState.asReadonly();
   readonly isLoading = computed(() => this.resource.isLoading());
