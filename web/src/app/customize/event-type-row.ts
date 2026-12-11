@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { BlockStyleStore } from '../block-style/block-style-store';
 import { BlockColor, MAX_TYPE_NAME_LENGTH } from '../block-style/block-style.model';
-import { typeColorOptions } from '../block-style/color-rules';
+import { typeColorBlocker } from '../block-style/color-rules';
 import { EventType } from '../calendar/events/event.model';
 import { interpolate } from '../i18n/interpolate';
 import { LanguageService } from '../i18n/language.service';
 import { TextField } from '../ui/text-field/text-field';
 import { BlockPreview } from './block-preview';
-import { colorChoiceOptions } from './color-menu-options';
+import { colorChoices } from './color-menu-options';
 import { ColorSwatches } from './color-swatches';
 
 /** One fixed event type: a preview, its name and its color. */
@@ -57,8 +57,10 @@ export class EventTypeRow {
     interpolate(this.language.t('customize.typeColor'), { type: this.store.typeName(this.type()) }),
   );
   protected readonly colorOptions = computed(() =>
-    colorChoiceOptions(typeColorOptions(this.store.settings(), this.type()), (key) =>
-      this.language.t(key),
+    colorChoices(
+      typeColorBlocker(this.store.settings(), this.type()),
+      (key) => this.language.t(key),
+      (type) => this.store.typeName(type),
     ),
   );
 

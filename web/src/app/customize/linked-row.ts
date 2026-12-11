@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { BlockStyleStore } from '../block-style/block-style-store';
 import { BlockColor } from '../block-style/block-style.model';
-import { linkedColorOptions } from '../block-style/color-rules';
+import { linkedColorBlocker } from '../block-style/color-rules';
 import { LanguageService } from '../i18n/language.service';
 import { BlockPreview } from './block-preview';
-import { colorChoiceOptions } from './color-menu-options';
+import { colorChoices } from './color-menu-options';
 import { ColorSwatches } from './color-swatches';
 
 /** The color of every block that has a Linear link, whatever its type. */
@@ -39,7 +39,11 @@ export class LinkedRow {
   protected readonly language = inject(LanguageService);
 
   protected readonly colorOptions = computed(() =>
-    colorChoiceOptions(linkedColorOptions(this.store.settings()), (key) => this.language.t(key)),
+    colorChoices(
+      linkedColorBlocker(this.store.settings()),
+      (key) => this.language.t(key),
+      (type) => this.store.typeName(type),
+    ),
   );
 
   protected setColor(color: BlockColor): void {

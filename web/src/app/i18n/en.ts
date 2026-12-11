@@ -194,6 +194,8 @@ export const EN = {
   'customize.color.category-purple': 'Purple',
   'customize.color.category-pink': 'Pink',
   'customize.color.neutral': 'Gray',
+  'customize.color.taken': 'Already used by {name}',
+  'customize.color.reservedForStatus': 'Reserved for status colors',
   'customize.loadFailed': 'Could not load your settings',
   'customize.labels.loading': 'Loading labels',
   'customize.labels.notConnected': 'Linear not connected',

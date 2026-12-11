@@ -22,9 +22,9 @@
   width: var(--size-icon-md);
   height: var(--size-icon-md);
   box-sizing: border-box;
-  border: var(--border-width-md) solid var(--swatch-surface);
+  border: var(--border-width-md) solid var(--swatch-mark);
   border-radius: var(--radius-full);
-  background: var(--swatch-mark);
+  background: var(--swatch-surface);
 }
 
 .swatch:has(:checked)::before {
