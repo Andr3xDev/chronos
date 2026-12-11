@@ -163,6 +163,8 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
+  padding-inline-start: var(--indent);
   overflow: hidden;
   color: var(--text-secondary);
   font: var(--text-mono-label);
@@ -176,23 +178,25 @@
   align-self: stretch;
 }
 
+/*
+ * `100cqw` is the container's content box, so the indent (its padding) is not counted twice. The
+ * `0.01ch` slack makes an exact fit show the full range instead of clamping both variants to 0.
+ */
 .time-full,
 .time-short {
-  --room: calc(100cqw - var(--indent));
   display: inline-block;
   overflow: hidden;
-  margin-inline-start: var(--indent);
   vertical-align: top;
 }
 
 .time-full {
-  width: clamp(0ch, (var(--room) - var(--full)) * 1000, var(--full));
+  width: clamp(0ch, (100cqw - var(--full) + 0.01ch) * 1000, var(--full));
 }
 
 .time-short {
   width: min(
-    clamp(0ch, (var(--room) - var(--short)) * 1000, var(--short)),
-    clamp(0ch, (var(--full) - var(--room)) * 1000, var(--short))
+    clamp(0ch, (100cqw - var(--short) + 0.01ch) * 1000, var(--short)),
+    clamp(0ch, (var(--full) - 100cqw - 0.01ch) * 1000, var(--short))
   );
 }
 
