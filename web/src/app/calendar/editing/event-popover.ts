@@ -25,7 +25,7 @@ import { Select } from '../../ui/select/select';
 import { TextField } from '../../ui/text-field/text-field';
 import { TimeField } from '../../ui/time-field/time-field';
 import { CalendarState } from '../calendar-state';
-import { EventType } from '../events/event.model';
+import { EventType, MAX_TITLE_LENGTH } from '../events/event.model';
 import { EventLinks } from '../links/event-links';
 import { formatClock } from '../time/format-time';
 import { datePickerLabels } from './date-picker-labels';
@@ -83,6 +83,7 @@ export class EventPopover {
   private readonly document = inject(DOCUMENT);
   private readonly overlayContainer = inject(OverlayContainer);
 
+  protected readonly maxTitleLength = MAX_TITLE_LENGTH;
   protected readonly overlayConfig = injectSidePopoverConfig();
   protected readonly origin = signal<HTMLElement | null>(null);
 

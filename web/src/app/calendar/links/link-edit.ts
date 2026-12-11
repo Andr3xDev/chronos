@@ -1,4 +1,4 @@
-import { EventLink } from '../events/event.model';
+import { EventLink, clampTitle } from '../events/event.model';
 import { linkKey } from '../../linear/link-key';
 
 /** Returns the same array when the kind and id are already linked. */
@@ -12,4 +12,4 @@ export const removeLink = (links: readonly EventLink[], link: EventLink): readon
 
 /** A blank title takes the item's; a title the user set stays. */
 export const titleForNewLink = (currentTitle: string, itemTitle: string): string =>
-  currentTitle.trim() === '' ? itemTitle : currentTitle;
+  currentTitle.trim() === '' ? clampTitle(itemTitle) : currentTitle;

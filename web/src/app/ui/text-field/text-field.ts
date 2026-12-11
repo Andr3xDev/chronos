@@ -34,6 +34,7 @@ import { FieldLabel, FieldMessage } from '../field/field-parts';
       [type]="type()"
       [attr.name]="name() || null"
       [attr.placeholder]="placeholder() || null"
+      [attr.maxlength]="maxlength() ?? null"
       [value]="value()"
       [disabled]="disabled()"
       [attr.aria-required]="required() || null"
@@ -52,6 +53,8 @@ export class TextField extends FieldControl implements FormValueControl<string> 
   readonly hideLabel = input(false, { transform: booleanAttribute });
   readonly type = input<'text' | 'email' | 'password' | 'url'>('text');
   readonly placeholder = input<string>();
+  /** The most characters the person can type. */
+  readonly maxlength = input<number>();
 
   readonly value = model('');
 

@@ -12,7 +12,7 @@ import { EventEditor } from '../editing/event-editor';
 import { DEFAULT_EVENT_MINUTES, isoTimes } from '../editing/event-times';
 import { EventSaver } from '../editing/event-saver';
 import { CalendarEvents } from '../events/calendar-events';
-import { CalendarEvent } from '../events/event.model';
+import { CalendarEvent, clampTitle } from '../events/event.model';
 import { EventsApi } from '../events/events-api';
 import { CalendarHighlight } from '../highlight/calendar-highlight';
 import { MS_PER_MINUTE } from '../time/zone-time';
@@ -125,7 +125,7 @@ export class ItemScheduler {
     return this.saver
       .create({
         id: crypto.randomUUID(),
-        title: item.title,
+        title: clampTitle(item.title),
         type: 'EVENT',
         ...isoTimes({ startMs, endMs }),
         links: [item.link],
