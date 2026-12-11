@@ -20,8 +20,14 @@
   grid-column: 1 / -1;
   margin: 0 0 var(--space-8);
   color: var(--text-secondary);
-  font: var(--text-mono-label);
-  text-transform: uppercase;
+  font: var(--text-caption);
+  font-weight: var(--type-body-strong-weight);
+}
+
+/* The footer stretches its buttons; one Close sits at the end instead. */
+button[slot='actions'] {
+  width: auto;
+  justify-self: end;
 }
 
 .rows {
