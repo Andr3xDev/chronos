@@ -66,7 +66,7 @@
 
         <app-event-links [eventId]="current.id" [links]="current.links" />
 
-        <div class="foot">
+        <div class="foot" [class.foot--create]="current.draft">
           @if (current.draft) {
             <button
               app-button
