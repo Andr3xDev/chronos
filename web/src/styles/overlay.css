@@ -44,7 +44,13 @@ html .app-layer--dialog .nt-dialog {
 }
 
 html .app-layer--dialog .nt-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
   min-block-size: 0;
+  /* The scroll box would clip focus rings at its edge: the padding gives them room, the margin takes it back. */
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
   overflow-y: auto;
 }
 
