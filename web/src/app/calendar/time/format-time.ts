@@ -1,12 +1,14 @@
 import { interpolate } from '../../i18n/interpolate';
 import { IsoDate, parseIsoDate } from '../../ui/date-picker/plain-date';
 import { HOURS_PER_DAY } from '../grid/grid-geometry';
+import { localDayIso, minuteOfDay } from './zone-time';
 
 /** Keeps AM/PM on the same line as the time. */
 export const NO_BREAK_SPACE = ' ';
 const MINUTES_PER_HOUR = 60;
 const NOON_HOUR = 12;
 const MINUTE_DIGITS = 2;
+const EN_DASH = '–';
 
 export interface Meridiem {
   readonly am: string;
@@ -39,6 +41,22 @@ export function clockDigits(minuteOfDay: number): string {
 export function formatClock(minuteOfDay: number, meridiem: Meridiem): string {
   const { suffix } = parts(Math.floor(minuteOfDay / MINUTES_PER_HOUR), meridiem);
   return `${clockDigits(minuteOfDay)}${NO_BREAK_SPACE}${suffix}`;
+}
+
+export interface TimeRange {
+  readonly startMs: number;
+  readonly endMs: number;
+}
+
+const isPm = (minute: number): boolean => Math.floor(minute / MINUTES_PER_HOUR) >= NOON_HOUR;
+
+/** `1:30–2:30 PM`; both meridiems when they differ or the range ends on another day. */
+export function formatBookedRange({ startMs, endMs }: TimeRange, meridiem: Meridiem): string {
+  const start = minuteOfDay(startMs);
+  const end = minuteOfDay(endMs);
+  const spansBoth = isPm(start) !== isPm(end) || localDayIso(startMs) !== localDayIso(endMs);
+  const startText = spansBoth ? formatClock(start, meridiem) : clockDigits(start);
+  return `${startText}${EN_DASH}${formatClock(end, meridiem)}`;
 }
 
 /** `12 AM`, `1 PM`: the label of an hour row. */

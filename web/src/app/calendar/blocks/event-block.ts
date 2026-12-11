@@ -23,8 +23,7 @@ import { isoTimes } from '../editing/event-times';
 import { minutesToPx } from '../grid/grid-geometry';
 import { CalendarHighlight, isBlockHighlighted } from '../highlight/calendar-highlight';
 import { linkKey } from '../../linear/link-key';
-import { formatBookedRange } from '../schedule/booked-text';
-import { formatClock } from '../time/format-time';
+import { formatBookedRange, formatClock } from '../time/format-time';
 import { localDayIso, minuteOfDay } from '../time/zone-time';
 import { blockColor } from './block-colors';
 import {
