@@ -78,7 +78,11 @@ export class ItemScheduler {
       .pipe(
         switchMap((slot) => {
           if (slot) return this.book(item, Date.parse(slot.start), Date.parse(slot.end), true);
-          this.toast.show({ title: this.language.t('schedule.noSlot'), tone: 'warning' });
+          this.toast.show({
+            title: this.language.t('schedule.noSlot'),
+            tone: 'warning',
+            action: { label: this.language.t('calendar.retry'), run: () => this.schedule(item) },
+          });
           return EMPTY;
         }),
         catchError(() => {

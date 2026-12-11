@@ -171,6 +171,7 @@ export const EN = {
   'calendar.range.sameMonth': '{month} {start} – {end}, {year}',
   'calendar.range.crossMonth': '{startMonth} {start} – {endMonth} {end}, {year}',
   'calendar.loadFailed': 'Could not load events',
+  'calendar.retry': 'Retry',
   'calendar.type.EVENT': 'Event',
   'calendar.type.MEETING': 'Meeting',
   'customize.eventTypes': 'Event types',

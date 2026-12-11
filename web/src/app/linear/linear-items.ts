@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { LinearApi } from './linear-api';
@@ -26,6 +26,7 @@ export class LinearItems {
   private readonly lastGood = signal<LinearItemsResponse | undefined>(undefined);
   private readonly notConnected = signal(false);
   private bypassNext = false;
+  private refreshQueued = false;
 
   /**
    * `params` flips once on the first `fetch()` and never changes again: a changed params value
@@ -50,6 +51,16 @@ export class LinearItems {
         }),
       ),
   });
+
+  constructor() {
+    effect(() => {
+      if (this.resource.isLoading() || !this.refreshQueued) return;
+      untracked(() => {
+        this.refreshQueued = false;
+        this.refresh();
+      });
+    });
+  }
 
   readonly hasLoaded = computed(() => this.lastGood() !== undefined);
   /** The last good list, so it survives a failed refetch. */
@@ -82,10 +93,12 @@ export class LinearItems {
     return this.resource.reload();
   }
 
-  /** Like `fetch()`, but asks the API to skip its cache. */
+  /** Like `fetch()`, but asks the API to skip its cache; during a load it runs once that load ends. */
   refresh(): void {
     this.bypassNext = true;
-    if (!this.fetch()) this.bypassNext = false;
+    if (this.fetch()) return;
+    this.bypassNext = false;
+    this.refreshQueued = this.resource.isLoading();
   }
 
   private takeBypass(): boolean {

@@ -124,14 +124,15 @@ describe('LinearItems', () => {
     expect(requests.map((request) => request.refresh)).toEqual([true, false]);
   });
 
-  it('drops a refresh that arrives while loading instead of bypassing a later fetch', async () => {
+  it('runs a refresh that arrives while loading once that load ends, and only once', async () => {
     service.fetch();
     await settle();
     service.refresh();
     await respond(0);
+    await respond(1);
     service.fetch();
     await settle();
 
-    expect(requests.map((request) => request.refresh)).toEqual([false, false]);
+    expect(requests.map((request) => request.refresh)).toEqual([false, true, false]);
   });
 });

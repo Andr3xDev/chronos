@@ -9,7 +9,7 @@ import { CalendarEvents } from '../events/calendar-events';
 import { CalendarEvent, EventLink, EventType } from '../events/event.model';
 import { addLink, removeLink, titleForNewLink } from '../links/link-edit';
 import { EventsApi } from '../events/events-api';
-import { byStartThenEnd } from '../events/merge-events';
+import { byStartThenEnd, overlapsRange } from '../events/merge-events';
 import { DisplayedEvent, EventDraft, hasDraftContent } from './draft-content';
 import { DEFAULT_EVENT_MINUTES, isoTimes } from './event-times';
 import { EventSaver } from './event-saver';
@@ -106,6 +106,18 @@ export class EventEditor {
       if (id === null || this.events.isLoading()) return;
       const exists = id === this.draftState()?.id || this.events.events().some((e) => e.id === id);
       if (!exists) untracked(() => this.popoverIdState.set(null));
+    });
+    // Once the new range loads the event is gone from the list and the effect above closes the
+    // popover, too late to save: a flush has to find the event, so it runs as the range moves
+    // away from it. An event that stays visible keeps its pending text.
+    effect(() => {
+      const range = this.state.range();
+      untracked(() => {
+        const id = this.popoverIdState();
+        if (id === null) return;
+        const open = this.events.events().find((event) => event.id === id);
+        if (!open || !overlapsRange(open, range)) this.flushPopover?.();
+      });
     });
   }
 
@@ -217,7 +229,16 @@ export class EventEditor {
       .subscribe({
         next: (slot) => {
           if (slot) this.createDraft(Date.parse(slot.start), Date.parse(slot.end), 'TOOLBAR');
-          else this.toast.show({ title: this.language.t('editor.noFreeSlot'), tone: 'warning' });
+          else {
+            this.toast.show({
+              title: this.language.t('editor.noFreeSlot'),
+              tone: 'warning',
+              action: {
+                label: this.language.t('calendar.retry'),
+                run: () => this.createFromSlot(),
+              },
+            });
+          }
         },
         error: () =>
           this.toast.show({ title: this.language.t('editor.slotFailed'), tone: 'danger' }),

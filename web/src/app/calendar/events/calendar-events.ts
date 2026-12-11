@@ -57,7 +57,11 @@ export class CalendarEvents {
       } else if (status === 'error') {
         this.settledState.set(true);
         untracked(() =>
-          this.toast.show({ title: this.language.t('calendar.loadFailed'), tone: 'danger' }),
+          this.toast.show({
+            title: this.language.t('calendar.loadFailed'),
+            tone: 'danger',
+            action: { label: this.language.t('calendar.retry'), run: () => this.reload() },
+          }),
         );
       }
     });
