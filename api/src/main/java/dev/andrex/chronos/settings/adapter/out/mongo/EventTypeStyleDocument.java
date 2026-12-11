@@ -10,6 +10,11 @@ record EventTypeStyleDocument(String color, String customName) {
   }
 
   EventTypeStyle toStyle() {
-    return new EventTypeStyle(BlockColor.fromToken(color), customName);
+    // A stored name over the limit would otherwise make the constructor, and so GET settings, fail.
+    String name =
+        customName != null && customName.length() > EventTypeStyle.MAX_CUSTOM_NAME_LENGTH
+            ? customName.substring(0, EventTypeStyle.MAX_CUSTOM_NAME_LENGTH)
+            : customName;
+    return new EventTypeStyle(BlockColor.fromToken(color), name);
   }
 }
