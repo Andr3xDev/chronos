@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { ChoiceOption } from '../choice-option';
+import { Tooltip } from '../tooltip/tooltip';
 
 const ARROW_STEP: Record<string, number> = {
   ArrowLeft: -1,
@@ -27,6 +28,7 @@ const ARROW_STEP: Record<string, number> = {
  */
 @Component({
   selector: 'app-segmented',
+  imports: [Tooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'nt-seg',
@@ -46,6 +48,10 @@ const ARROW_STEP: Record<string, number> = {
         [attr.aria-checked]="option.value === value()"
         [tabindex]="option.value === tabStop() ? 0 : -1"
         [disabled]="disabled() || option.disabled"
+        [appTooltip]="option.label"
+        [appTooltipShortcut]="option.shortcut"
+        [appTooltipKeyShortcuts]="option.keyShortcuts"
+        [appTooltipEnabled]="!!option.shortcut"
         (click)="value.set(option.value)"
       >
         <span class="nt-seg__label">{{ option.label }}</span>

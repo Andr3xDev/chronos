@@ -12,7 +12,9 @@ import { LanguageService } from '../../i18n/language.service';
 import { Button } from '../../ui/button/button';
 import { ChoiceOption } from '../../ui/choice-option';
 import { IconButton } from '../../ui/icon-button/icon-button';
+import { shortcutHint, shortcutKeyName } from '../../shortcuts/help-rows';
 import { Segmented } from '../../ui/segmented/segmented';
+import { Tooltip } from '../../ui/tooltip/tooltip';
 import { CalendarState } from '../calendar-state';
 import { CalendarView } from '../calendar-view';
 import { EventEditor } from '../editing/event-editor';
@@ -22,7 +24,7 @@ const PERCENT = 100;
 
 @Component({
   selector: 'app-calendar-toolbar',
-  imports: [Button, IconButton, Segmented],
+  imports: [Button, IconButton, Segmented, Tooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './calendar-toolbar.css',
   templateUrl: './calendar-toolbar.html',
@@ -45,9 +47,21 @@ export class CalendarToolbar {
   );
   protected readonly zoomPercent = computed(() => Math.round(this.state.zoom() * PERCENT));
   protected readonly viewOptions = computed<ChoiceOption<CalendarView>[]>(() => [
-    { value: 'THREE_DAYS', label: this.language.t('calendar.view.threeDays') },
-    { value: 'WEEK', label: this.language.t('calendar.view.week') },
+    {
+      value: 'THREE_DAYS',
+      label: this.language.t('calendar.view.threeDays'),
+      shortcut: shortcutHint('THREE_DAYS'),
+      keyShortcuts: shortcutKeyName('THREE_DAYS'),
+    },
+    {
+      value: 'WEEK',
+      label: this.language.t('calendar.view.week'),
+      shortcut: shortcutHint('WEEK'),
+      keyShortcuts: shortcutKeyName('WEEK'),
+    },
   ]);
+  protected readonly hint = shortcutHint;
+  protected readonly keyName = shortcutKeyName;
 
   constructor() {
     afterRenderEffect({

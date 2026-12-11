@@ -18,6 +18,8 @@ import { Tooltip } from '../tooltip/tooltip';
       inputs: [
         'appTooltip: label',
         'appTooltipPlacement: tooltipPlacement',
+        'appTooltipShortcut: shortcut',
+        'appTooltipKeyShortcuts: keyShortcuts',
         'appTooltipEnabled: tooltip',
       ],
     },
