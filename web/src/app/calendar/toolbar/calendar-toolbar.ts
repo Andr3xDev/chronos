@@ -40,6 +40,7 @@ export class CalendarToolbar {
       monthName: (month) => this.language.t(`calendar.month.${month}` as TranslationKey),
       sameMonth: this.language.t('calendar.range.sameMonth'),
       crossMonth: this.language.t('calendar.range.crossMonth'),
+      crossYear: this.language.t('calendar.range.crossYear'),
     }),
   );
   protected readonly zoomPercent = computed(() => Math.round(this.state.zoom() * PERCENT));

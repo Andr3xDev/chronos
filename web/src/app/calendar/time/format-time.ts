@@ -17,6 +17,7 @@ export interface RangeText {
   readonly monthName: (month: number) => string;
   readonly sameMonth: string;
   readonly crossMonth: string;
+  readonly crossYear: string;
 }
 
 function parts(hour: number, meridiem: Meridiem): { hour12: number; suffix: string } {
@@ -46,17 +47,23 @@ export function formatHour(hour: number, meridiem: Meridiem): string {
   return `${hour12}${NO_BREAK_SPACE}${suffix}`;
 }
 
-/** The visible days as `Dec 8 – 14, 2026`; the year is the year of the last day. */
+/** The visible days as `Dec 8 – 14, 2026`; both years show when the range crosses a year. */
 export function formatRangeLabel(days: readonly IsoDate[], text: RangeText): string {
   const first = parseIsoDate(days[0])!;
   const last = parseIsoDate(days[days.length - 1])!;
-  const sameMonth = first.year === last.year && first.month === last.month;
-  return interpolate(sameMonth ? text.sameMonth : text.crossMonth, {
+  const template =
+    first.year !== last.year
+      ? text.crossYear
+      : first.month === last.month
+        ? text.sameMonth
+        : text.crossMonth;
+  return interpolate(template, {
     month: text.monthName(first.month),
     startMonth: text.monthName(first.month),
     endMonth: text.monthName(last.month),
     start: first.day,
     end: last.day,
+    startYear: first.year,
     year: last.year,
   });
 }

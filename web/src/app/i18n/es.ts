@@ -172,6 +172,7 @@ export const ES: Partial<Record<TranslationKey, string>> = {
   'calendar.pm': 'p. m.',
   'calendar.range.sameMonth': '{start} – {end} {month} {year}',
   'calendar.range.crossMonth': '{start} {startMonth} – {end} {endMonth} {year}',
+  'calendar.range.crossYear': '{start} {startMonth} {startYear} – {end} {endMonth} {year}',
   'calendar.loadFailed': 'No se pudieron cargar los eventos',
   'calendar.retry': 'Reintentar',
   'calendar.type.EVENT': 'Evento',

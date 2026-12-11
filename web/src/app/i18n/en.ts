@@ -170,6 +170,7 @@ export const EN = {
   'calendar.pm': 'PM',
   'calendar.range.sameMonth': '{month} {start} – {end}, {year}',
   'calendar.range.crossMonth': '{startMonth} {start} – {endMonth} {end}, {year}',
+  'calendar.range.crossYear': '{startMonth} {start}, {startYear} – {endMonth} {end}, {year}',
   'calendar.loadFailed': 'Could not load events',
   'calendar.retry': 'Retry',
   'calendar.type.EVENT': 'Event',
