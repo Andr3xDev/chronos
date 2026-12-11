@@ -6,6 +6,7 @@ import dev.andrex.chronos.settings.domain.Settings;
 import dev.andrex.chronos.settings.domain.enums.BlockColor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -13,9 +14,11 @@ import java.util.stream.Collectors;
 public record SettingsDto(
     @NotNull Map<EventType, @NotNull @Valid EventTypeStyleDto> eventTypes,
     @NotNull String linkedColor,
-    @NotNull Map<String, @NotNull String> labelColors) {
+    @NotNull @Size(max = Settings.MAX_LABEL_COLORS) Map<String, @NotNull String> labelColors) {
 
-  public record EventTypeStyleDto(@NotNull String color, String customName) {}
+  public record EventTypeStyleDto(
+      @NotNull String color,
+      @Size(max = EventTypeStyle.MAX_CUSTOM_NAME_LENGTH) String customName) {}
 
   static SettingsDto from(Settings settings) {
     return new SettingsDto(

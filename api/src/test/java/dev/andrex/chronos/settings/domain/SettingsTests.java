@@ -7,6 +7,8 @@ import dev.andrex.chronos.event.domain.enums.EventType;
 import dev.andrex.chronos.settings.domain.enums.BlockColor;
 import dev.andrex.chronos.shared.domain.DomainValidationException;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -65,6 +67,30 @@ class SettingsTests {
         with(defaults.eventTypes(), defaults.linkedColor(), Map.of(labelId, BlockColor.NEUTRAL));
 
     assertThat(settings.labelColors()).containsKey(labelId);
+  }
+
+  @Test
+  void customNameOverTheMaximumLengthIsRejected() {
+    String name = "x".repeat(EventTypeStyle.MAX_CUSTOM_NAME_LENGTH + 1);
+
+    assertThatThrownBy(() -> new EventTypeStyle(BlockColor.NEUTRAL, name))
+        .isInstanceOf(DomainValidationException.class)
+        .hasMessageContaining("custom name");
+    assertThat(new EventTypeStyle(BlockColor.NEUTRAL, name.substring(1)).customName())
+        .hasSize(EventTypeStyle.MAX_CUSTOM_NAME_LENGTH);
+  }
+
+  @Test
+  void moreLabelColorsThanTheMaximumAreRejected() {
+    Settings defaults = Settings.defaults();
+    Map<String, BlockColor> labelColors =
+        IntStream.rangeClosed(0, Settings.MAX_LABEL_COLORS)
+            .boxed()
+            .collect(Collectors.toMap(index -> "label-" + index, index -> BlockColor.NEUTRAL));
+
+    assertThatThrownBy(() -> with(defaults.eventTypes(), defaults.linkedColor(), labelColors))
+        .isInstanceOf(DomainValidationException.class)
+        .hasMessageContaining("labelColors");
   }
 
   @Test
