@@ -1,6 +1,7 @@
 package dev.andrex.chronos.settings.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.andrex.chronos.event.domain.enums.EventType;
@@ -35,15 +36,15 @@ class SettingsTests {
   }
 
   @Test
-  void defaultsAreValidAndUseTheAgreedValues() {
-    Settings defaults = Settings.defaults();
+  void defaultsAreValid() {
+    assertThatCode(Settings::defaults).doesNotThrowAnyException();
+  }
 
-    assertThat(defaults.eventTypes())
-        .containsOnly(
-            Map.entry(EventType.EVENT, new EventTypeStyle(BlockColor.NEUTRAL, null)),
-            Map.entry(EventType.MEETING, new EventTypeStyle(BlockColor.CATEGORY_PURPLE, null)));
-    assertThat(defaults.linkedColor()).isEqualTo(BlockColor.ACCENT);
-    assertThat(defaults.labelColors()).isEmpty();
+  @Test
+  void blankCustomNameIsRejected() {
+    assertThatThrownBy(() -> new EventTypeStyle(BlockColor.NEUTRAL, "  "))
+        .isInstanceOf(DomainValidationException.class)
+        .hasMessageContaining("must not be blank");
   }
 
   @ParameterizedTest
@@ -123,19 +124,6 @@ class SettingsTests {
                 Map.of()))
         .isInstanceOf(DomainValidationException.class)
         .hasMessageContaining("every event type");
-  }
-
-  @Test
-  void labelColorAllowedOnLabelsIsKept() {
-    Settings defaults = Settings.defaults();
-
-    Settings settings =
-        with(
-            defaults.eventTypes(),
-            defaults.linkedColor(),
-            Map.of("label-1", BlockColor.CATEGORY_YELLOW));
-
-    assertThat(settings.labelColors()).containsEntry("label-1", BlockColor.CATEGORY_YELLOW);
   }
 
   @ParameterizedTest

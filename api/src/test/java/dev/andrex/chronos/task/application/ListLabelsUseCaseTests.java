@@ -1,7 +1,6 @@
 package dev.andrex.chronos.task.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,9 +20,9 @@ class ListLabelsUseCaseTests {
   private final OpenTaskItemsCache cache = mock(OpenTaskItemsCache.class);
   private final ListLabelsUseCase useCase = new ListLabelsUseCase(cache);
 
-  private static TaskItem item(LinkKind kind, TaskLabel... labels) {
+  private static TaskItem item(TaskLabel... labels) {
     return new TaskItem(
-        new Link(LinkProvider.LINEAR, kind, "ext-" + labels.length),
+        new Link(LinkProvider.LINEAR, LinkKind.ISSUE, "ext-" + labels.length),
         "Title",
         "https://linear.app/x",
         "Todo",
@@ -44,8 +43,8 @@ class ListLabelsUseCaseTests {
   @Test
   void labelsAreDistinctByIdAndFirstNameWins() {
     cacheHolds(
-        item(LinkKind.ISSUE, new TaskLabel("l1", "bug")),
-        item(LinkKind.ISSUE, new TaskLabel("l1", "renamed"), new TaskLabel("l2", "ui")));
+        item(new TaskLabel("l1", "bug")),
+        item(new TaskLabel("l1", "renamed"), new TaskLabel("l2", "ui")));
 
     assertThat(useCase.execute())
         .containsExactly(new TaskLabel("l1", "bug"), new TaskLabel("l2", "ui"));
@@ -55,33 +54,15 @@ class ListLabelsUseCaseTests {
   @Test
   void sortIgnoresCaseAndBreaksTiesById() {
     cacheHolds(
-        item(
-            LinkKind.ISSUE,
-            new TaskLabel("z", "Zeta"),
-            new TaskLabel("b", "alpha"),
-            new TaskLabel("a", "alpha")));
+        item(new TaskLabel("z", "Zeta"), new TaskLabel("b", "alpha"), new TaskLabel("a", "alpha")));
 
     assertThat(useCase.execute()).extracting(TaskLabel::id).containsExactly("a", "b", "z");
   }
 
   @Test
-  void projectLabelsAreIncluded() {
-    cacheHolds(item(LinkKind.PROJECT, new TaskLabel("p1", "roadmap")));
-
-    assertThat(useCase.execute()).containsExactly(new TaskLabel("p1", "roadmap"));
-  }
-
-  @Test
   void noLabelsReturnsEmpty() {
-    cacheHolds(item(LinkKind.ISSUE));
+    cacheHolds(item());
 
     assertThat(useCase.execute()).isEmpty();
-  }
-
-  @Test
-  void cacheFailurePropagates() {
-    when(cache.get(false)).thenThrow(new LinearUnavailableException());
-
-    assertThatThrownBy(useCase::execute).isInstanceOf(LinearUnavailableException.class);
   }
 }

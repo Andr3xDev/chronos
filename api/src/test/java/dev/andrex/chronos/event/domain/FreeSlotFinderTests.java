@@ -37,8 +37,10 @@ class FreeSlotFinderTests {
   }
 
   @Test
-  void keepsAnExactBoundary() {
+  void keepsAnExactBoundaryAtAnyHourAndWeekday() {
     assertStart(find(List.of(), "2026-12-09T13:15:00Z", HOUR), "2026-12-09T13:15:00Z");
+    // Saturday 23:00 America/Bogota
+    assertStart(find(List.of(), "2026-12-13T04:00:00Z", HOUR), "2026-12-13T04:00:00Z");
   }
 
   @Test
@@ -82,12 +84,6 @@ class FreeSlotFinderTests {
     var events = List.of(busy("2026-12-09T09:00:00Z", "2026-12-09T10:00:00Z"));
 
     assertStart(find(events, "2026-12-09T08:30:00Z", HOUR), "2026-12-09T10:00:00Z");
-  }
-
-  @Test
-  void nightAndWeekendAreAllowed() {
-    // Saturday 23:00 America/Bogota
-    assertStart(find(List.of(), "2026-12-13T04:00:00Z", HOUR), "2026-12-13T04:00:00Z");
   }
 
   @Test

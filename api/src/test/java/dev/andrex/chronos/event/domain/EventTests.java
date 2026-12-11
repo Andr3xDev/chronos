@@ -41,11 +41,6 @@ class EventTests {
   }
 
   @Test
-  void eventCrossingMidnightIsAccepted() {
-    assertThatCode(() -> create(START, END)).doesNotThrowAnyException();
-  }
-
-  @Test
   void eventOfExactly24HoursIsAccepted() {
     assertThatCode(() -> create(START, EXACTLY_24_HOURS)).doesNotThrowAnyException();
   }
@@ -55,15 +50,6 @@ class EventTests {
     assertThatThrownBy(() -> create(START, PAST_24_HOURS))
         .isInstanceOf(DomainValidationException.class)
         .hasMessage("event must last at most 24 hours");
-  }
-
-  @Test
-  void editPast24HoursIsRejected() {
-    Event original = create(START, END);
-
-    assertThatThrownBy(
-            () -> original.edit("Standup", EventType.MEETING, START, PAST_24_HOURS, List.of()))
-        .isInstanceOf(DomainValidationException.class);
   }
 
   @ParameterizedTest

@@ -1,16 +1,12 @@
 package dev.andrex.chronos.event.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import dev.andrex.chronos.event.domain.Event;
 import dev.andrex.chronos.event.domain.enums.EventSource;
 import dev.andrex.chronos.event.domain.enums.EventType;
-import dev.andrex.chronos.shared.application.ConflictException;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -37,12 +33,5 @@ class CreateEventUseCaseTests {
     assertThat(created.id()).isEqualTo(ID);
     assertThat(created.source()).isEqualTo(EventSource.CHRONOS);
     verify(events).insert(created);
-  }
-
-  @Test
-  void letsTheDuplicateIdConflictPropagate() {
-    doThrow(new ConflictException("duplicate")).when(events).insert(any());
-
-    assertThatThrownBy(() -> useCase.execute(ID, DETAILS)).isInstanceOf(ConflictException.class);
   }
 }

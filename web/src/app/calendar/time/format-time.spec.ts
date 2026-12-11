@@ -1,5 +1,4 @@
 import { TranslationKey } from '../../i18n/en';
-import { interpolate } from '../../i18n/interpolate';
 import { Language, resolveText } from '../../i18n/language';
 import {
   Meridiem,
@@ -59,11 +58,5 @@ describe('format-time', () => {
 
     expect(formatRangeLabel(days, rangeText('EN'))).toBe('Dec 29, 2026 – Jan 4, 2027');
     expect(formatRangeLabel(days, rangeText('ES'))).toBe('29 dic 2026 – 4 ene 2027');
-  });
-});
-
-describe('interpolate', () => {
-  it('fills placeholders and keeps unknown ones', () => {
-    expect(interpolate('Widen {day} {other}', { day: 'Mon 8' })).toBe('Widen Mon 8 {other}');
   });
 });

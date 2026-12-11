@@ -8,17 +8,15 @@ describe('colorChoices', () => {
     colorChoices(blocker, translate, (type) => `type ${type}`).find((choice) => choice.disabled)
       ?.description;
 
-  it('names the event type that took the color', () => {
-    expect(reasonOf(() => ({ kind: 'TAKEN', owner: 'MEETING' }))).toContain('type MEETING');
-  });
-
-  it('says the linked blocks took the color', () => {
-    expect(reasonOf(() => ({ kind: 'TAKEN', owner: 'LINKED' }))).toContain(
+  it.each<[string, ReturnType<ColorBlockerOf>, string]>([
+    ['the event type that took the color', { kind: 'TAKEN', owner: 'MEETING' }, 'type MEETING'],
+    [
+      'the linked blocks that took the color',
+      { kind: 'TAKEN', owner: 'LINKED' },
       'customize.color.takenByLinked',
-    );
-  });
-
-  it('says the color is reserved for status', () => {
-    expect(reasonOf(() => ({ kind: 'STATUS' }))).toContain('customize.color.reservedForStatus');
+    ],
+    ['the status reservation', { kind: 'STATUS' }, 'customize.color.reservedForStatus'],
+  ])('names %s', (_name, blocker, expected) => {
+    expect(reasonOf(() => blocker)).toContain(expected);
   });
 });

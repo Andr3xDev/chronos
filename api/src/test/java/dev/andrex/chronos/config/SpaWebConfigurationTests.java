@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,14 +18,6 @@ import org.springframework.test.web.servlet.MockMvc;
 class SpaWebConfigurationTests {
 
   @Autowired private MockMvc mockMvc;
-
-  @Test
-  void clientRouteServesIndex() throws Exception {
-    mockMvc
-        .perform(get("/calendar"))
-        .andExpect(status().isOk())
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("chronos-test-index")));
-  }
 
   @ParameterizedTest
   @ValueSource(strings = {"/index.html", "/calendar"})

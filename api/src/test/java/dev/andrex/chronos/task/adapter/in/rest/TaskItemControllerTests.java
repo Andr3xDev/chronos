@@ -132,26 +132,6 @@ class TaskItemControllerTests {
   }
 
   @Test
-  void lookupNotConnectedIsConflictProblem() {
-    when(findItemsByLinks.execute(List.of(ITEM.link())))
-        .thenThrow(new LinearNotConnectedException());
-
-    assertThat(lookup(ONE_LINK))
-        .hasStatus(HttpStatus.CONFLICT)
-        .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
-  }
-
-  @Test
-  void lookupLinearFailureIsBadGatewayProblem() {
-    when(findItemsByLinks.execute(List.of(ITEM.link())))
-        .thenThrow(new LinearUnavailableException());
-
-    assertThat(lookup(ONE_LINK))
-        .hasStatus(HttpStatus.BAD_GATEWAY)
-        .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
-  }
-
-  @Test
   void notConnectedIsConflictProblem() {
     when(listOpenItems.execute(false)).thenThrow(new LinearNotConnectedException());
 

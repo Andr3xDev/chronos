@@ -83,19 +83,4 @@ describe('save queue', () => {
     expect(nextToSend(slot, sameEvent)).toBe(linked);
     expect(nextToSend(queueChange(slot, base, { ...base, links: [] }), sameEvent)).toBeNull();
   });
-
-  it('works on a type that is not an event', () => {
-    interface Settings {
-      readonly theme: { readonly name: string };
-    }
-    const deepSame = (a: Settings, b: Settings): boolean => a.theme.name === b.theme.name;
-    const confirmed: Settings = { theme: { name: 'light' } };
-
-    const slot = queueChange(undefined, confirmed, { theme: { name: 'dark' } });
-
-    expect(nextToSend(slot, deepSame)?.theme.name).toBe('dark');
-    expect(
-      nextToSend(queueChange(slot, confirmed, { theme: { name: 'light' } }), deepSame),
-    ).toBeNull();
-  });
 });

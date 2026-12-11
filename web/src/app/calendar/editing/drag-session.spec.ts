@@ -84,9 +84,12 @@ describe('create', () => {
     expect(release(dragging)).toEqual({ type: 'COMMIT', ...times(at(0, 600), at(0, 660)) });
   });
 
-  it('ignores a press outside the columns', () => {
+  it('ignores a create or move press outside the columns', () => {
+    const event = times(at(0, 600), at(0, 660));
+
     expect(press('CREATE', { x: -5, y: 600 }, null, ctx).phase).toBe('IDLE');
     expect(press('CREATE', { x: 300, y: 600 }, null, ctx).phase).toBe('IDLE');
+    expect(press('MOVE', { x: 400, y: 500 }, event, ctx).phase).toBe('IDLE');
   });
 });
 
@@ -152,10 +155,6 @@ describe('move', () => {
     const outside = move(inside, { x: 400, y: 500 }, ctx);
 
     expect(preview(outside).startMs).toBe(original.startMs + 1440 * MIN_MS);
-  });
-
-  it('ignores a press outside the columns', () => {
-    expect(press('MOVE', { x: 400, y: 500 }, original, ctx).phase).toBe('IDLE');
   });
 
   it('commits a changed position and drops a drag back to the start', () => {

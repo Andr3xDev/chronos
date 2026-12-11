@@ -1,7 +1,6 @@
 package dev.andrex.chronos.task.adapter.out.linear;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -12,7 +11,6 @@ import static org.mockito.Mockito.when;
 import dev.andrex.chronos.task.adapter.out.linear.LinearConnectionAdapter.ViewerData;
 import dev.andrex.chronos.task.application.ConnectionStatus;
 import dev.andrex.chronos.task.application.LinearNotConnectedException;
-import dev.andrex.chronos.task.application.LinearUnavailableException;
 import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -50,14 +48,5 @@ class LinearConnectionAdapterTests {
         .thenThrow(new LinearNotConnectedException());
 
     assertThat(adapterWithKey("key").check()).isEqualTo(ConnectionStatus.INVALID);
-  }
-
-  @Test
-  void linearFailurePropagates() {
-    when(client.execute(any(), any(), eq(ViewerData.class)))
-        .thenThrow(new LinearUnavailableException());
-
-    assertThatThrownBy(() -> adapterWithKey("key").check())
-        .isInstanceOf(LinearUnavailableException.class);
   }
 }

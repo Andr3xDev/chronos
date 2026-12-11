@@ -17,7 +17,6 @@ import dev.andrex.chronos.task.application.LinearNotConnectedException;
 import dev.andrex.chronos.task.application.LinearUnavailableException;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
@@ -120,21 +119,29 @@ class LinearClientTests {
         named("200 authentication error", json(HttpStatus.OK, AUTH_ERROR_BODY)));
   }
 
+  private static Arguments unavailable(String name, ResponseCreator response) {
+    return Arguments.of(Named.of(name, response), LinearUnavailableException.class);
+  }
+
+  private static Arguments graphQlError(String name, ResponseCreator response) {
+    return Arguments.of(Named.of(name, response), LinearGraphQlException.class);
+  }
+
   static Stream<Arguments> unavailableFailures() {
     return Stream.of(
-        named("400 ratelimited", json(HttpStatus.BAD_REQUEST, RATE_LIMIT_BODY)),
-        named("400 not json", json(HttpStatus.BAD_REQUEST, "not json")),
-        named("429", withStatus(HttpStatus.TOO_MANY_REQUESTS)),
-        named("503", withStatus(HttpStatus.SERVICE_UNAVAILABLE)),
-        named("I/O", withException(new IOException("timeout"))),
-        named(
+        graphQlError("400 ratelimited", json(HttpStatus.BAD_REQUEST, RATE_LIMIT_BODY)),
+        unavailable("400 not json", json(HttpStatus.BAD_REQUEST, "not json")),
+        unavailable("429", withStatus(HttpStatus.TOO_MANY_REQUESTS)),
+        unavailable("503", withStatus(HttpStatus.SERVICE_UNAVAILABLE)),
+        unavailable("I/O", withException(new IOException("timeout"))),
+        unavailable(
             "unexpected runtime error",
             request -> {
               throw new IllegalStateException("boom");
             }),
-        named("200 ratelimited", json(HttpStatus.OK, RATE_LIMIT_BODY)),
-        named("200 null data", json(HttpStatus.OK, "{\"data\":null}")),
-        named("200 not json", json(HttpStatus.OK, "not json")));
+        graphQlError("200 ratelimited", json(HttpStatus.OK, RATE_LIMIT_BODY)),
+        unavailable("200 null data", json(HttpStatus.OK, "{\"data\":null}")),
+        unavailable("200 not json", json(HttpStatus.OK, "not json")));
   }
 
   @ParameterizedTest
@@ -148,13 +155,12 @@ class LinearClientTests {
 
   @ParameterizedTest
   @MethodSource("unavailableFailures")
-  void failuresThatAreNotARejectedKeyAreUnavailable(ResponseCreator failure) {
+  void failuresThatAreNotARejectedKeyAreUnavailable(
+      ResponseCreator failure, Class<? extends LinearUnavailableException> expectedType) {
     LinearClient client = clientWithKey(FAKE_KEY);
     respondWith(failure);
 
-    assertThatThrownBy(() -> call(client))
-        .isInstanceOf(LinearUnavailableException.class)
-        .hasNoCause();
+    assertThatThrownBy(() -> call(client)).isInstanceOf(expectedType).hasNoCause();
   }
 
   @Test
@@ -172,27 +178,7 @@ class LinearClientTests {
             realClient,
             new LinearProperties(URL, key, Duration.ofSeconds(1), Duration.ofSeconds(1)));
 
-    assertThatThrownBy(() -> call(client))
-        .isInstanceOf(LinearUnavailableException.class)
-        .hasNoCause()
-        .message()
-        .doesNotContain(FAKE_KEY);
-    assertThat(logs.list).isNotEmpty();
-    assertThat(logs.list)
-        .allSatisfy(event -> {
-          assertThat(event.getFormattedMessage()).doesNotContain(FAKE_KEY);
-          assertThat(event.getThrowableProxy()).isNull();
-        });
-  }
-
-  @Test
-  void graphQlErrorsThatAreNotAuthenticationHaveTheirOwnSubtype() {
-    for (HttpStatus status : List.of(HttpStatus.OK, HttpStatus.BAD_REQUEST)) {
-      LinearClient client = clientWithKey(FAKE_KEY);
-      respondWith(json(status, RATE_LIMIT_BODY));
-
-      assertThatThrownBy(() -> call(client)).isInstanceOf(LinearGraphQlException.class);
-    }
+    assertFailsWithoutLeakingTheKey(client);
   }
 
   @Test
@@ -202,6 +188,10 @@ class LinearClientTests {
       throw new IllegalStateException("echoed " + FAKE_KEY + " and Authorization: " + FAKE_KEY);
     });
 
+    assertFailsWithoutLeakingTheKey(client);
+  }
+
+  private void assertFailsWithoutLeakingTheKey(LinearClient client) {
     assertThatThrownBy(() -> call(client))
         .isInstanceOf(LinearUnavailableException.class)
         .hasNoCause()
@@ -212,7 +202,10 @@ class LinearClientTests {
         .allSatisfy(event -> {
           assertThat(event.getFormattedMessage()).doesNotContain(FAKE_KEY);
           assertThat(event.getThrowableProxy()).isNull();
-          assertThat(event.getArgumentArray()).doesNotContain(FAKE_KEY);
+          assertThat(event.getArgumentArray())
+              .satisfiesAnyOf(
+                  arguments -> assertThat(arguments).isNull(),
+                  arguments -> assertThat(arguments).doesNotContain(FAKE_KEY));
         });
   }
 }

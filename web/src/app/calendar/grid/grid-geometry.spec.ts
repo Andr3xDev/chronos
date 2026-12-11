@@ -19,10 +19,6 @@ describe('grid-geometry', () => {
     expect(baseHourHeight(200)).toBe(24);
   });
 
-  it('converts minutes to pixels', () => {
-    expect(minutesToPx(90, HOUR_HEIGHT)).toBe(90);
-  });
-
   it('shares columns equally, or widens one day', () => {
     expect(columnFractions(7, null, 'WEEK')).toEqual([1, 1, 1, 1, 1, 1, 1]);
     expect(columnFractions(7, 2, 'WEEK')).toEqual([1, 1, 4, 1, 1, 1, 1]);

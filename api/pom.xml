@@ -6,7 +6,7 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.2.0</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
 	<groupId>dev.andrex</groupId>
 	<artifactId>chronos</artifactId>
@@ -89,7 +89,7 @@
 					</dependency>
 				</dependencies>
 			</plugin>
-			<!-- Excluded: types without complex logic, Mongo adapters, Spring configuration classes and REST DTO records. Everything else, including new classes, is measured. -->
+			<!-- Excluded: no complex logic to measure (Mongo adapters, config, REST DTOs, enums). New classes are measured. -->
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>

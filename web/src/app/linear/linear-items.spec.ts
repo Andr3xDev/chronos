@@ -47,12 +47,10 @@ describe('LinearItems', () => {
     await settle();
   });
 
-  it('is idle and requests nothing until the first fetch', async () => {
+  it('is idle until the first fetch, then loading, then ready with the response', async () => {
     expect(service.status()).toBe('IDLE');
     expect(requests).toHaveLength(0);
-  });
 
-  it('is loading on the first fetch, then ready with the response', async () => {
     service.fetch();
     await settle();
     expect(service.status()).toBe('LOADING');

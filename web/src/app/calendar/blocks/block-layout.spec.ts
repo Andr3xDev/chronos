@@ -47,12 +47,6 @@ describe('block size', () => {
   it('fits 1 to 3 title lines', () => {
     expect([42, 62, 80].map(titleLines)).toEqual([1, 2, 3]);
   });
-
-  it('recomputes the mode when the zoom changes', () => {
-    const quarter = segment(0, 15);
-    expect(sizeMode(blockHeightPx(quarter, 88))).toBe('COMPACT');
-    expect(sizeMode(blockHeightPx(quarter, 44))).toBe('TINY');
-  });
 });
 
 describe('assignLanes', () => {

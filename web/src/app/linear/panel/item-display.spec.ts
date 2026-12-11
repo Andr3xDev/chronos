@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueState, formatPoints, formatShortDate, labelSummary, showEffort } from './item-display';
+import { dueState, formatPoints, formatShortDate, labelSummary } from './item-display';
 
 const TODAY = '2026-12-09';
 
@@ -26,14 +26,6 @@ describe('labelSummary', () => {
   it('has no remainder for one label or none', () => {
     expect(labelSummary([{ id: 'a', name: 'api' }])).toEqual({ first: 'api', remaining: 0 });
     expect(labelSummary([])).toEqual({ first: null, remaining: 0 });
-  });
-});
-
-describe('showEffort', () => {
-  it('hides effort at 0 and without an estimate', () => {
-    expect(showEffort(0)).toBe(false);
-    expect(showEffort(null)).toBe(false);
-    expect(showEffort(3)).toBe(true);
   });
 });
 

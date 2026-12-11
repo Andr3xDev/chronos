@@ -198,7 +198,7 @@ export class LinearPanel {
     if (sort) this.sort.set(sort);
   }
 
-  /** A new dimension starts on its first value, like the mock. */
+  /** A new dimension starts on its first value. */
   protected setDimension(choice: DimensionChoice | null): void {
     const dimension = choice === NO_DIMENSION ? null : choice;
     this.dimension.set(dimension);

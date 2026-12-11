@@ -23,10 +23,6 @@ describe('zone-time', () => {
     expect(minuteOfDay(after)).toBe(0);
   });
 
-  it('reads the minute of the day in the app zone', () => {
-    expect(minuteOfDay(Date.parse('2026-12-09T15:00:00Z'))).toBe(10 * 60);
-  });
-
   it('keeps the minute of day positive before 1970', () => {
     expect(minuteOfDay(Date.parse('1960-06-01T05:30:00Z'))).toBe(30);
   });

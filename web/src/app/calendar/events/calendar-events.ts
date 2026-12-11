@@ -36,8 +36,8 @@ export class CalendarEvents {
   /** Sorted by start then end. */
   readonly events = computed(() => mergeEvents(this.loaded(), this.overlay(), this.state.range()));
   /**
-   * `events` without the previous range's leftovers, which stay drawn only while a new range loads:
-   * for what must not count them (hours, the Undo check).
+   * `events` limited to the visible range. Use it where the previous range's leftovers, drawn while
+   * a new range loads, must not count (hours, the Undo check).
    */
   readonly rangeEvents = computed(() =>
     this.events().filter((event) => overlapsRange(event, this.state.range())),

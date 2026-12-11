@@ -16,7 +16,6 @@ public interface EventRepository {
   /** Stores a new event; throws {@code ConflictException} when the id already exists. */
   void insert(Event event);
 
-  /** Replaces the stored event with the same id. */
   void save(Event event);
 
   /** Returns true when the event existed. */

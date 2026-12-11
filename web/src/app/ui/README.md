@@ -41,7 +41,7 @@ Overlays (menu, lists, calendar, tooltip, dialog) render through the CDK into th
 
 Left out on purpose: nuytek's Combobox can create a new value from what is typed. Chronos never creates Linear items, so `app-combobox` only chooses among the options it is given.
 
-`app-toast-region` is mounted in `@defer (on idle)` so the CDK overlay code stays out of the first chunk. A toast shown before it loads waits for it and counts its time from when it is on screen.
+`app-toast-region` is mounted in `@defer (on idle)` so the CDK overlay code stays out of the first chunk; see `toast.service.ts` for how early toasts wait.
 
 ## Tokens and themes
 
@@ -52,7 +52,7 @@ Left out on purpose: nuytek's Combobox can create a new value from what is typed
 
 ## Candidates for nuytek
 
-Pieces the mock needs that nuytek does not have. If a second app needs one, it becomes a component there.
+Pieces Chronos needs that nuytek does not have. If a second app needs one, it becomes a component there.
 
 - Time grid for the calendar.
 - Event block (a timeboxed item on the grid).

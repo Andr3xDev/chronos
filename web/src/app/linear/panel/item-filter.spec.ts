@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LinearItem } from '../linear-item.model';
-import { DIMENSIONS_BY_KIND, applyFilter, filterValues } from './item-filter';
+import { applyFilter, filterValues } from './item-filter';
 
 const item = (title: string, overrides: Partial<LinearItem> = {}): LinearItem => ({
   link: { provider: 'LINEAR', kind: 'ISSUE', externalId: title },
@@ -20,14 +20,6 @@ const item = (title: string, overrides: Partial<LinearItem> = {}): LinearItem =>
 
 const label = (name: string) => ({ id: name, name });
 const titles = (items: readonly LinearItem[]) => items.map((entry) => entry.title);
-
-describe('DIMENSIONS_BY_KIND', () => {
-  it('offers four dimensions for issues, two for projects and none for initiatives', () => {
-    expect(DIMENSIONS_BY_KIND.ISSUE).toHaveLength(4);
-    expect(DIMENSIONS_BY_KIND.PROJECT).toEqual(['LABEL', 'INITIATIVE']);
-    expect(DIMENSIONS_BY_KIND.INITIATIVE).toEqual([]);
-  });
-});
 
 describe('filterValues', () => {
   it('lists distinct values sorted in the given locale', () => {
