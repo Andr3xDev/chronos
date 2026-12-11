@@ -77,7 +77,12 @@
               {{ language.t('editor.create') }}
             </button>
           } @else {
-            <button app-button variant="danger" (click)="editor.requestDelete(current.id)">
+            <button
+              app-button
+              size="sm"
+              variant="danger"
+              (click)="editor.requestDelete(current.id)"
+            >
               {{ language.t('editor.delete') }}
             </button>
           }

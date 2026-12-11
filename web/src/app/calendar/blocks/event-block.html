@@ -7,8 +7,15 @@
   (keydown)="onKeydown($event)"
 >
   <span class="title" [class.title--empty]="!event().title">{{ title() }}</span>
-  @if (timeText()) {
-    <span class="time">{{ timeText() }}</span>
+  @if (timeFullText()) {
+    <span
+      class="time"
+      [style.--full]="timeFullText().length + 'ch'"
+      [style.--short]="timeShortText().length + 'ch'"
+    >
+      <span class="time-full">{{ timeFullText() }}</span>
+      <span class="time-short">{{ timeShortText() }}</span>
+    </span>
   }
 </button>
 @if (resizable()) {

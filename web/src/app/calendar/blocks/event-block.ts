@@ -150,7 +150,8 @@ export class EventBlock {
     ),
   );
 
-  protected readonly timeText = computed(() => {
+  /** What the time line shows when it fits whole; the CSS falls back to `timeShortText`, then to nothing. */
+  protected readonly timeFullText = computed(() => {
     const { continuesBefore, continuesAfter } = this.segment();
     if (this.size() === 'TINY') return '';
     if (continuesBefore) {
@@ -158,6 +159,10 @@ export class EventBlock {
     }
     return this.shortRangeText();
   });
+
+  protected readonly timeShortText = computed(() =>
+    this.segment().continuesBefore || this.size() === 'TINY' ? '' : this.startText(),
+  );
 
   protected readonly linkText = computed(() => {
     const { links } = this.event();

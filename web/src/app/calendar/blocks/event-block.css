@@ -3,6 +3,7 @@
   --block-left: 0%;
   --block-width: 100%;
   --title-lines: 1;
+  container-type: inline-size;
   position: absolute;
   left: calc(var(--block-left) + var(--space-2));
   width: calc(var(--block-width) - var(--space-4));
@@ -107,7 +108,7 @@
 :host(:not(.block--stacked)) .surface {
   flex-direction: row;
   align-items: center;
-  gap: var(--space-8);
+  gap: 0;
   padding-block: 0;
 }
 
@@ -129,6 +130,16 @@
   white-space: nowrap;
 }
 
+/* A lane too narrow for a word would break it mid-word: one line with an ellipsis instead. */
+@container (max-width: 12ch) {
+  .title {
+    display: block;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+
 /* Shorter than a caption line, so the title shrinks. */
 :host(.block--tiny) .title {
   font-size: var(--type-mini-size);
@@ -139,22 +150,55 @@
   color: var(--text-secondary);
 }
 
-/* The high shrink factor makes the time give way before the title. */
+/*
+ * The time takes the room the title leaves. Each variant is as wide as its text (`--full` and
+ * `--short`, set in `ch` of the mono font by the component) when that fits the box, else zero: the
+ * range, then the start alone, then nothing. The factor 1000 makes the clamp a switch.
+ */
 .time {
-  flex: 0 1000 auto;
+  --full: 0ch;
+  --short: 0ch;
+  --indent: var(--space-8);
+  container-type: inline-size;
+  flex: 1 1 0;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--text-secondary);
   font: var(--text-mono-label);
   font-weight: var(--type-body-weight);
   white-space: nowrap;
 }
 
+:host(.block--stacked) .time {
+  --indent: 0cqw;
+  flex: none;
+  align-self: stretch;
+}
+
+.time-full,
+.time-short {
+  --room: calc(100cqw - var(--indent));
+  display: inline-block;
+  overflow: hidden;
+  margin-inline-start: var(--indent);
+  vertical-align: top;
+}
+
+.time-full {
+  width: clamp(0ch, (var(--room) - var(--full)) * 1000, var(--full));
+}
+
+.time-short {
+  width: min(
+    clamp(0ch, (var(--room) - var(--short)) * 1000, var(--short)),
+    clamp(0ch, (var(--full) - var(--room)) * 1000, var(--short))
+  );
+}
+
 /*
  * The icons sit on the last line over the button. The time keeps clear of them; so does the title
- * when it is that last line (no time) or shares a row with a time that may shrink to nothing.
+ * when it is that last line (no time) or shares a row with a time.
  */
 :host(.block--with-icons) .time,
 :host(.block--with-icons) .title:last-child,
