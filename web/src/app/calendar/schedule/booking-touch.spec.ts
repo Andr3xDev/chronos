@@ -37,11 +37,11 @@ describe('canUndoBooking', () => {
     expect(canUndoBooking(booking(true), event())).toBe(false);
   });
 
-  it('is true when the event is out of view and was never touched', () => {
+  it('is true when the event is absent and untouched, as after navigating to another range', () => {
     expect(canUndoBooking(booking(), undefined)).toBe(true);
   });
 
-  it('is false when the event is out of view but was touched earlier', () => {
+  it('is false when the event is absent but touched, as after a move out of range', () => {
     expect(canUndoBooking(booking(true), undefined)).toBe(false);
   });
 

@@ -58,6 +58,7 @@ export class EventEditor {
   private readonly originPresent = signal(false);
   private readonly creating = signal(false);
   private readonly scrollRequestState = signal<number | null>(null);
+  private readonly editedIdsState = signal<ReadonlySet<string>>(new Set());
   private draftOrigin: DraftOrigin = 'TOOLBAR';
   private flushPopover: (() => void) | null = null;
   private slotRequested = false;
@@ -67,6 +68,8 @@ export class EventEditor {
   /** The event or draft shown in the popover. */
   readonly popoverId = this.popoverIdState.asReadonly();
   readonly deleteTarget = this.deleteTargetState.asReadonly();
+  /** Every saved event edited this session; a set, so edits before an effect runs cannot overwrite each other. */
+  readonly editedIds = this.editedIdsState.asReadonly();
   /** Set by the pointer directive while a drag is previewed. */
   readonly dragPreview = signal<DragPreview | null>(null);
   /** The grid focuses what it names, then clears it; the toolbar handles `NEW_EVENT`. */
@@ -171,6 +174,7 @@ export class EventEditor {
     const current = this.events.events().find((event) => event.id === id);
     if (current) {
       const title = (patch.title ?? current.title).trim();
+      this.editedIdsState.update((ids) => new Set(ids).add(id));
       this.saver.request(current, { ...current, ...patch, title });
     }
   }

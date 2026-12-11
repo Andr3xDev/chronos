@@ -55,15 +55,21 @@ export class ItemScheduler {
   });
 
   constructor() {
-    // An effect, not a check in `undo`: it must catch a popover opened and closed, or an edit made
-    // in a range the user has since left, before Undo is pressed.
+    // An effect, not a check in `undo`: it must catch a popover opened and closed, or an edit, before
+    // Undo is pressed. `editedIds` covers an edit that moves the event out of range in one step, where
+    // the event just vanishes from `events()` and never shows as changed.
     effect(() => {
       const id = this.editor.popoverId();
-      const events = this.events.rangeEvents();
+      const editedIds = this.editor.editedIds();
+      const events = this.events.events();
       const booking = this.booking;
       if (!booking || booking.touched) return;
       const current = events.find((event) => event.id === booking.id);
-      if (id === booking.id || (current && !matchesSnapshot(booking, current))) {
+      if (
+        id === booking.id ||
+        editedIds.has(booking.id) ||
+        (current && !matchesSnapshot(booking, current))
+      ) {
         booking.touched = true;
       }
     });
@@ -167,7 +173,9 @@ export class ItemScheduler {
   }
 
   private undo(booking: Booking): void {
-    const current = this.events.rangeEvents().find((event) => event.id === booking.id);
+    // `events` keeps the previous blocks while a range loads; an event absent from it was only left
+    // behind by navigation (an edit would have latched `touched`), so Undo still deletes it.
+    const current = this.events.events().find((event) => event.id === booking.id);
     if (canUndoBooking(booking, current)) this.saver.delete(booking.id).subscribe();
   }
 }
